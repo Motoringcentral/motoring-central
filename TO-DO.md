@@ -28,7 +28,9 @@ This file has three parts:
 - Update the phone number (020 4542 3325) on Facebook and Google Business Profile.
 - bOnline: set opening hours, an out-of-hours message, and how calls are answered (the automated assistant). Then
   tell Claude what it does on a call, so the privacy wording can be written (job 4, on hold until then).
-- Business plan: give Claude the owner's name, background, own money going in and the advisers' names (job 6).
+- Business plan (job 6): the blanks were filled on 28 Nov in the Claude document (details are kept there, not in this
+  public file). Still open: the owner's own money is less than the working capital the forecast needs, so the owner
+  must choose how to close that gap before the fresh PDF is made; the solicitor is not yet appointed.
 - Set up two-step log-in on the owner staff account (Staff log in, scan the code). (older note)
 - Supabase > Authentication > Passwords: turn on "Leaked password protection". (older note)
 - Supabase > Edge Functions > Secrets: add VDG_API_KEY (the same key as in Vercel) so recovery uses real vehicle
