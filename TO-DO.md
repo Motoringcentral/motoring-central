@@ -3,6 +3,30 @@
 This is the running list of work still to do before launch. When the owner asks
 "what is left to do?", answer from this file, and tick items off here as they are finished.
 
+## HANDOVER FROM THE PC SESSION (28 Nov 2026, for the session on the train)
+Everything from the PC session is pushed and live on the preview. Done today (details in the sections below and in
+the phone note under "Emails are ON"): phone number changed to 020 4542 3325 (bOnline) everywhere; phone, mobile,
+WhatsApp and email are buttons to tap (.cbtn); Join the network no longer promises a human partner team; reply,
+complaint and cancellation times decided; test accounts confirmed; Vercel skip rule.
+Jobs the owner has NOT done yet (numbers are the ones the owner was given):
+- 3. Name the suppliers in the privacy policy and cookie notice in place of the [square bracket] placeholders: Stripe
+  (payments, not connected yet), Vercel (hosting), Supabase (database and files, London), Resend (email), Vehicle
+  Data Global with the DVLA and DVSA (vehicle data), Google Workspace (mailboxes), bOnline (phone). No analytics
+  and no text message provider are set up: say so or leave those in brackets.
+- 4. Privacy wording for the phone assistant, for the solicitor. First ask the owner what bOnline does on a call
+  (answers, records, transcribes?). See the STILL TO DO line in "REAL PEOPLE" CLAIM REMOVED.
+- 6. Business plan: the owner's name, background, own money going in and the advisers' names are still blanks in the
+  plan (a Claude document on the owner's account, "The Motoring Central Ltd: Business Plan"). Then a fresh PDF.
+- 7. Solicitor's brief: its copy of the legal pages is from 27 Nov, older than today's wording and times. Its
+  source files are only in the PC session, so re-make it there, after jobs 3 and 4.
+- 8. Tidy this file into "still open" and "done".
+- 9. Jobs board on the database (hidden on the live site until built; the £9.99 advert waits for Stripe).
+- 10. Owner to decide: should the tour video keep opening by itself for first-time visitors?
+Also for the owner to decide: "usually within one working day" for sending a demo link and for checking a business
+account (replies are now 2 working days), and the brackets listed under TIMES ON THE SITE DECIDED.
+Waiting on others: bank account (the company was not yet searchable by banks on 28 Nov), then Stripe; the RAC's
+approval on Awin; ICO and VAT numbers; Vercel Pro and Supabase Pro before launch.
+
 ## COMPANY REGISTERED (27 Nov 2026)
 THE MOTORING CENTRAL LTD, company number 17606100, private company limited by shares, incorporated 27 Nov 2026
 (certificate emailed by Companies House to the vimen@ mailbox). Companies House email reminders are on, and the
