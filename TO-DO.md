@@ -10,10 +10,15 @@ the phone note under "Emails are ON"): phone number changed to 020 4542 3325 (bO
 WhatsApp and email are buttons to tap (.cbtn); Join the network no longer promises a human partner team; reply,
 complaint and cancellation times decided; test accounts confirmed; Vercel skip rule.
 Jobs the owner has NOT done yet (numbers are the ones the owner was given):
-- 3. Name the suppliers in the privacy policy and cookie notice in place of the [square bracket] placeholders: Stripe
-  (payments, not connected yet), Vercel (hosting), Supabase (database and files, London), Resend (email), Vehicle
-  Data Global with the DVLA and DVSA (vehicle data), Google Workspace (mailboxes), bOnline (phone). No analytics
-  and no text message provider are set up: say so or leave those in brackets.
+- 3. DONE 28 Nov (train session): suppliers named in the privacy policy and cookie notice. Stripe (with a preview-only
+  note that card payments are not switched on), Vehicle Data Global, Vercel, Supabase (London), Resend, Google
+  Workspace, bOnline. The policy now says there is no outside analytics company and no text messages for now. Cookie
+  notice: the login entry is named (Supabase's sb-...-auth-token), Stripe's __stripe_mid and __stripe_sid are named,
+  and the outside analytics row is gone. [parts supplier] was taken out (none is connected; put one back when chosen).
+  STILL OPEN from this job: (a) "stored in the UK or [European Economic Area]": Stripe, Resend, Vercel and Google may
+  process data in the US, so the solicitor must check that sentence; (b) the cookie notice does not list the smaller
+  items the site keeps on the device (mc-saved, mc-src, mc-adrev, mc-msg-seen and the tmc- service sheet, inspection
+  and PDI drafts): add them or ask the solicitor; (c) the times still in brackets.
 - 4. Privacy wording for the phone assistant, for the solicitor. First ask the owner what bOnline does on a call
   (answers, records, transcribes?). See the STILL TO DO line in "REAL PEOPLE" CLAIM REMOVED.
 - 6. Business plan: the owner's name, background, own money going in and the advisers' names are still blanks in the
