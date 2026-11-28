@@ -22,8 +22,8 @@ Jobs the owner has NOT done yet (numbers are the ones the owner was given):
 - 4. ON HOLD (owner, 28 Nov): bOnline is only an online account for the phone line so far. No divert, no automated
   answering, no recording and no transcripts are set up. So there is nothing to describe in the privacy policy yet.
   Come back to this when the owner sets up how calls are answered: ask again what it does, then write the wording.
-  To check with the owner: About us and Join the network say "Some calls and messages may be answered by our
-  automated assistant", which is not happening yet.
+  Owner decided (28 Nov): LEAVE the sentence "Some calls and messages may be answered by our automated assistant"
+  on About us and Join the network. The assistant will be in place before launch.
 - 6. Business plan: the owner's name, background, own money going in and the advisers' names are still blanks in the
   plan (a Claude document on the owner's account, "The Motoring Central Ltd: Business Plan"). Then a fresh PDF.
 - 7. Solicitor's brief: its copy of the legal pages is from 27 Nov, older than today's wording and times. Its
