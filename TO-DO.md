@@ -12,8 +12,6 @@ This file has three parts:
 # PART 1: STILL OPEN
 
 ## A. For the owner to decide
-- Tour video: should it keep opening by itself for first-time visitors? (job 10)
-- "Usually within one working day" for sending a demo link and checking a business account: keep, or 2 working days?
 - Times still in [square brackets]: premium advert fault claims [14 days], featured time [2 weeks], telling the valeter
   about damage within [48 hours], how long records are kept, [and by text message] on MOT confirmations, cookie times.
   Some of these are for the solicitor. See TIMES ON THE SITE DECIDED.
@@ -114,7 +112,7 @@ Jobs the owner has NOT done yet (numbers are the ones the owner was given):
   source files are only in the PC session, so re-make it there, after jobs 3 and 4.
 - 8. DONE 28 Nov (train session): this file is now in three parts, with everything open listed in PART 1.
 - 9. Jobs board on the database (hidden on the live site until built; the £9.99 advert waits for Stripe).
-- 10. Owner to decide: should the tour video keep opening by itself for first-time visitors?
+- 10. DECIDED 28 Nov: YES, the tour video keeps opening by itself for first-time visitors. No change needed.
 Also for the owner to decide: "usually within one working day" for sending a demo link and for checking a business
 account (replies are now 2 working days), and the brackets listed under TIMES ON THE SITE DECIDED.
 Waiting on others: bank account (the company was not yet searchable by banks on 28 Nov), then Stripe; the RAC's
@@ -1282,6 +1280,9 @@ Building:
 Option to consider: a soft launch taking quote requests only, before full booking and payments.
 
 ## Done
+- 28 Nov 2026 (owner's decisions, nothing to change on the site): the tour video keeps opening by itself for
+  first-time visitors; "usually within one working day" stays for sending a demo link and for checking a business
+  account (general replies are 2 working days).
 - 23 Nov 2026: THE DEMO CANNOT BE OPENED WITHOUT A VALID LINK ANY MORE. Before, the demo's sample businesses and guide were
   a public file on the site (js/demo.js) and the "has a link" check was made in the visitor's browser, so a technical
   person could get in. Now:
