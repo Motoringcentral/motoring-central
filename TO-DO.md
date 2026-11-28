@@ -1,7 +1,91 @@
 # The Motoring Central: what is left to do
 
-This is the running list of work still to do before launch. When the owner asks
-"what is left to do?", answer from this file, and tick items off here as they are finished.
+This file has three parts:
+- PART 1, STILL OPEN: the short list of everything not finished. When the owner asks "what is left to do?", answer
+  from PART 1. When something is finished, take it out of PART 1 and add a line under "Done" at the bottom.
+- PART 2, THE CURRENT HANDOVER: the brief between the PC session and the phone session, and the standing rules.
+- PART 3, RECORD: how each thing was built, tested and decided, newest first, ending with "Done". Nothing in PART 3
+  is a job by itself. PART 1 points to the section in PART 3 that has the detail.
+(Tidied into this shape on 28 Nov 2026. Items marked "older note" were carried over from notes written before
+27 Nov and were not checked again: check the named section before acting on them.)
+
+# PART 1: STILL OPEN
+
+## A. For the owner to decide
+- Tour video: should it keep opening by itself for first-time visitors? (job 10)
+- "Usually within one working day" for sending a demo link and checking a business account: keep, or 2 working days?
+- Times still in [square brackets]: premium advert fault claims [14 days], featured time [2 weeks], telling the valeter
+  about damage within [48 hours], how long records are kept, [and by text message] on MOT confirmations, cookie times.
+  Some of these are for the solicitor. See TIMES ON THE SITE DECIDED.
+- Business accounts: the booking fee for business jobs (now £9.99, the same as everyone) and a multi-van discount.
+- Request a demo: stay in the menus, or only reachable from links the owner emails? Send demos automatically?
+- Partners: let an approved partner upload a renewed insurance certificate; let a valeter or body shop change
+  "mobile / premises / both" after sign-up. (older note, see PARTNER DASHBOARD TABS)
+- Dealers: a "Recently sold" page. (older note, see DEALER SALES INVOICING)
+- Repairs pricing and the repair subscription: the owner is thinking it over. Nothing is to be built until he says.
+- Auction section: trade-only or public, auction length, buyer fee. Not before 2028 traffic allows; nothing built.
+- Old demo copy on GitHub: ask GitHub Support to remove it, or leave it until the repository is made private.
+
+## B. For the owner to do
+- Update the phone number (020 4542 3325) on Facebook and Google Business Profile.
+- bOnline: set opening hours, an out-of-hours message, and how calls are answered (the automated assistant). Then
+  tell Claude what it does on a call, so the privacy wording can be written (job 4, on hold until then).
+- Business plan: give Claude the owner's name, background, own money going in and the advisers' names (job 6).
+- Set up two-step log-in on the owner staff account (Staff log in, scan the code). (older note)
+- Supabase > Authentication > Passwords: turn on "Leaked password protection". (older note)
+- Supabase > Edge Functions > Secrets: add VDG_API_KEY (the same key as in Vercel) so recovery uses real vehicle
+  weights. (older note, see TRUCK PAYLOAD AND VEHICLE WEIGHT)
+- Staff page > Team and settings > Company details: add the ICO number and the VAT number when they arrive.
+- Sign up 3 to 5 real local partners for launch day. Business insurance.
+- Have a working mechanic read the guided check questions before launch.
+
+## C. Waiting on others
+- Bank account (banks could not find the new company on 28 Nov). Then Stripe, and bank details for business accounts.
+- The RAC's approval on Awin (the breakdown cover page stays hidden on the live site until then).
+- ICO registration number; VAT registration and number; HMRC's Corporation Tax letter (UTR); the Companies House
+  authentication code.
+- DVSA MOT history key and DVLA key, if not yet switched on (see the "Connected services" panel on the admin page).
+- Solicitor: terms, privacy policy and cookie notice, including the "UK or [European Economic Area]" sentence (US
+  suppliers), the items the site keeps on the device, private-seller terms and refund rules, the 14-day cooling-off
+  on lesson courses, partner terms on repairs found through a booking, business account terms and whether holding a
+  prepaid balance counts as e-money. The solicitor's brief is job 7, for the PC session, after the wording settles.
+- Accountant: VAT on the per-job fee and booking fee when we collect for the partner, VAT on refunds less the £9.99
+  fee, VAT on business top ups, the dealer invoice VAT wording.
+
+## D. For Claude to build or do (no one else needed)
+- Jobs board onto the database (job 9). Hidden on the live site until built. The £9.99 advert waits for Stripe.
+- Fresh business plan PDF once the blanks are filled (job 6).
+- Cookie notice: list the smaller items kept on the device (mc-saved, mc-src, mc-adrev, mc-msg-seen, the tmc- drafts),
+  or as the solicitor advises.
+- Test the dealer features not yet tested with a dealer account: spreadsheet upload, stock feed, showroom page and
+  website embed, trade listings, PDI, changing plan. Tyres partner dashboard not tested. (older note)
+- Driving lessons: buying an intensive course was not run in a test. (older note)
+- Check by eye: the logo on a printed dealer invoice. (older note)
+- Guided check: paid diagnostic as the fallback everywhere; the repair price sent, approved and paid on the site
+  after a diagnostic; more fixed prices. (see "2. Guided check")
+- Customer intro video, next time it is re-made: add "book any time, even when the garage is closed".
+- Emails later: new quote requests near a partner, saved-search and price-drop alerts, weekly payout statement,
+  unsubscribe link for marketing emails. Changing account details (name, phone, email).
+- Smaller ideas: see "3. Smaller ideas, not done yet" and FUTURE PROJECTS.
+- If Vercel storage becomes a problem again: move the six videos out of the publish.
+
+## E. When Stripe is connected
+- Set the Stripe keys and webhook in Supabase (see BUSINESS ACCOUNTS), then test with Stripe test cards.
+- "Paid" must be set by Stripe's confirmation, not the on-screen step (MOT, EV, recovery, quotes, valet, alloys).
+- Charge for: private adverts, dealer plans, premium adverts, trade listings (£9.99 + VAT), job adverts, booking fees.
+- End dealer memberships automatically when they run out; limit premium ads to the plan's allowance on the server.
+- Card refunds after a cancellation (now marked by hand). Check the cookie notice's Stripe entry.
+
+## F. On launch day (see LAUNCH DAY IS READY and "4. Go-live checklist")
+- Vercel Pro and Supabase Pro first. Then make the GitHub repository private.
+- Point motoringcentral.co.uk (123-reg) at the site; Supabase Site URL, redirect URLs (including business.html) and
+  app_settings site_url to the live address; turn "Confirm email" on; test a fresh sign-up; check robots.txt.
+- Add the company line to the four Supabase log-in email templates.
+- Run the test data clean-up ONLY when the owner says so, after the last test. Remove the "Demo logins" box.
+- Tell Claude the launch date (sets how long founding partners keep first place). Then print leaflets and start adverts.
+- FCA: car finance stays switched off until full permission is granted.
+
+# PART 2: THE CURRENT HANDOVER
 
 ## HANDOVER FROM THE PC SESSION: REF TMC-UPD-20261128-A (28 Nov 2026, for the session on the train)
 If the owner gives you the reference TMC-UPD-20261128-A, this section is the brief: read it all, then carry on.
@@ -28,7 +112,7 @@ Jobs the owner has NOT done yet (numbers are the ones the owner was given):
   plan (a Claude document on the owner's account, "The Motoring Central Ltd: Business Plan"). Then a fresh PDF.
 - 7. Solicitor's brief: its copy of the legal pages is from 27 Nov, older than today's wording and times. Its
   source files are only in the PC session, so re-make it there, after jobs 3 and 4.
-- 8. Tidy this file into "still open" and "done".
+- 8. DONE 28 Nov (train session): this file is now in three parts, with everything open listed in PART 1.
 - 9. Jobs board on the database (hidden on the live site until built; the £9.99 advert waits for Stripe).
 - 10. Owner to decide: should the tour video keep opening by itself for first-time visitors?
 Also for the owner to decide: "usually within one working day" for sending a demo link and for checking a business
@@ -47,6 +131,8 @@ Rules that still apply (the owner's standing instructions):
   touch TO-DO.md, README.md, pitch, tools, supabase or social do not publish. Keep vercel.json's list and
   .vercelignore the same.
 - The owner's phone number on Facebook and Google Business Profile still needs changing by the owner.
+
+# PART 3: RECORD (how things were built, tested and decided; ends with "Done")
 
 ## COMPANY REGISTERED (27 Nov 2026)
 THE MOTORING CENTRAL LTD, company number 17606100, private company limited by shares, incorporated 27 Nov 2026
@@ -1169,8 +1255,8 @@ Owner (business and legal):
 - Finance wording: replace the sample 11.9% APR with the real representative APR, fill in the FCA firm reference number and the
   commission wording (in [square brackets] on the site), and have all finance wording approved. Solicitor to update the terms,
   which still say finance is agreed between the buyer and the dealer.
-- Register The Motoring Central Ltd at Companies House (until then, do not say "Ltd" on the site)
-- Pay the ICO data protection fee
+- DONE 27 Nov: The Motoring Central Ltd registered at Companies House (number 17606100)
+- DONE 28 Nov: ICO data protection fee paid by direct debit (the registration number is still to come)
 - DONE 27 Nov: RAC conflict of interest approved by the owner's manager (keep the written approval). The owner promotes
   the RAC only, never the AA. Next: the RAC's approval on Awin (see RAC BREAKDOWN COVER at the top)
 - Sign up 3 to 5 real local partners for launch day
