@@ -23,7 +23,7 @@ This file has three parts:
   "mobile / premises / both" after sign-up. (older note, see PARTNER DASHBOARD TABS)
 - Dealers: a "Recently sold" page. (older note, see DEALER SALES INVOICING)
 - Repairs pricing and the repair subscription: the owner is thinking it over. Nothing is to be built until he says.
-- Auction section: trade-only or public, auction length, buyer fee. Not before 2028 traffic allows; nothing built.
+- Auction section: trade-only or public, auction length, buyer fee. Not for at least a year (the site needs traffic first); nothing built.
 - Old demo copy on GitHub: ask GitHub Support to remove it, or leave it until the repository is made private.
 
 ## B. For the owner to do
