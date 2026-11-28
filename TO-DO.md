@@ -3,7 +3,8 @@
 This is the running list of work still to do before launch. When the owner asks
 "what is left to do?", answer from this file, and tick items off here as they are finished.
 
-## HANDOVER FROM THE PC SESSION (28 Nov 2026, for the session on the train)
+## HANDOVER FROM THE PC SESSION: REF TMC-UPD-20261128-A (28 Nov 2026, for the session on the train)
+If the owner gives you the reference TMC-UPD-20261128-A, this section is the brief: read it all, then carry on.
 Everything from the PC session is pushed and live on the preview. Done today (details in the sections below and in
 the phone note under "Emails are ON"): phone number changed to 020 4542 3325 (bOnline) everywhere; phone, mobile,
 WhatsApp and email are buttons to tap (.cbtn); Join the network no longer promises a human partner team; reply,
@@ -26,6 +27,18 @@ Also for the owner to decide: "usually within one working day" for sending a dem
 account (replies are now 2 working days), and the brackets listed under TIMES ON THE SITE DECIDED.
 Waiting on others: bank account (the company was not yet searchable by banks on 28 Nov), then Stripe; the RAC's
 approval on Awin; ICO and VAT numbers; Vercel Pro and Supabase Pro before launch.
+Rules that still apply (the owner's standing instructions):
+- Never ask the owner to paste passwords or keys in chat. This repository is public: no test passwords, personal
+  details, lists of test accounts or private documents in it. The demo kit is never committed.
+- Keep the owner's name away from the brand. Write in plain language for a non-technical owner.
+- Do not put back "real people", "not robots" or "a person answers" anywhere.
+- RAC breakdown cover only, never the AA. Do not switch VAT off. Do not change MOT pricing unless asked.
+- Do not re-apply migrations marked as already applied (20261128b is applied). The launch-day clean-up is NOT run
+  until the owner says so; the three leftover accounts are confirmed as test accounts.
+- Vercel storage is full (see VERCEL STORAGE below): PUSH LESS OFTEN, saving up small site changes. Pushes that only
+  touch TO-DO.md, README.md, pitch, tools, supabase or social do not publish. Keep vercel.json's list and
+  .vercelignore the same.
+- The owner's phone number on Facebook and Google Business Profile still needs changing by the owner.
 
 ## COMPANY REGISTERED (27 Nov 2026)
 THE MOTORING CENTRAL LTD, company number 17606100, private company limited by shares, incorporated 27 Nov 2026
