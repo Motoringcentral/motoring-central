@@ -166,8 +166,21 @@ This file has three parts:
   the owner's Chrome): a 1 hour driving lesson £38.00, a Class 4 MOT £54.85, a small valet £88.99 and one alloy wheel
   £74.99, each with the TEST partner. Every booking was saved as confirmed and paid with its own payment_ref, every
   payment was spent in full, and the page's price matched the server's each time. These four are test bookings
-  (1 to 4 Dec) for the launch-day clean-up. STILL TO TEST THE SAME WAY: recovery, EV charging, a quote, lesson blocks
-  and extras. Note: MOT, valet and alloys start with the paid full vehicle check (Vehicle Data Global), kept for a day.
+  (1 to 4 Dec) for the launch-day clean-up. Note: MOT, valet and alloys start with the paid full vehicle check
+  (Vehicle Data Global), kept for a day; recovery and EV charging priced without a registration.
+  THEN, THE SAME NIGHT, THE REST (the owner said to test everything without stopping): a block of 10 lesson hours
+  £361.00 (pack created, first lesson booked from it), a recovery £68.99 (taken by the bookings_pay trigger from the
+  reference in details.paid), an extra on that recovery £25.00, EV charging £185.49, and a bodywork quote of £120.00
+  accepted for £129.99. All passed: 11 test payments, £1,072.28 in all, every one spent in full, none left pending.
+  For the extra and the quote the partner's side (request_extras, send_quote) was done in the database as the TEST
+  partner, because their logins were not to hand; the customer's side was done on the page. The two photos on the
+  quote request are plain "TEST PHOTO" images made on the page.
+  NOT TESTED ON THE PAGE: paying later for a lesson the instructor added (pay_lesson; tested on the database only),
+  a lesson taken from a pack, an intensive course, and a booking refused for lack of payment (database only).
+  FOUND WHILE TESTING, NOT FIXED: times follow the clock zone of the customer's device, not UK time. On a PC set to
+  France the recovery's "Book a time" list, the booked message ("Sat 5 Dec at 10:00") and My account showed times an
+  hour later than the UK time the server saved and the partner sees (09:00). whenTxt() and the rs-at / ev-at lists
+  use the device's hours; the MOT, valet and lesson times are plain numbers and are not affected.
   STILL TRUSTING THE PAGE: mechanic and tyre bookings made without a quote, vehicle delivery, job adverts, Facebook
   boosts and yearly dealer plans. A payment taken for one of those, or for a booking that then fails, stays in
   payments as paid but unspent: until refunds are built, find them with staff_payments() and refund in Stripe by hand.
