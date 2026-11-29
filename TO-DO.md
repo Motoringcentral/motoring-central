@@ -197,7 +197,10 @@ This file has three parts:
   back and 27 page cases with stand-in data. TESTED LIVE 30 Nov on the preview, signed in as the owner: a 1.00 test payment
   (PAY-71122DB5AF) was refunded from Admin; the page, the database (spent 1.00, refunded 1.00) and Stripe (refund
   succeeded, 100p) all agree. As a customer the refund service answers not_staff; with no login, not_logged_in.
-  FOUND, TO FIX: (1) the owner can only reach Admin through the Staff sign in page (#staff); the customer box signs
+  BOTH FIXED 30 Nov (17 page cases with stand-ins): Admin without a staff log-in now opens Staff sign in; a staff
+  member logged in through the customer box gets a "Staff sign in" link in the header and a message; the partner box
+  sends a staff account to Staff sign in with the email filled in; and a tab reloads itself when another tab logs in
+  as someone else or logs out. They were: (1) the owner can only reach Admin through the Staff sign in page (#staff); the customer box signs
   the same email in as an ordinary customer and the partner box says "not a partner", with no pointer to Staff sign
   in. (2) When a second tab signs in as someone else, an already-open tab keeps showing the old name while its
   requests go out as the new person (the test payment was made on a page showing one account and recorded to another).

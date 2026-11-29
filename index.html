@@ -3473,7 +3473,7 @@ if(h==='dashboard'&&window.GGuser.role==='customer'){location.hash='account';ret
 if(h==='dashboard'&&window.GGuser.status==='started'){location.hash=window.MCjoinHash?window.MCjoinHash(window.GGuser):'recovery';return}
 if(h==='account'&&!(window.GGuser&&window.GGuser.role==='customer')){location.hash='drivers';if(window.GGcustOpen)setTimeout(function(){window.GGcustOpen('Log in to see your account.','in')},50);return}
 if(h==='dashboard'&&window.GGuser.role==='admin'){location.hash='admin';return}
-if(h==='admin'&&(!window.GGuser||window.GGuser.role!=='admin')){location.hash='drivers';return}
+if(h==='admin'&&(!window.GGuser||window.GGuser.role!=='admin')){location.hash='staff';return}
 if(h==='staff'&&window.GGuser&&window.GGuser.role==='admin'){location.hash='admin';return}
 if(h==='login'&&window.GGuser){location.hash=window.GGuser.role==='admin'?'admin':window.GGuser.role==='customer'?'account':'dashboard';return}
 Object.keys(v).forEach(function(k){$(v[k]).hidden=(k!==h)});
@@ -4234,7 +4234,7 @@ function resetLists(){if(window.GGcars)GGcars.reset();if(window.GGvans)GGvans.re
 function chrome(){
 var u=window.GGuser,a=$('acct');
 var ad=!!(u&&u.role==='admin');
-var cu=!!(u&&u.role==='customer');a.innerHTML=cu?'<span>Signed in: '+esc(u.name)+'</span><a href="#account">My account</a><a href="business.html">Business account</a><button type="button" id="logout">Log out</button>':u?'<span>Signed in: '+esc(u.name||u.email||'')+'</span><a href="'+(ad?'#admin':'#dashboard')+'">'+(ad?'Admin console':'My dashboard')+'</a><button type="button" id="logout">Log out</button>':'<button type="button" id="cust-in">Customer log in or register</button><a href="#network">Join the network</a><a href="#demo">Request a demo</a><a href="#login">Partner log in</a>';
+var cu=!!(u&&u.role==='customer');a.innerHTML=cu?'<span>Signed in: '+esc(u.name)+'</span><a href="#account">My account</a><a href="business.html">Business account</a>'+(u.staff?'<a href="#staff">Staff sign in</a>':'')+'<button type="button" id="logout">Log out</button>':u?'<span>Signed in: '+esc(u.name||u.email||'')+'</span><a href="'+(ad?'#admin':'#dashboard')+'">'+(ad?'Admin console':'My dashboard')+'</a><button type="button" id="logout">Log out</button>':'<button type="button" id="cust-in">Customer log in or register</button><a href="#network">Join the network</a><a href="#demo">Request a demo</a><a href="#login">Partner log in</a>';
 $('t-login').hidden=!!u&&!cu;$('t-dash').hidden=!u||cu;$('t-dash').textContent=ad?'Admin console':'My dashboard';$('t-dash').setAttribute('href',ad?'#admin':'#dashboard');$('tabs-net').querySelector('a').hidden=!!u;
 var d=!!(u&&u.role==='dealer'&&u.status==='approved');$('cars-add-btn').hidden=!d;$('vans-add-btn').hidden=!d;if($('ps-open'))$('ps-open').hidden=!!(u&&u.role!=='customer');if($('ps-open-van'))$('ps-open-van').hidden=!!(u&&u.role!=='customer');
 if(!d){$('cars-form-card').hidden=true;$('vans-form-card').hidden=true;$('cars-join').hidden=true;$('vans-join').hidden=true}}
@@ -8671,7 +8671,7 @@ var AUTHMSG={invalid_credentials:'Email or password not recognised.',
  email_address_invalid:'Enter a valid email address.',
  signup_disabled:'New accounts are switched off at the moment.',
  x_partner:'This is a partner or dealer account. Close this box and use Partner log in instead.',
- x_not_partner:'This is not a partner or dealer account. Use Customer log in instead.'};
+ x_not_partner:'This is not a partner or dealer account. Use Customer log in instead.',x_staff:'This is a staff account. Use Staff sign in: we have opened it for you.'};
 function fail(e){var m=(e&&AUTHMSG[e.code])||'';if(!m&&e&&/fetch|network|offline/i.test(String(e.message||'')))m='We could not reach our system. Check your connection and try again.';return new Error(m||'Something went wrong. Please try again.')}
 function ms(s){var t=Date.parse(s);return isFinite(t)?t:Date.now()}
 /* build the site's own customer object from the database */
@@ -8691,8 +8691,12 @@ function signUp(d,pw){return ready.then(function(){return sb.auth.signUp({email:
   if(au&&au.identities&&!au.identities.length)throw{code:'user_already_exists'};
   if(r.data.session&&au)return load(au).then(function(u){return{user:u}});
   return{user:null}}).catch(function(e){throw fail(e)})}
+/* A staff member who logs in through the customer box is an ordinary customer there (Admin needs Staff sign in and
+   its code). Tell them, and show a "Staff sign in" link in the header, so the way to Admin is never a puzzle. */
+function markStaff(u,id,say){if(!u||!id)return;sb.from('staff').select('level').eq('user_id',id).maybeSingle().then(function(s){if(!s||s.error||window.GGuser!==u||u.role!=='customer')return;if(!s.data){if(u.staff){u.staff=false;if(window.GGauthChrome)window.GGauthChrome()}return}
+  u.staff=true;if(window.GGauthChrome)window.GGauthChrome();if(say)toast('You are logged in as a customer. For the Admin console, use “Staff sign in” at the top of the page.')},function(){})}
 function signIn(em,pw){return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
-  if(r.error)throw r.error;return load(r.data.user)}).catch(function(e){throw fail(e)})}
+  if(r.error)throw r.error;var id=r.data.user.id;return load(r.data.user).then(function(u){setTimeout(function(){markStaff(u,id,true)},600);return u})}).catch(function(e){throw fail(e)})}
 /* ---------- partners, dealers and staff ---------- */
 var BUCKET='partner-docs',cur=null,sigs={};
 function U(){return window.GGusers||[]}
@@ -8740,7 +8744,9 @@ function partnerApply(d,files){var u=window.GGuser,det=slim(d)||{};try{if(JSON.s
   if(/^(mechanic|valet|body|tyres)$/.test(u.role||d.role||''))try{dlGeo(d.town).then(function(g){if(g)sb.rpc('set_work_area',{p:{post:g.pc,lat:g.lat,lng:g.lng,radius:+d.radius||10,week:[null,['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['08:00','18:00']]}})})}catch(e){}
   return files.reduce(function(p,f,i){return p.then(function(){return f?putDoc(u.sbid,i+1,f,d.docs[i]).catch(function(){bad=true}):null})},Promise.resolve()).then(function(){return{id:u.sbid,session:true,docsFailed:bad}})}).catch(function(e){throw fail(e)})}
 function partnerSignIn(em,pw){return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
-  if(r.error)throw r.error;return loadPartner(r.data.user).then(function(u){if(!u){sb.auth.signOut().catch(function(){});throw{code:'x_not_partner'}}cur=u;return u})}).catch(function(e){throw fail(e)})}
+  if(r.error)throw r.error;var au=r.data.user;return loadPartner(au).then(function(u){if(u){cur=u;return u}
+   return sb.from('staff').select('level').eq('user_id',au.id).maybeSingle().then(function(s){return !!(s&&s.data)},function(){return false}).then(function(isStaff){sb.auth.signOut().catch(function(){});
+    if(isStaff){setTimeout(function(){location.hash='staff';var m=document.getElementById('st-mail');if(m&&!m.value)m.value=em;toast('This is a staff account. Sign in here with your password and code.')},50);throw{code:'x_staff'}}throw{code:'x_not_partner'}})})}).catch(function(e){throw fail(e)})}
 function staffSignIn(em,pw){return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
   if(r.error)throw r.error;var au=r.data.user;
   return sb.from('staff').select('level,name').eq('user_id',au.id).maybeSingle().then(function(s){
@@ -8797,6 +8803,15 @@ function syncPartner(){var u=window.GGuser;if(!sb||sending||!u||!u.sbid||u.role=
 function wrapFn(name,after){var o=window[name];if(typeof o!=='function'||o.__sb)return;var f=function(){var r=o.apply(this,arguments);try{after()}catch(e){}return r};f.__sb=1;window[name]=f}
 wrapFn('GGadmin',syncStaff);wrapFn('GGdash',function(){syncPartner();syncSettings()});setInterval(function(){try{syncPartner()}catch(e){}},5000);
 document.addEventListener('change',function(e){if(e.target.closest&&e.target.closest('#admin-body'))setTimeout(syncStaff,0)});
+/* Every tab of one browser shares one log-in. If another tab logs in as someone else, or logs out, this tab would go
+   on showing the old name while its requests went out as the new person. So when the shared log-in changes to a
+   different person, this tab reloads and shows who is really logged in. (A renewed log-in for the same person, and
+   the staff code step, keep the same person, so nothing happens.) */
+window.addEventListener('storage',function(e){if(!e.key||!/^sb-.*-auth-token$/.test(e.key))return;var me=window.GGuser;if(!me||!me.sbid)return;
+ var id='';try{var o=JSON.parse(e.newValue||'null');id=(o&&o.user&&o.user.id)||''}catch(x){}
+ if(id===me.sbid)return;clearTimeout(window.MCswapT);window.MCswapT=setTimeout(function(){var now='';try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.*-auth-token$/.test(x)})[0],v=k&&JSON.parse(localStorage.getItem(k)||'null');now=(v&&v.user&&v.user.id)||''}catch(x){}
+  var u=window.GGuser;if(!u||!u.sbid||now===u.sbid)return;try{sessionStorage.setItem('mc_swap',now?'in':'out')}catch(x){}location.reload()},700)});
+try{var sw0=sessionStorage.getItem('mc_swap');if(sw0){sessionStorage.removeItem('mc_swap');setTimeout(function(){toast(sw0==='in'?'Another tab logged in as someone else, so this page has been refreshed.':'You were logged out in another tab, so this page has been refreshed.')},1500)}}catch(e){}
 /* if the site logs someone out by itself (for example the staff time-out), end the database session too */
 setInterval(function(){if(cur&&!window.GGuser){cur=null;if(sb)sb.auth.signOut().catch(function(){})}},4000);
 window.MCdb={on:true,history:history,live:function(){var u=window.GGuser;return !!(sb&&u&&u.sbid)},signUp:signUp,signIn:signIn,partnerSignUp:partnerSignUp,partnerStart:partnerStart,partnerApply:partnerApply,partnerSignIn:partnerSignIn,staffSignIn:staffSignIn,docUrl:docUrl,dealer:function(fn){return ready.then(function(){return sb.rpc(fn)})},rpc:function(fn,a){return ready.then(function(){return sb.rpc(fn,a||{})})},dealerPlan:function(i){return ready.then(function(){return sb.rpc('dealer_change_plan',{p_plan:+i})})},foundingLeft:function(){return ready.then(function(){return sb.rpc('founding_places_left')})},contact:function(o){return ready.then(function(){return sb.rpc('send_contact',{p_name:o.name,p_email:o.email,p_phone:o.phone||'',p_topic:o.topic||'',p_reference:o.reference||'',p_message:o.message,p_complaint:!!o.complaint,p_about:o.about||''})})}};
@@ -8806,7 +8821,7 @@ ready.then(function(){return sb.auth.getSession()}).then(function(r){
   var bad=/error_code=|error=/.test(land),conf=/type=signup/.test(land);
   if(bad){toast(/otp_expired/.test(land)?'That email link has run out or was already used. Log in, or create your account again.':'That email link did not work. Please try again.',true);if(/error/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
   var s=r&&r.data&&r.data.session;if(!s||window.GGuser)return;
-  return ((s.user.user_metadata||{}).kind==='partner'?loadPartner(s.user):load(s.user)).then(function(u){if(!u||window.GGuser||!window.GGsetUser)return;cur=u;window.GGsetUser(u);
+  return ((s.user.user_metadata||{}).kind==='partner'?loadPartner(s.user):load(s.user)).then(function(u){if(!u||window.GGuser||!window.GGsetUser)return;cur=u;window.GGsetUser(u);markStaff(u,s.user.id,false);
    if(conf)toast('Your email is confirmed and you are logged in.');
    var want=(String(window.MCland||land).match(/^#(dashboard|account|admin|messages)$/)||[])[0];window.MCland='';if(want&&location.hash!==want){location.hash=want;return}
    if(location.hash==='#account'&&window.GGaccount)window.GGaccount();if(location.hash==='#dashboard'&&window.GGdash)window.GGdash();if(window.GGrerender)window.GGrerender()})}).catch(function(){});
