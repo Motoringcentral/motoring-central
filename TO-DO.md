@@ -83,6 +83,12 @@ This file has three parts:
 - DONE 29 Nov (chat session): Admin "To do today" now has "Business accounts to check" with a count (new businesses to
   approve plus bank transfers to match; the Money badge counts them too). Migration 20261129a_staff_counts_business
   ALREADY APPLIED. Signed-in customers get a "Business account" link beside "My account" (it was footer only).
+- DONE 29 Nov (chat session): Admin console made easier to get around (the owner could not find business accounts). A
+  "Find a page" box at the top (type a word, press Enter for the best match); "To do today" puts lines with something
+  waiting first, with a headline count, and the quiet lines underneath; "Every page, in one place" lists all pages by
+  section (it replaced "Look something up"); Business accounts is its own section and any Business accounts button goes
+  straight to business.html#staff, whose back button now says "Back to the Admin console". Checked on a local copy with
+  sample data at desktop and phone widths; NOT yet checked signed in on the preview with real data.
 - Set the Stripe keys and webhook in Supabase (see BUSINESS ACCOUNTS), then test with Stripe test cards.
 - "Paid" must be set by Stripe's confirmation, not the on-screen step (MOT, EV, recovery, quotes, valet, alloys).
 - Charge for: private adverts, dealer plans, premium adverts, trade listings (£9.99 + VAT), job adverts, booking fees.
