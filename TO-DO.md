@@ -186,8 +186,23 @@ This file has three parts:
   France the recovery's "Book a time" list, the booked message ("Sat 5 Dec at 10:00") and My account showed times an
   hour later than the UK time the server saved and the partner sees (09:00). whenTxt() and the rs-at / ev-at lists
   use the device's hours; the MOT, valet and lesson times are plain numbers and are not affected.
-  STILL TRUSTING THE PAGE: mechanic and tyre bookings made without a quote, vehicle delivery, job adverts, Facebook
-  boosts and yearly dealer plans. A payment taken for one of those, or for a booking that then fails, stays in
+  YEARLY DEALER PLAN NOW CHECKED (30 Nov, migration 20261130b_paid_yearly_plan.sql APPLIED): dealer_go_annual(p_ref)
+  prices it on the server (plan price x 9 months, x 8 for a founding dealer, plus VAT) and takes it from the dealer's
+  card payment. 7 database cases rolled back (no payment, underpaid, someone else's payment, right payment, twice,
+  founding). Not yet paid for real on the preview as a dealer.
+  LOOKED AT, NEEDS THE OWNER'S DECISION BEFORE BUILDING:
+  - Mechanic ("Book"), tyre and vehicle delivery bookings: the page takes the card payment, then saves only a note
+    (kind, service, summary: a customer cannot write a price or "paid" to the database, which is right). So the money
+    is taken but not tied to the booking, the partner sees no "paid", and the price is the page's. To do it properly
+    each needs a server-priced booking like valet (book_priced). Or: take these off the live site and let mechanics
+    and tyres go through quotes only (accept_quote is already paid and checked).
+  - Job adverts: the jobs board is not in the Supabase database at all (older store), so the fee cannot be tied to
+    the advert until the board is moved. Do both together.
+  - Facebook boosts: nothing is saved on the server and no ad is placed; the page only remembers it. Must not take
+    money on the live site until it is a real service.
+  Until then a payment for any of these shows in Admin > Money > Card payments as "not used".
+  STILL TRUSTING THE PAGE: mechanic and tyre bookings made without a quote, vehicle delivery, job adverts and Facebook
+  boosts. A payment taken for one of those, or for a booking that then fails, stays in
   payments as paid but unspent. BUILT 30 Nov 2026 (migration 20261130a_payment_refunds.sql APPLIED, new server
   function "pay-refund" DEPLOYED v1): Admin > Money > Card payments lists every card payment, the ones with money not
   used first, and the To do list counts them (after one hour). An owner presses "Refund £x", answers Yes on the page
