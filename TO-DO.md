@@ -194,8 +194,13 @@ This file has three parts:
   (no pop-up box), and what is left goes back to the card through Stripe; the database holds the money first so it
   cannot be spent meanwhile, and puts it back if Stripe refuses. Only money never used is refunded this way: a
   cancelled booking is still Refunds due > "Mark refunded" by hand (to join up next). Tested: 8 database cases rolled
-  back and 27 page cases with stand-in data. NOT yet tested: one real test-mode refund on the preview (needs the owner
-  signed in to Admin and one unused test payment).
+  back and 27 page cases with stand-in data. TESTED LIVE 30 Nov on the preview, signed in as the owner: a 1.00 test payment
+  (PAY-71122DB5AF) was refunded from Admin; the page, the database (spent 1.00, refunded 1.00) and Stripe (refund
+  succeeded, 100p) all agree. As a customer the refund service answers not_staff; with no login, not_logged_in.
+  FOUND, TO FIX: (1) the owner can only reach Admin through the Staff sign in page (#staff); the customer box signs
+  the same email in as an ordinary customer and the partner box says "not a partner", with no pointer to Staff sign
+  in. (2) When a second tab signs in as someone else, an already-open tab keeps showing the old name while its
+  requests go out as the new person (the test payment was made on a page showing one account and recorded to another).
   ALSO FIXED: My account > My adverts said "You have no adverts" when the page was opened straight on My account
   (it was drawn before the seller's adverts arrived); it now says "Loading your adverts" and redraws.
 - Set the Stripe keys and webhook in Supabase (see BUSINESS ACCOUNTS), then test with Stripe test cards.
