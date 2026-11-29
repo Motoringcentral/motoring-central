@@ -40,7 +40,9 @@ This file has three parts:
 - Have a working mechanic read the guided check questions before launch.
 
 ## C. Waiting on others
-- Bank account (banks could not find the new company on 28 Nov). Then Stripe, and bank details for business accounts.
+- DONE 29 Nov: the business bank account is OPEN. Now: the owner opens the Stripe account in the company's name
+  (test mode first), then puts the test keys in Supabase > Edge Functions > Secrets himself (never in chat). The
+  bank details for business accounts (app_settings "business") can go in now too.
 - The RAC's approval on Awin (the breakdown cover page stays hidden on the live site until then).
 - ICO registration number; VAT registration and number; HMRC's Corporation Tax letter (UTR); the Companies House
   authentication code.
