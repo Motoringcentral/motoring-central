@@ -99,21 +99,33 @@ This file has three parts:
   the page asks "Book this as well?". Cancelled, declined, failed and run-out bookings do not count; repeat valets are
   not checked. Tested on the database against BJ-000001 and in the page's demo. NOT done: the same check for ordinary
   customers booking on the main site (index.html), and BJ-000001 and BJ-000002 are still both booked for 30 Nov 10am.
-- BUILT 29 Nov (chat session), WAITING FOR THE OWNER'S TEST: real card payments for the main site. One payment box
-  (window.GGpay, all 20 places that take money) now shows Stripe's own card form when card payments are on, and a
-  payment only counts once our server has asked Stripe. New: edge function "pay" (config, start, confirm; deployed v1),
-  table payments (migration 20261129c_payments ALREADY APPLIED), private.pay_use (a payment is used once, by the right
-  person, for at least the right amount) and staff_payments() for a Money page later.
-  TO SWITCH ON: the owner adds one more secret in Supabase > Edge Functions > Secrets: STRIPE_PUBLISHABLE_KEY (pk_test_...
-  from the same sandbox as the secret key). Until then nothing changes: the preview keeps the practice form.
-  SERVER CHECKS: trade_add checks the payment (£11.99) only when app_settings "payments" = {"verify": true}; it is OFF
-  until a test payment has worked. NOT YET CHECKED ON THE SERVER (the page is still trusted for these): private adverts
-  and renewals, premium adverts, job adverts, history checks, Facebook boosts, yearly dealer plans, and every customer
-  booking (MOT, valet, alloys, recovery, EV, lessons, quotes, delivery, recovery extras). Do them one at a time: pass the
-  PAY-... reference from onPaid(ref) to the server function and call private.pay_use with the price worked out there.
-  ALSO OPEN: monthly dealer plans (a saved card and a subscription; on the live site a free trial now asks for no card),
-  automatic refunds, paying partners (Connect or bank transfer), a Money page listing payments, tested only against
-  stand-ins for Stripe so far (paid, declined, already paid, logged out, slow confirmation).
+- DONE 29 Nov (chat session): REAL CARD PAYMENTS ON THE MAIN SITE (Stripe sandbox). One payment box (window.GGpay, all
+  20 places that take money) shows Stripe's own card form when card payments are on, and a payment only counts once our
+  server has asked Stripe. Edge function "pay" (config, start, confirm), table payments. The owner added
+  STRIPE_PUBLISHABLE_KEY in Supabase; first real test payment PAY-087B42134D (£29.99, private car advert) succeeded.
+  To switch card payments off again: remove STRIPE_PUBLISHABLE_KEY (the preview goes back to the practice form).
+- DONE 29 Nov (chat session): THE SERVER CHECKS PAYMENTS for private adverts, history checks, renewals, premium upgrades
+  and trade listings. Migration 20261129d_paid_adverts ALREADY APPLIED; vehicle-history v10 deployed.
+  THE SWITCH: app_settings "payments" = {"verify": true}. It is ON (set 29 Nov). To go back to trusting the page (the old
+  practice behaviour) delete that row or set verify to false; nothing else needs undoing.
+  How it works: a payment is a balance that is spent (payments.spent, every spend logged in payment_uses). The page hands
+  over our reference (PAY-...) from onPaid(ref); if it sends none, the person's newest paid, unspent payment from the last
+  7 days is used (private.pay_find / pay_take), so a dropped connection never loses a payment.
+  - History check (vehicle-history): not covered by a dealer's trial or plan = card only, £29.99 private (the advert and
+    its check) or £4.20 dealer extra; spent in the same step that saves the check (vehicle_check_srv_add).
+  - Private advert (trigger adverts_d_paid, anyone who is not an approved dealer): always marked private; its check must be
+    card-paid at £29.99; runs 30 days set by the server (a second advert from the same check does not restart it); premium
+    only if £14.99 more is on the same payment; sellers cannot switch premium on by editing the advert.
+  - renew_advert(p_id, p_ref) £29.99 and advert_feature(p_id, p_ref) £14.99 (new; the page calls them through
+    window.MCrenew / window.MCfeature); trade_add £11.99.
+  Tested on the database (17 cases, rolled back) and in a test browser with stand-ins for Stripe.
+  NOT YET CHECKED ON THE SERVER (the page is still trusted): job adverts, Facebook boosts, yearly dealer plans, and every
+  customer booking (MOT, valet, alloys, recovery, EV, lessons, quotes, delivery, recovery extras). Same recipe: pass the
+  PAY- reference to the server function and call private.pay_take with the price worked out there.
+  ALSO OPEN: dealer premium adverts are still switched on by the page (plan allowance not enforced on the server);
+  monthly dealer plans (a saved card and a subscription; on the live site a free trial now asks for no card); automatic
+  refunds (a blocked private advert is still refunded by hand, less the £9.99 fee); paying partners (Connect or bank
+  transfer); an admin Money page listing payments (staff_payments() is ready for it).
 - Set the Stripe keys and webhook in Supabase (see BUSINESS ACCOUNTS), then test with Stripe test cards.
 - "Paid" must be set by Stripe's confirmation, not the on-screen step (MOT, EV, recovery, quotes, valet, alloys).
 - Charge for: private adverts, dealer plans, premium adverts, trade listings (£9.99 + VAT), job adverts, booking fees.

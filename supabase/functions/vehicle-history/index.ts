@@ -7,12 +7,21 @@
 //   HISTORY_LIVE=1       real checks; anything else = sample results only (nothing is charged)
 //   VDG_HISTORY_PACKAGE  package name for the history check (default "VDICheck"; confirm with Vehicle Data Global)
 //   VDG_DEBUG=1          lets a staff member see the raw answer, to tune the reading below
+//
+// Paying for a check (29 Nov 2026). When app_settings "payments" = {"verify": true}, a check that is not covered by a
+// dealer's trial or plan must be paid for by card first: £29.99 for a private seller (their advert, which includes this
+// check) or £3.50 + VAT (£4.20) for a dealer's extra check. The page sends our payment reference (PAY-...); if it sends
+// none, the person's newest paid, unspent payment is used. The money is spent and the check is saved in one step
+// (vehicle_check_srv_add), so a check cannot be had without paying and nobody pays without getting the check.
+// With the switch off, the preview's practice payment ("demo") is accepted for sample checks, as before.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ORIGINS = ["https://preview.motoringcentral.co.uk", "https://motoringcentral.co.uk", "https://www.motoringcentral.co.uk"];
 const ALLOW = [5, 10, 15, 25, 25]; // history checks included each month in dealer plans Starter..Premier
 const EXTRA = 3.5;                 // price of an extra check for a dealer, + VAT
 const TRIAL_CHECKS = 3;            // history checks included in a dealer's 30-day free trial (trial_ends on partners)
+const FEE_PRIVATE = 29.99;         // a private seller's advert, VAT included: the advert and this check
+const EXTRA_INC_VAT = 4.2;         // a dealer's extra check, £3.50 + VAT
 
 function cors(req: Request) {
   const o = req.headers.get("origin") || "";
@@ -108,11 +117,16 @@ function sample(reg: string) {
   return s;
 }
 
-// Real card payments are not connected yet. Until they are, only the preview's pretend payment is accepted,
+// While payments are not being checked (see the top of this file), only the preview's pretend payment is accepted,
 // and only for sample checks, so no real check can be bought for free.
 async function verifyPayment(payment: string, live: boolean): Promise<string> {
   if (!live) return payment === "demo" ? "sample" : "";
   return "";
+}
+// Are card payments being checked? (app_settings "payments" = {"verify": true})
+async function payVerify(db: any): Promise<boolean> {
+  const { data } = await db.from("app_settings").select("value").eq("key", "payments").maybeSingle();
+  return !!(data && data.value && data.value.verify === true);
 }
 
 async function vdg(reg: string) {
@@ -158,11 +172,15 @@ Deno.serve(async (req) => {
   const trade = !!p;
   if (p && p.status !== "approved") return out({ ok: false, error: "not_approved" }, 403);
 
+  const verify = await payVerify(db);
+  const dealer = !!p && p.role === "dealer";
+
   // The same person checked the same vehicle in the last 24 hours: reuse it, nothing is charged.
+  // (Not a practice-paid check once payments are checked: it could not be used for an advert.)
   const since = new Date(Date.now() - 864e5).toISOString();
-  const { data: prev } = await db.from("vehicle_checks").select("id,status,summary,source,created_at")
+  const { data: prev } = await db.from("vehicle_checks").select("id,status,summary,source,created_at,paid")
     .eq("owner_id", user.id).eq("reg", reg).eq("kind", kind).gte("created_at", since).order("created_at", { ascending: false }).limit(1);
-  if (prev && prev[0]) return out({ ok: true, check: shape(prev[0]), reused: true });
+  if (prev && prev[0] && !(verify && prev[0].paid === "sample")) return out({ ok: true, check: shape(prev[0]), reused: true });
 
   const { count } = await db.from("vehicle_checks").select("id", { count: "exact", head: true }).eq("owner_id", user.id).gte("created_at", since);
   if ((count || 0) >= 30) return out({ ok: false, error: "too_many" }, 429);
@@ -188,9 +206,18 @@ Deno.serve(async (req) => {
   } else if (!payment) {
     return out({ ok: false, need: "payment", why: "private" });
   }
+  let cardAmount = 0;
   if (!paid) {
-    paid = await verifyPayment(payment, live);
-    if (!paid) return out({ ok: false, error: live ? "payments_not_live" : "payment" }, 402);
+    if (verify) {
+      // a card payment must cover it; it is spent further down, in the same step that saves the check
+      cardAmount = dealer ? EXTRA_INC_VAT : FEE_PRIVATE;
+      const { data: pk } = await db.rpc("pay_srv_peek", { p_user: user.id, p_ref: payment, p_amount: cardAmount });
+      if (!pk || !pk.ok) return out({ ok: false, error: "payment" }, 402);
+      paid = "card";
+    } else {
+      paid = await verifyPayment(payment, live);
+      if (!paid) return out({ ok: false, error: live ? "payments_not_live" : "payment" }, 402);
+    }
   }
 
   let summary: any, source: string, raw: any = null;
@@ -202,10 +229,26 @@ Deno.serve(async (req) => {
     summary = sample(reg); source = "sample";
   }
   const status = statusOf(summary);
-  const { data: row, error } = await db.from("vehicle_checks")
-    .insert({ owner_id: user.id, reg, kind, status, summary, source, trade, paid })
-    .select("id,status,summary,source,created_at").single();
-  if (error || !row) return out({ ok: false, error: "save" }, 500);
+  let row: any = null;
+  if (paid === "card") {
+    const { data: saved, error: se } = await db.rpc("vehicle_check_srv_add", {
+      p_user: user.id, p_ref: payment, p_amount: cardAmount,
+      p_for: (dealer ? "History check " : "Private advert and history check ") + reg,
+      p_reg: reg, p_kind: kind, p_status: status, p_summary: summary, p_source: source, p_trade: trade,
+    });
+    if (se || !saved) {
+      const unpaid = /payment_|not_logged_in|bad_amount/.test(String((se && se.message) || ""));
+      if (!unpaid) console.error("vehicle-history save", String((se && se.message) || "no row"));
+      return out({ ok: false, error: unpaid ? "payment" : "save" }, unpaid ? 402 : 500);
+    }
+    row = saved;
+  } else {
+    const { data: ins, error } = await db.from("vehicle_checks")
+      .insert({ owner_id: user.id, reg, kind, status, summary, source, trade, paid })
+      .select("id,status,summary,source,created_at").single();
+    if (error || !ins) return out({ ok: false, error: "save" }, 500);
+    row = ins;
+  }
 
   const res: any = { ok: true, check: shape(row) };
   if (raw && b.debug && Deno.env.get("VDG_DEBUG") === "1") {
