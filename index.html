@@ -3377,7 +3377,7 @@ $('mgo').addEventListener('click',function(){if(!pick)return;var g=pick;
  if(g.real){var t=Date.now(),btn=$('mgo');btn.disabled=true;btn.textContent='Booking…';$('m-err2').textContent='';
   window.MCmotDb.book({p_partner:g.id,p_day:day,p_start:st,p_class:cls().k,p_reg:reg,p_vehicle:vh||null,p_label:lab,p_made_at:new Date(t).toISOString()}).then(function(r){
    if(r.error)throw r.error;finish(text,t,true);loadReal(g);if(r.data&&r.data.id)window.MCmotDb.notify(r.data.id)}).catch(function(e){var k=Object.keys(ERR).filter(function(x){return String(e&&e.message||'').indexOf(x)>-1})[0];
-   $('m-err2').textContent=k?ERR[k]:'Your MOT was not booked. Check your connection and try again. If you were charged, it will be refunded in full.';BUSY[g.id]=null;choose(g,document.querySelector('#garages [aria-pressed="true"]')||document.createElement('b'),$('garages'))}).then(function(){btn.disabled=false;btn.textContent='Book MOT'});return}
+   $('m-err2').textContent=(window.MCpayErr&&window.MCpayErr(e&&e.message))||(k?ERR[k]:'Your MOT was not booked. Check your connection and try again. If you were charged, it will be refunded in full.');BUSY[g.id]=null;choose(g,document.querySelector('#garages [aria-pressed="true"]')||document.createElement('b'),$('garages'))}).then(function(){btn.disabled=false;btn.textContent='Book MOT'});return}
  var S=store(),rec=S[g.id]=S[g.id]||{};rec.online=(rec.online||[]).filter(function(o){return o.day>=dk(new Date())});
  rec.online.push({id:'o'+Date.now(),day:day,bay:bay,start:st,dur:cfg(g,bay).step,cust:u.name||'Customer',phone:u.phone||'',reg:reg,veh:vh?[vh.make,vh.model,vh.year].filter(Boolean).join(' '):'',label:lab,pay:window.MCMOT?window.MCMOT.payout(cls().k):45,total:P(g)});put(S);
  finish(text,Date.now(),false)});
@@ -5246,6 +5246,13 @@ function payOff(){var d=document.getElementById('mc-payoff');if(d)d.remove();d=d
    given our payment reference (PAY-...), which the server checks and uses once. If Stripe cannot be loaded the practice
    form stays on the preview, and the live site keeps saying card payments are not switched on. ---- */
 var PAY={on:false,pk:'',test:true,js:null,stripe:null,els:null,el:null,ref:null,real:false,busy:false,taken:false,done:false,ptype:'',slow:0};
+/* The reference of the payment just made is handed to the booking that follows it, once. Our server takes the price from
+   that payment in the same step that saves the booking (and falls back to the newest unspent payment if none is sent). */
+window.MCpayRefSet=function(ref){window.MCpayRef=(typeof ref==='string'&&/^PAY-/.test(ref))?ref:null};
+window.MCpayRefTake=function(){var r=window.MCpayRef||null;window.MCpayRef=null;return r};
+window.MCpayErr=function(m){return /payment_|not_paid/.test(String(m||''))?'We could not match your card payment to this booking, so it was not booked. You have not been charged twice. Try again, or contact us and we will sort it out.':''};
+/* what to say about the money when a booking fails after the card was charged */
+window.MCpayKept=function(){return window.MC_PAY_ON?'Your card payment has not been used. Try again and you will not be charged twice for the same booking, or contact us for a refund.':'You have not been charged for it.'};
 window.MCpayState=function(){return {on:PAY.on,test:PAY.test,open:!!cur,ready:!!PAY.els&&!$('py-go').disabled,done:PAY.done,type:PAY.ptype}};
 var PERR={not_logged_in:'Please log in or register first, then pay.',card_payments_off:'Card payments are not switched on at the moment. Nothing has been charged.',bad_amount:'That amount cannot be paid by card. Contact us and we will help.',too_many:'Too many payments were started in the last hour. Please wait a little and try again.'};
 function payApi(b){return window.MCpayApi?window.MCpayApi(b):Promise.resolve({error:'network'})}
@@ -5319,7 +5326,7 @@ var BK={book:['#tbl tr.t td:last-child','Mechanic, auto electrician or locksmith
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;
 if(BK[b.id]){var u=window.GGuser;if(!u||u.role!=='customer')return;if(PASS[b.id]){delete PASS[b.id];return}
 var a=amt(BK[b.id][0]);if(!(a>0))return;e.preventDefault();e.stopImmediatePropagation();
-window.GGpay({amount:a,desc:BK[b.id][1],sub:b.id==='mgo'&&window.GGmode==='mot'?'Paid to The Motoring Central. This is the official maximum MOT fee for the class, with no extra booking fee. We pay the test centre for your test.':'Paid to The Motoring Central on behalf of your chosen partner. Includes our £9.99 booking fee, of which £1.66 is VAT.',onPaid:function(){PASS[b.id]=1;b.click()}});return}
+window.GGpay({amount:a,desc:BK[b.id][1],sub:b.id==='mgo'&&window.GGmode==='mot'?'Paid to The Motoring Central. This is the official maximum MOT fee for the class, with no extra booking fee. We pay the test centre for your test.':'Paid to The Motoring Central on behalf of your chosen partner. Includes our £9.99 booking fee, of which £1.66 is VAT.',onPaid:function(ref){window.MCpayRefSet(ref);PASS[b.id]=1;b.click()}});return}
 if(b.dataset.dbook){var k=b.dataset.dbook,id=k.replace(':','-'),tc=$('dtc-'+id),u2=window.GGuser;if(PASS['d'+k]){delete PASS['d'+k];return}
 if(!tc||!tc.checked)return;if(k.indexOf('trade')!==0&&!(u2&&u2.role==='customer'))return;
 var a2=+(b.textContent.replace(/,/g,'').match(/£([\d.]+)/)||[0,0])[1];if(!(a2>0))return;e.preventDefault();e.stopImmediatePropagation();
@@ -7412,7 +7419,7 @@ function account(){var box=$('ps-acct');if(!box)return;var u=user(),l=mine();if(
   /* more days can only be bought for an advert that is live: one still waiting has not started its 30 days */
   (rv?'':'<button type="button" class="btn ghost sm" data-pva="renew" data-k="'+k+'" data-id="'+c.id+'">'+(on?'Add 30 days':'Put it back on sale')+' · '+m2(FEE)+'</button>')+
   '<button type="button" class="btn ghost sm" data-pva="sold" data-k="'+k+'" data-id="'+c.id+'">Mark as sold</button><button type="button" class="btn ghost sm" data-pva="del" data-k="'+k+'" data-id="'+c.id+'">Remove</button></div></div>'}).join('')
-  :'<p class="note" style="margin:0 0 10px">You have no adverts. Sell your own car or van for '+m2(FEE)+': a '+DAYS+'-day advert with no commission.</p>')+
+  :(u.sbid&&!window.MCownAds?'<p class="note" style="margin:0 0 10px">Loading your adverts&hellip;</p>':'<p class="note" style="margin:0 0 10px">You have no adverts. Sell your own car or van for '+m2(FEE)+': a '+DAYS+'-day advert with no commission.</p>'))+
   '<button type="button" class="btn sm" data-sellcar="1">Sell a car or van</button></div>'}
 window.addEventListener('hashchange',function(){if((location.hash||'')==='#account')setTimeout(account,80);if(card&&(location.hash||'')!=='#'+want)card.hidden=true});
 setTimeout(account,300);
@@ -8848,7 +8855,7 @@ ready.then(dirLoad).catch(function(){});
 function motBays(p){var i=p.info||{};if(Array.isArray(i.bays))return i.bays.some(function(b){return /MOT/i.test(b)});return (+i.motBays>0)||!!i.motOnly}
 window.MCmotDb={garages:function(){return DIR.filter(function(p){return p.role==='mechanic'&&p.sub==='garage'&&motBays(p)})},
  busy:function(id,from,to){return ready.then(function(){return sb.rpc('garage_busy',{p_partner:id,p_from:from,p_to:to})})},
- book:function(o){return ready.then(function(){return sb.rpc('book_mot',o)})},
+ book:function(o){return ready.then(function(){return sb.rpc('book_mot',Object.assign({},o,{p_ref:window.MCpayRefTake?window.MCpayRefTake():null}))})},
  mine:function(from){return ready.then(function(){return sb.rpc('my_online_diary',{p_from:from})})},
  syncOwn:function(list){return ready.then(function(){return sb.rpc('sync_own_diary',{p_entries:list})})},
  agreed:function(id){return ready.then(function(){return sb.from('partners').select('mot_agreed').eq('id',id).maybeSingle()})},
@@ -9288,16 +9295,18 @@ function adTitle(c){return [c.year,c.make,c.model].filter(Boolean).join(' ')||'y
 function markReview(c,st,note){if(!c)return;if(!('_b0' in c))c._b0=c.badge;
  if(st==='pending'||st==='declined'){c.review=st;c.rnote=note||'';c.badge=st==='pending'?'Waiting for approval':'Not approved'}
  else{delete c.review;delete c.rnote;c.badge=c._b0;if(c.badge===undefined)delete c.badge}}
-function rerender(){adOwner();if(window.GGbanner)window.GGbanner();if(window.GGrerender)try{window.GGrerender()}catch(e){}}
+function rerender(){adOwner();if(window.GGbanner)window.GGbanner();if(window.GGrerender)try{window.GGrerender()}catch(e){}
+ /* My account > My adverts is first drawn before the seller's own adverts have arrived from our server, so draw it again */
+ try{if(window.MCpriv&&window.MCpriv.account&&location.hash==='#account')window.MCpriv.account()}catch(e){}}
 function pullOwn(){if(!realUser())return;var u=window.GGuser;
- sb.from('adverts').select('id,owner_id,kind,data,status,review_note,check_id,vehicle_checks(id,status,summary,source,created_at)').eq('owner_id',u.sbid).neq('status','removed').limit(300).then(function(r){if(r.error||!r.data||window.GGuser!==u)return;var ch=0;window.MCownAds=1;
+ sb.from('adverts').select('id,owner_id,kind,data,status,review_note,check_id,vehicle_checks(id,status,summary,source,created_at)').eq('owner_id',u.sbid).neq('status','removed').limit(300).then(function(r){if(r.error||!r.data||window.GGuser!==u)return;var ch=0,first=!window.MCownAds;window.MCownAds=1;
   r.data.forEach(function(row){var c=advByDb(row.id);
    window.MCownAds=1;if(!c){var api=adApi(row.kind);if(!api||!row.data)return;c=row.data;delete c.chk;c.id=row.id;c.dbid=row.id;c.ownerId=row.owner_id;c.chk=chkOf(row.vehicle_checks);markReview(c,row.status,row.review_note);adSig[row.id]=JSON.stringify(adClean(c));adAdd[row.kind](c);ch=1}
    else if((c.review||'live')!==row.status||(c.rnote||'')!==(row.review_note||'')&&row.status==='declined'){markReview(c,row.status,row.review_note);ch=1}
    var was=REVSEEN[row.id];if(was!==row.status){REVSEEN[row.id]=row.status;revKeep();
     if(was==='pending'&&row.status==='live')toast('Good news: your advert for '+adTitle(c)+' has been approved and is now live.');
     if(row.status==='declined'&&was!==undefined)toast('Your advert for '+adTitle(c)+' was not approved: '+(row.review_note||'see the advert for details')+'.',true)}});
-  if(ch)rerender()})}
+  if(ch)rerender();else if(first)try{if(window.MCpriv&&location.hash==='#account')window.MCpriv.account()}catch(e){}})}
 /* the seller's own advert page: approval status, and fixing a declined advert */
 function reviewBox(c,kind){if(!c||!c.review)return'';
  if(c.review==='pending')return '<div class="card" style="margin-top:12px;border-left:4px solid #c98a00"><b>Waiting for approval</b><p class="note" style="margin:4px 0 0">Our team checks every advert before buyers can see it, usually within a few hours. Only you can see it for now. Your advert time starts when it goes live.</p></div>';
@@ -9952,7 +9961,7 @@ function rsGo(p){var rec=p==='rs',k=rec?'rec':'evc',S=RS[k];if(!S||!S.pick)retur
   done.hidden=false;done.textContent='Booking…';$(rec?'rbook':'evc-book').hidden=true;
   rsCall(body).then(function(r){
    if(!r||!r.ok){$(rec?'rbook':'evc-book').hidden=false;done.hidden=true;var er=r&&r.error;
-    $(rec?'rec-err':'evc-err').textContent=er==='partner_unavailable'?'Sorry, '+x.name+' is no longer available. Tap the button to get prices again. You have not been charged for this.':er==='sign_in'||er==='not_customer'?'Please log in with your customer account and try again.':'The booking did not go through. You have not been charged for it. Try again, or call us.';
+    $(rec?'rec-err':'evc-err').textContent=er==='partner_unavailable'?'Sorry, '+x.name+' is no longer available. Tap the button to get prices again. '+window.MCpayKept():er==='sign_in'||er==='not_customer'?'Please log in with your customer account and try again.':'The booking did not go through. '+window.MCpayKept()+' Or call us.';
     if(er==='partner_unavailable'){RS[k].pick=null;rsFind(p)}return}
    var txt=name+' booked with '+r.partner+'. Reference '+r.ref+'. '+(r.eta?'They should be with you in about '+r.eta+' minutes. ':(S.when!=='now'?'Booked for '+whenTxt(S.when)+'. ':''))+'Total paid '+m2r(r.total)+'.';
    done.innerHTML='<b>✓ '+E(txt)+'</b>'+(r.phone?'<br>Their phone: <a href="tel:'+E(String(r.phone).replace(/\s/g,''))+'">'+E(r.phone)+'</a>':'')+'<br><small>Follow it and see when they are on the way in <a href="#account">My account</a>. You can cancel free of charge until they set off.</small>';
@@ -10111,13 +10120,13 @@ function dlPay(){var S=DL.sel,er=$('dl-berr'),pick=($('dl-pick').value||'').trim
  function send(ref){DL.busy=true;var bt=$('dl-pay');if(bt){bt.disabled=true;bt.textContent='Booking…'}body.paid=ref||'';
   sb.rpc('book_lesson',{p:body}).then(function(r){DL.busy=false;
    if(r.error){var m=String(r.error.message||'');er=$('dl-berr');if(bt){bt.disabled=false;bt.textContent=o.mode==='pack'?'Book this lesson':'Book and pay '+dlMoney(o.pay)}
-    if(er)er.textContent=/slot_taken/.test(m)?'Sorry, that time has just been taken. Choose another time.':/not_enough_hours/.test(m)?'You do not have enough hours left for a lesson of that length.':/not_customer/.test(m)?'Sign in with a customer account to book lessons.':'We could not make that booking. Nothing has been taken. Please try again.';
+    if(er)er.textContent=/slot_taken/.test(m)?'Sorry, that time has just been taken. Choose another time.':/not_enough_hours/.test(m)?'You do not have enough hours left for a lesson of that length.':/not_customer/.test(m)?'Sign in with a customer account to book lessons.':(window.MCpayErr&&window.MCpayErr(m))||('We could not make that booking. '+(o.mode==='pack'||!window.MC_PAY_ON?'Nothing has been taken.':window.MCpayKept())+' Please try again.');
     if(/slot_taken/.test(m))dlSlots();return}
    var d=r.data||{},dn=$('dl-done');DL.sel=null;DL.list=null;DL.pack=null;DLA.at=0;dlDraw();
    dn.innerHTML='<div class="tick" aria-hidden="true">&#10003;</div><h2>Lesson booked</h2><p style="margin:0 0 8px">'+E(d.summary||'')+'</p><p style="margin:0 0 8px">Reference '+E(d.ref||'')+'.'+(+d.paid>0?' You paid '+dlMoney(d.paid)+'.':'')+(d.hours_left!=null?' You have <b>'+(+d.hours_left)+' hour'+(+d.hours_left===1?'':'s')+'</b> left to book.':'')+'</p><p class="note">We have emailed you the details. Your instructor will be in touch before the lesson. Bring your provisional licence. You can see, cancel or book more lessons in My account.</p><div class="dtools"><a class="btn" href="#account">Go to My account</a></div>';
    dn.hidden=false;dn.scrollIntoView({behavior:'smooth',block:'start'})})}
  if(o.mode==='pack'){send('');return}
- if(window.GGpay)window.GGpay({amount:o.pay,desc:(o.mode==='single'?'Driving lesson':o.t)+' with '+S.x.name,sub:'Paid to The Motoring Central on behalf of your instructor. No booking fee.',onPaid:function(){send('GG'+Date.now().toString(36))}});else send('GG'+Date.now().toString(36))}
+ if(window.GGpay)window.GGpay({amount:o.pay,desc:(o.mode==='single'?'Driving lesson':o.t)+' with '+S.x.name,sub:'Paid to The Motoring Central on behalf of your instructor. No booking fee.',onPaid:function(ref){send((typeof ref==='string'&&/^PAY-/.test(ref))?ref:'GG'+Date.now().toString(36))}});else send('GG'+Date.now().toString(36))}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#v-lessons button');if(!t)return;var a=t.dataset;
  if(a.dlt){DL.q.trans=a.dlt;dlSeg();if(DL.list)dlFind();return}
  if(a.dlg){DL.q.gender=a.dlg;dlSeg();if(DL.list)dlFind();return}
@@ -10181,7 +10190,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  if(a.dlmvstart&&M){M.start=+a.dlmvstart;dlaDraw(2);return}
  if(a.dlmvgo&&M&&M.start!=null){t.disabled=true;sb.rpc('move_lesson',{p_booking:M.id,p_day:M.day,p_start:M.start}).then(function(r){if(r.error){t.disabled=false;toast(/slot_taken/.test(String(r.error.message||''))?'That time has just been taken. Choose another.':'That was not moved. Try again.',true);return}
    var d=r.data||{};DLA.mv=null;toast(d.asked?'We have asked your instructor. We will email you their answer.':'Lesson moved. Your instructor has been told.');dlaPull()});return}
- if(a.dlpayl){var bk=(DLA.rows||[]).filter(function(x){return x.id===a.dlpayl})[0];if(!bk)return;var fin=function(){sb.rpc('pay_lesson',{p_booking:bk.id,p_paid:'GG'+Date.now().toString(36)}).then(function(r){if(r.error){toast('That payment was not recorded. Try again, or contact us.',true);return}toast('Paid. Your lesson is confirmed.');dlaPull()})};
+ if(a.dlpayl){var bk=(DLA.rows||[]).filter(function(x){return x.id===a.dlpayl})[0];if(!bk)return;var fin=function(ref){sb.rpc('pay_lesson',{p_booking:bk.id,p_paid:(typeof ref==='string'&&/^PAY-/.test(ref))?ref:'GG'+Date.now().toString(36)}).then(function(r){if(r.error){toast((window.MCpayErr&&window.MCpayErr(r.error.message))||'That payment was not recorded. Try again, or contact us.',true);return}toast('Paid. Your lesson is confirmed.');dlaPull()})};
   if(window.GGpay)window.GGpay({amount:+bk.price_total,desc:'Driving lesson with '+(bk.partner_name||'your instructor'),sub:'Paid to The Motoring Central on behalf of your instructor. No booking fee.',onPaid:fin});else fin();return}
  if(a.dlrvs){var p=a.dlrvs.split(':');(DLA.rv[p[0]]=DLA.rv[p[0]]||{text:''}).stars=+p[1];dlaDraw(2);var f=document.querySelector('#mc-dl [data-dlrvs="'+a.dlrvs+'"]');if(f)f.focus();return}
  if(a.dlrvgo){var S=DLA.rv[a.dlrvgo]||{},ta=document.querySelector('#mc-dl textarea[data-dlrvt="'+a.dlrvgo+'"]');if(ta)S.text=ta.value;if(!S.stars){toast('Tap a star to give your rating.',true);return}t.disabled=true;var u=window.GGuser;
@@ -10887,8 +10896,8 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  if(a.cqclose){t.disabled=true;ready.then(function(){return sb.rpc('close_quote_job',{p_job:a.cqclose})}).then(function(){cqPull()});return}
  if(a.cqgo){var day=$('cq-day').value,tm=$('cq-time').value,er=$('cq-err');if(!day){er.textContent='Pick a day.';return}
   var off=null;(CQ.rows||[]).forEach(function(j){(j.quote_offers||[]).forEach(function(o){if(o.id===a.cqgo)off={o:o,j:j}})});if(!off)return;
-  var book=function(){t.disabled=true;
-  ready.then(function(){return sb.rpc('accept_quote',{p_offer:a.cqgo,p_day:day,p_time:tm})}).then(function(r){t.disabled=false;if(r.error){var k=r.error.message;er.textContent=/bad_day/.test(k)?'Pick a day within the next 60 days.':/closed/.test(k)?'This quote can no longer be booked.':/partner_unavailable/.test(k)?'This partner is not taking bookings at the moment.':'Not booked. Check your connection and try again.';return}
+  var book=function(ref){t.disabled=true;
+  ready.then(function(){return sb.rpc('accept_quote',{p_offer:a.cqgo,p_day:day,p_time:tm,p_ref:(typeof ref==='string'&&/^PAY-/.test(ref))?ref:null})}).then(function(r){t.disabled=false;if(r.error){var k=r.error.message;er.textContent=(window.MCpayErr&&window.MCpayErr(k))||(/bad_day/.test(k)?'Pick a day within the next 60 days.':/closed/.test(k)?'This quote can no longer be booked.':/partner_unavailable/.test(k)?'This partner is not taking bookings at the moment.':'Not booked. Check your connection and try again.');return}
    CQ.acc=null;toast('Booked. The partner has been told and will confirm the time with you.');cqPull();if(window.MChub&&window.MChub.badge)try{window.MChub.badge()}catch(x){}})};
   if(window.GGpay)window.GGpay({amount:Math.round((+off.o.price+9.99)*100)/100,desc:off.j.service+' with '+(off.o.partner_name||'your partner'),sub:'Their fixed price £'+(+off.o.price).toFixed(2)+' plus our £9.99 booking fee (includes £1.66 VAT). Paid to The Motoring Central on behalf of the partner.',onPaid:book});else book()}});
 setInterval(function(){try{cqDraw(false)}catch(e){}},1500);
@@ -10917,8 +10926,8 @@ setInterval(function(){try{pqDraw(false)}catch(e){}},1500);
 
 /* valet and alloy bookings with a real partner: the server works out the price from the partner's rates */
 window.MCbookPriced=function(kind,name,opts,text){var id=partnerId(name);if(!realUser()||!id)return;
- ready.then(function(){return sb.rpc('book_priced',{p_kind:kind,p_partner:id,p_opts:opts,p_summary:text,p_vehicle:window.MCbookingVeh?window.MCbookingVeh():null,p_day:/^\d{4}-\d\d-\d\d$/.test(opts.day||'')?opts.day:null})}).then(function(r){
-  if(r.error)toast(/not_offered/.test(r.error.message)?'That partner does not offer this. Choose another partner.':/partner_unavailable/.test(r.error.message)?'That partner is not taking bookings right now. Choose another.':'Your booking was not saved. Check your connection and try again.',true)},function(){toast('Your booking was not saved. Check your connection and try again.',true)})};
+ ready.then(function(){return sb.rpc('book_priced',{p_kind:kind,p_partner:id,p_opts:opts,p_summary:text,p_vehicle:window.MCbookingVeh?window.MCbookingVeh():null,p_day:/^\d{4}-\d\d-\d\d$/.test(opts.day||'')?opts.day:null,p_ref:window.MCpayRefTake?window.MCpayRefTake():null})}).then(function(r){
+  if(r.error)toast((window.MCpayErr&&window.MCpayErr(r.error.message))||(/not_offered/.test(r.error.message)?'That partner does not offer this. Choose another partner.':/partner_unavailable/.test(r.error.message)?'That partner is not taking bookings right now. Choose another.':'Your booking was not saved. Check your connection and try again.'),true)},function(){toast('Your booking was not saved. Check your connection and try again.',true)})};
 
 /* ---------- dealer stock book: its own row in the database (settings stop saving above about 30 KB) ---------- */
 var SBK={uid:null,ready:false,sig:'',busy:false};

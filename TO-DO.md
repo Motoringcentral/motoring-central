@@ -119,9 +119,8 @@ This file has three parts:
   - renew_advert(p_id, p_ref) £29.99 and advert_feature(p_id, p_ref) £14.99 (new; the page calls them through
     window.MCrenew / window.MCfeature); trade_add £11.99.
   Tested on the database (17 cases, rolled back) and in a test browser with stand-ins for Stripe.
-  NOT YET CHECKED ON THE SERVER (the page is still trusted): job adverts, Facebook boosts, yearly dealer plans, and every
-  customer booking (MOT, valet, alloys, recovery, EV, lessons, quotes, delivery, recovery extras). Same recipe: pass the
-  PAY- reference to the server function and call private.pay_take with the price worked out there.
+  NOT YET CHECKED ON THE SERVER when this was written: job adverts, Facebook boosts, yearly dealer plans, and every
+  customer booking. (Bookings were done later the same night: see "CUSTOMER BOOKINGS ARE PAID FOR ON THE SERVER" below.)
   ALSO OPEN: dealer premium adverts are still switched on by the page (plan allowance not enforced on the server);
   monthly dealer plans (a saved card and a subscription; on the live site a free trial now asks for no card); automatic
   refunds (a blocked private advert is still refunded by hand, less the £9.99 fee); paying partners (Connect or bank
@@ -149,6 +148,26 @@ This file has three parts:
     for a device clock about an hour out. Mark as sold and Remove now ask first.
   Tests: /tmp scripts only (not in the repo): 17 cases for mcFetch in Node, 32 payment-box cases and 18 My adverts
   cases in a test browser.
+- DONE 29 Nov (chat session, late): CUSTOMER BOOKINGS ARE PAID FOR ON THE SERVER (same switch, app_settings "payments").
+  Migrations 20261129e_paid_bookings and 20261129f_paid_roadside ALREADY APPLIED. Each of these already worked out its
+  own price; now it also takes that price from a real card payment in the step that saves the booking:
+  book_mot, book_priced (valet, alloys), accept_quote, book_lesson (single, block, intensive; not lessons from a pack),
+  pay_lesson, decide_extras (private.extras_paid), and recovery and EV charging (trigger bookings_pay on rows the
+  "roadside" function writes; booking_srv_add is ready for when that function is next changed, so it can answer
+  "not_paid" instead of "save_failed"). bookings.payment_ref records the payment. book_mot, book_priced and accept_quote
+  have a new last argument p_ref (optional); the others carry the reference in their existing "paid" text.
+  Business accounts are unchanged: biz_make_booking marks its book_mot call (mc.paid_by, that transaction only).
+  Tested on the database, rolled back: every flow refused with nothing paid and accepted when paid (26 checks),
+  including a whole business MOT job, a named payment that is too small, part of a bigger payment, and the switch off.
+  index.html hands the PAY- reference to each booking (window.MCpayRefSet / MCpayRefTake, used once), shows a proper
+  message when the server cannot match a payment, and no longer says "you have not been charged" after a card payment
+  that was taken but not used (window.MCpayKept).
+  NOT YET TESTED WITH A REAL TEST PAYMENT ON THE PREVIEW: one booking of each kind, signed in.
+  STILL TRUSTING THE PAGE: mechanic and tyre bookings made without a quote, vehicle delivery, job adverts, Facebook
+  boosts and yearly dealer plans. A payment taken for one of those, or for a booking that then fails, stays in
+  payments as paid but unspent: until refunds are built, find them with staff_payments() and refund in Stripe by hand.
+  ALSO FIXED: My account > My adverts said "You have no adverts" when the page was opened straight on My account
+  (it was drawn before the seller's adverts arrived); it now says "Loading your adverts" and redraws.
 - Set the Stripe keys and webhook in Supabase (see BUSINESS ACCOUNTS), then test with Stripe test cards.
 - "Paid" must be set by Stripe's confirmation, not the on-screen step (MOT, EV, recovery, quotes, valet, alloys).
 - Charge for: private adverts, dealer plans, premium adverts, trade listings (£9.99 + VAT), job adverts, booking fees.
