@@ -99,6 +99,21 @@ This file has three parts:
   the page asks "Book this as well?". Cancelled, declined, failed and run-out bookings do not count; repeat valets are
   not checked. Tested on the database against BJ-000001 and in the page's demo. NOT done: the same check for ordinary
   customers booking on the main site (index.html), and BJ-000001 and BJ-000002 are still both booked for 30 Nov 10am.
+- BUILT 29 Nov (chat session), WAITING FOR THE OWNER'S TEST: real card payments for the main site. One payment box
+  (window.GGpay, all 20 places that take money) now shows Stripe's own card form when card payments are on, and a
+  payment only counts once our server has asked Stripe. New: edge function "pay" (config, start, confirm; deployed v1),
+  table payments (migration 20261129c_payments ALREADY APPLIED), private.pay_use (a payment is used once, by the right
+  person, for at least the right amount) and staff_payments() for a Money page later.
+  TO SWITCH ON: the owner adds one more secret in Supabase > Edge Functions > Secrets: STRIPE_PUBLISHABLE_KEY (pk_test_...
+  from the same sandbox as the secret key). Until then nothing changes: the preview keeps the practice form.
+  SERVER CHECKS: trade_add checks the payment (£11.99) only when app_settings "payments" = {"verify": true}; it is OFF
+  until a test payment has worked. NOT YET CHECKED ON THE SERVER (the page is still trusted for these): private adverts
+  and renewals, premium adverts, job adverts, history checks, Facebook boosts, yearly dealer plans, and every customer
+  booking (MOT, valet, alloys, recovery, EV, lessons, quotes, delivery, recovery extras). Do them one at a time: pass the
+  PAY-... reference from onPaid(ref) to the server function and call private.pay_use with the price worked out there.
+  ALSO OPEN: monthly dealer plans (a saved card and a subscription; on the live site a free trial now asks for no card),
+  automatic refunds, paying partners (Connect or bank transfer), a Money page listing payments, tested only against
+  stand-ins for Stripe so far (paid, declined, already paid, logged out, slow confirmation).
 - Set the Stripe keys and webhook in Supabase (see BUSINESS ACCOUNTS), then test with Stripe test cards.
 - "Paid" must be set by Stripe's confirmation, not the on-screen step (MOT, EV, recovery, quotes, valet, alloys).
 - Charge for: private adverts, dealer plans, premium adverts, trade listings (£9.99 + VAT), job adverts, booking fees.

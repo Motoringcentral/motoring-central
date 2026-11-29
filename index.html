@@ -309,7 +309,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 .dok{background:#DCFCE7;color:#14532d;border-radius:10px;padding:10px 12px;margin:12px 0 0;line-height:1.5;font-weight:600}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dbtn{background:#38BDF8;color:#0B1C35}:root:not([data-theme="light"]) .derr{color:#ff8a80}}
 #paydlg{border:0;border-radius:16px;padding:0;width:min(440px,94vw);max-height:94vh;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35)}
-#paydlg::backdrop{background:rgba(11,28,53,.6)}
+#paydlg::backdrop{background:rgba(11,28,53,.6)} #paydlg.real{position:fixed;inset:0;margin:auto;height:fit-content;overflow:auto;z-index:9000} #py-back{position:fixed;inset:0;z-index:8999;background:rgba(11,28,53,.6)} #py-back[hidden]{display:none} #py-el{margin:4px 0 12px;min-height:120px}
 #paydlg .pyh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
 #paydlg .pyh b{display:block;font-size:1rem}
 #paydlg .pytest{display:inline-block;background:#FFD43B;color:#0B1C35;font-weight:800;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:2px 6px;margin-bottom:4px}
@@ -2559,8 +2559,10 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec'],LA
 <label class="f" for="py-name">Name on card</label><input type="text" id="py-name" autocomplete="cc-name">
 <label class="f" for="py-pc">Billing postcode</label><input type="text" id="py-pc" autocomplete="postal-code" style="text-transform:uppercase">
 <div id="py-3ds" class="py3ds" hidden><b>Confirm with your bank</b><p>Your bank wants to check it is you. In test mode, choose an outcome.</p><div class="pyg"><button type="button" class="pybtn" id="py-3ok">Approve</button><button type="button" class="pybtn ghost" id="py-3no">Fail</button></div></div>
+<div id="py-el" hidden></div>
 <p class="pyerr" id="py-err" role="alert"></p>
 <button class="pybtn" type="submit" id="py-go">Pay</button>
+<p class="pyfoot" id="py-realfoot" hidden>&#128274; Your card details go straight to Stripe, our payment provider. We never see or store your card number.</p>
 <div class="pyhelp"><b>Demo cards</b> (any future date, any 3-digit code):<br><button type="button" class="pyfill" data-c="4242424242424242">4242 4242 4242 4242</button> succeeds &middot; <button type="button" class="pyfill" data-c="4000002500003155">4000 0025 0000 3155</button> asks for bank check &middot; <button type="button" class="pyfill" data-c="4000000000000002">4000 0000 0000 0002</button> is declined</div>
 <p class="pyfoot">&#128274; Demo only. No real payment is taken and no card details leave this page. The live site will use Stripe&rsquo;s secure payment form.</p>
 </form>
@@ -4908,7 +4910,7 @@ finT(w,xr0,hadAd)};
 var finT=function(w,x,hadAd){if(hadAd&&w.ad)dropAd(w);
 w.trade={id:x.id};w.status='trade';w.tradeNote=tf;u.tpanel=false;u.tpf='';u.tpp=null;u.sedit=JSON.parse(JSON.stringify(w));
 u.smsg='Moved to trade'+(hadAd?': the retail advert has been taken down':'')+'. '+(w.reg||w.make+' '+w.model)+' is now live to trade buyers'+(x.fee==='free'?', using one of your free listings.':'. Listing fee \u00A39.99 + VAT paid.');if(window.GGbanner)window.GGbanner();rd();focusCard('st-card')};
-if(window.GGtradeApi.freeLeft(u)<=0&&window.GGpay){window.GGpay({vat:1,amount:9.99,desc:'Trade listing: '+u.sedit.year+' '+u.sedit.make+' '+u.sedit.model,sub:'One-off listing fee. Your 5 free monthly listings are used.',onPaid:goT});return}
+if(window.GGtradeApi.freeLeft(u)<=0&&window.GGpay){window.GGpay({vat:1,amount:9.99,desc:'Trade listing: '+u.sedit.year+' '+u.sedit.make+' '+u.sedit.model,sub:'One-off listing fee. Your 5 free monthly listings are used.',onPaid:function(ref){window.MCtradePayRef=ref||'';goT()}});return}
 goT();return}
 if(a.sretail!=null){if(u.status!=='approved'){$('st-err').textContent='You can advertise once your documents have been verified.';return}if(!saveSt(u,true))return;v=stById(u,u.sedit.id);
 u.rnote=v.trade&&window.GGtradeApi?window.GGtradeApi.withdraw(v.trade.id):0;v.trade=null;v.tradeNote='';v.status='sale';u.sedit=JSON.parse(JSON.stringify(v));a.sadv=''}
@@ -5125,7 +5127,7 @@ function draw(){var b=$('trade-body');if(!b)return;var u=me();if(!u){b.innerHTML
 if(real()){if(!RT.loaded){b.innerHTML=warn()+'<div class="card"><p class="note">Loading trade stock…</p></div>';load();return}if(RT.err){b.innerHTML=warn()+'<div class="card"><p class="note">'+H(RT.err)+'</p></div>';return}}
 b.innerHTML=warn()+tabs()+(st.tab==='mine'?mineView():st.tab==='offers'?offersView():browse())}
 window.GGtradeRender=function(){if(st.keep){st.keep=0}else st.msg='';if(real())load();draw()};
-window.GGtradeApi={loaded:function(){return !real()||!!RT.loaded},load:function(){return load()},freeLeft:function(u){return freeLeft(u)},find:function(id){return find(id)},add:function(o,u){if(real()){var p={};Object.keys(o).forEach(function(k){p[k]=o[k]});p.town=u.town||'';p.paid=freeLeft(u)<=0;return call('trade_add',{p:p}).then(function(d){return{id:+d.id,fee:d.fee==='free'?'free':'paid'}})}var free=freeLeft(u)>0,b={seller:u.name,stype:u.role==='dealer'?'dealer':'partner',phone:u.phone||'',town:u.town||'',v5:'Yes',hist:'Part history',listed:day(0)};Object.keys(o).forEach(function(k){b[k]=o[k]});var x=L(b);x.fee=free?'free':'\u00A39.99 + VAT paid';TL.unshift(x);return x},withdraw:function(id){var x=find(id);if(!x||x.status!=='live')return 0;if(real()){call('trade_withdraw',{p_listing:+id}).catch(function(){});x.status='withdrawn';return 0}var n=0;x.status='withdrawn';x.offers.forEach(function(y){if(y.status==='pending'){y.status='declined';n++}});return n},say:function(m){st.msg=m;st.tab='mine';st.keep=1},open:function(id){st.tab='browse';st.open=+id;st.msg='';st.kind='all';st.q=''}};
+window.GGtradeApi={loaded:function(){return !real()||!!RT.loaded},load:function(){return load()},freeLeft:function(u){return freeLeft(u)},find:function(id){return find(id)},add:function(o,u){if(real()){var p={};Object.keys(o).forEach(function(k){p[k]=o[k]});p.town=u.town||'';p.paid=freeLeft(u)<=0;p.pay_ref=window.MCtradePayRef||'';window.MCtradePayRef='';return call('trade_add',{p:p}).then(function(d){return{id:+d.id,fee:d.fee==='free'?'free':'paid'}})}var free=freeLeft(u)>0,b={seller:u.name,stype:u.role==='dealer'?'dealer':'partner',phone:u.phone||'',town:u.town||'',v5:'Yes',hist:'Part history',listed:day(0)};Object.keys(o).forEach(function(k){b[k]=o[k]});var x=L(b);x.fee=free?'free':'\u00A39.99 + VAT paid';TL.unshift(x);return x},withdraw:function(id){var x=find(id);if(!x||x.status!=='live')return 0;if(real()){call('trade_withdraw',{p_listing:+id}).catch(function(){});x.status='withdrawn';return 0}var n=0;x.status='withdrawn';x.offers.forEach(function(y){if(y.status==='pending'){y.status='declined';n++}});return n},say:function(m){st.msg=m;st.tab='mine';st.keep=1},open:function(id){st.tab='browse';st.open=+id;st.msg='';st.kind='all';st.q=''}};
 if(location.hash==='#trade')setTimeout(draw,0);
 setInterval(function(){if(real()&&(location.hash==='#trade'||location.hash==='#dashboard')&&!document.querySelector('#tr-form,#tr-amt:focus,#tr-note:focus'))load()},30000);
 window.GGtradePrefill=function(v,u){st.tab='mine';st.form={kind:v.kind,reg:v.reg||'',make:v.make,model:v.model,variant:v.variant||'',year:v.year,miles:v.miles,fuel:v.fuel,gear:v.gear,body:v.body,col:v.col,town:(u&&u.town)||'',mot:v.mot||'',v5:'Yes',hist:'Part history',faults:'',desc:'',mode:'min',price:''};};
@@ -5152,9 +5154,9 @@ if(a.tcancel!=null){st.form=null;draw();return}
 if(a.tsave!=null){readF();var f=st.form,er2=$('tf-err'),err='';
 if(!f.make||!f.model)err='Enter the make and model.';else if(!(+f.year>1989))err='Enter the year.';else if(f.miles===''||+f.miles<0)err='Enter the mileage.';else if(!f.town)err='Enter where the vehicle is.';else if(!f.faults)err='List any known faults, or write \u2018None known\u2019.';else if(!(+f.price>0))err=f.mode==='offers'?'Set your hidden minimum.':'Set your minimum price.';else if(!$('tf-ack').checked)err='Tick the box to confirm the vehicle is sold as seen to the trade, with no warranty.';
 if(err){er2.textContent=err;return}
-if(freeLeft(u)<=0&&!st.paid&&window.GGpay){window.GGpay({vat:1,amount:9.99,desc:'Trade listing: '+f.year+' '+f.make+' '+f.model,sub:'One-off listing fee. Your 5 free monthly listings are used.',onPaid:function(){st.paid=1;var bb=document.querySelector('[data-tsave]');if(bb)bb.click()}});return}
-var paidNow=!!st.paid;st.paid=0;
-if(real()){b.disabled=true;call('trade_add',{p:{kind:f.kind,reg:f.reg,make:f.make,model:f.model,variant:f.variant,year:+f.year,miles:+f.miles,fuel:f.fuel,gear:f.gear,body:f.body,col:f.col,town:f.town,mot:f.mot||'',v5:f.v5,hist:f.hist,faults:f.faults,desc:f.desc,mode:f.mode,price:+f.price,paid:paidNow}}).then(function(d){st.form=null;st.msg='Listed. '+(d.fee==='free'?'This used one of your free listings.':'Listing fee of \u00A39.99 + VAT paid.')+' It is now live to the trade.';draw()},function(e){b.disabled=false;var te=$('tf-err');if(te)te.textContent=errText(e.message)});return}
+if(freeLeft(u)<=0&&!st.paid&&window.GGpay){window.GGpay({vat:1,amount:9.99,desc:'Trade listing: '+f.year+' '+f.make+' '+f.model,sub:'One-off listing fee. Your 5 free monthly listings are used.',onPaid:function(ref){st.paid=1;window.MCtradePayRef=ref||'';var bb=document.querySelector('[data-tsave]');if(bb)bb.click()}});return}
+var paidNow=!!st.paid,payRef=window.MCtradePayRef||'';st.paid=0;window.MCtradePayRef='';
+if(real()){b.disabled=true;call('trade_add',{p:{kind:f.kind,reg:f.reg,make:f.make,model:f.model,variant:f.variant,year:+f.year,miles:+f.miles,fuel:f.fuel,gear:f.gear,body:f.body,col:f.col,town:f.town,mot:f.mot||'',v5:f.v5,hist:f.hist,faults:f.faults,desc:f.desc,mode:f.mode,price:+f.price,paid:paidNow,pay_ref:payRef}}).then(function(d){st.form=null;st.msg='Listed. '+(d.fee==='free'?'This used one of your free listings.':'Listing fee of \u00A39.99 + VAT paid.')+' It is now live to the trade.';draw()},function(e){b.disabled=false;var te=$('tf-err');if(te)te.textContent=errText(e.message)});return}
 var free=freeLeft(u)>0,x2=L({kind:f.kind,reg:f.reg,make:f.make,model:f.model,variant:f.variant,year:+f.year,miles:+f.miles,fuel:f.fuel,gear:f.gear,body:f.body,col:f.col,town:f.town,seller:u.name,stype:u.role==='dealer'?'dealer':'partner',phone:u.phone||'',mot:f.mot||day(0),v5:f.v5,hist:f.hist,faults:f.faults,desc:f.desc,mode:f.mode,price:+f.price,listed:day(0)});
 x2.fee=free?'free':'£9.99 + VAT paid';TL.unshift(x2);st.form=null;st.msg='Listed. '+(free?'This used one of your free listings.':paidNow?'Listing fee of £9.99 + VAT paid.':'£9.99 + VAT will be added to your next invoice.')+' It is now live to the trade.';draw();return}
 if(a.tacc||a.tdec){var p=(a.tacc||a.tdec).split(':');if(real()){if(a.tacc&&!confirm('Accept this offer? This agrees the sale, and we email you both each other\u2019s contact details.'))return;b.disabled=true;
@@ -5236,21 +5238,57 @@ function payOff(){var d=document.getElementById('mc-payoff');if(d)d.remove();d=d
  d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(6,20,36,.85);display:flex;align-items:center;justify-content:center;padding:16px';
  d.innerHTML='<div class="card" style="max-width:420px;width:100%;box-sizing:border-box;background:var(--surface);color:var(--ink);padding:20px;border-radius:14px;border:1px solid var(--line)"><h2 id="payoff-h" style="margin:0 0 8px">Card payments are not switched on yet</h2><p>Nothing has been booked or charged. Call or WhatsApp us and we will help.</p><div class="cbtns" style="margin:0 0 4px"><a class="cbtn" href="tel:02045423325"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call <span class="nb">020 4542 3325</span></span></a><a class="cbtn wa" href="https://wa.me/447364144974" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>WhatsApp us</span></a></div><button type="button" class="cbtn alt" style="width:100%;margin-top:10px" data-payoffx="1">Close</button></div>';
  document.body.appendChild(d);var b=d.querySelector('[data-payoffx]');b.onclick=function(){d.remove()};b.focus()}
-window.GGpay=function(o){if(window.MC_LIVE&&!window.MC_PAY_ON){payOff();return}if(o.incvat&&o.amount>0&&!o._iv){o._iv=1;o.sub=String(o.sub||'').replace(/\s*Price includes VAT\.?$/,'')+' Price includes VAT of '+m2(Math.round(o.amount/6*100)/100)+'.'}if(o.vat&&!o.net&&o.amount>0){o.net=o.amount;o.amount=Math.round(o.amount*120)/100;o.sub=(o.sub?o.sub+' ':'')+m2(o.net)+' plus VAT of '+m2(o.amount-o.net)+'.'}cur=o;$('py-desc').textContent=o.desc;$('py-amt').textContent=m2(o.amount)+(o.per?' '+o.per:'');$('py-sub').textContent=o.sub||'';$('py-go').textContent=o.btn||('Pay '+m2(o.amount));
+/* ---- Real card payments (29 Nov 2026). When the "pay" function says card payments are on, the box shows Stripe's own
+   card form instead of the practice one, and a payment only counts once our server has asked Stripe. onPaid(ref) is then
+   given our payment reference (PAY-...), which the server checks and uses once. If Stripe cannot be loaded the practice
+   form stays on the preview, and the live site keeps saying card payments are not switched on. ---- */
+var PAY={on:false,pk:'',test:true,js:null,stripe:null,els:null,el:null,ref:null,real:false,busy:false,taken:false};
+var PERR={not_logged_in:'Please log in or register first, then pay.',card_payments_off:'Card payments are not switched on at the moment. Nothing has been charged.',bad_amount:'That amount cannot be paid by card. Contact us and we will help.',too_many:'Too many payments were started in the last hour. Please wait a little and try again.'};
+function payApi(b){return window.MCpayApi?window.MCpayApi(b):Promise.resolve({error:'network'})}
+(function wait(n){if(window.MCpayApi)payApi({action:'config'}).then(function(c){if(c&&c.on&&c.pk){PAY.on=true;PAY.pk=c.pk;PAY.test=!!c.test;window.MC_PAY_ON=true}});else if(n<60)setTimeout(function(){wait(n+1)},500)})(0);
+function stripeJs(){if(PAY.js)return PAY.js;PAY.js=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://js.stripe.com/v3/';
+ s.onload=function(){try{PAY.stripe=window.Stripe(PAY.pk);res(PAY.stripe)}catch(e){PAY.js=null;rej(e)}};s.onerror=function(){PAY.js=null;rej(new Error('stripe_js'))};document.head.appendChild(s)});return PAY.js}
+var back=document.createElement('div');back.id='py-back';back.hidden=true;dlg.parentNode.insertBefore(back,dlg);
+function realMode(on){PAY.real=on;dlg.classList.toggle('real',on);
+ ['py-card','py-exp','py-cvc','py-name','py-pc'].forEach(function(id){var e=$(id);e.hidden=on;var l=dlg.querySelector('label[for="'+id+'"]');if(l)l.hidden=on});
+ [].forEach.call(dlg.querySelectorAll('#py-form>.pyg,#py-form>.pyhelp,#py-form>.pyfoot:not(#py-realfoot)'),function(e){e.hidden=on});
+ $('py-el').hidden=!on;$('py-realfoot').hidden=!on;var t=dlg.querySelector('.pytest');if(t)t.hidden=on&&!PAY.test}
+function realEnd(){back.hidden=true;PAY.loose=false;PAY.busy=false;PAY.taken=false;PAY.ref=null;PAY.els=null;if(PAY.el){try{PAY.el.destroy()}catch(e){}PAY.el=null}$('py-el').innerHTML=''}
+dlg.addEventListener('close',realEnd);
+function realStart(o){PAY.ref=null;PAY.taken=false;PAY.els=null;$('py-go').disabled=true;$('py-go').textContent='Loading\u2026';
+ var kind=String(o.kind||String(o.desc||'').split(':')[0]).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'other';
+ Promise.all([payApi({action:'start',amount:o.amount,desc:o.desc,kind:kind}),stripeJs()]).then(function(r){var d=r[0]||{};if(cur!==o)return;
+  if(d.error||!d.ref){$('py-err').textContent=PERR[d.error]||'The payment could not be started. Check your connection and try again. Nothing has been charged.';$('py-go').textContent='Pay '+m2(o.amount);return}
+  PAY.ref=d.ref;if(d.already_paid){ok(d.ref,'You had already paid '+m2(o.amount)+' for this (reference '+d.ref+'), so nothing more has been taken.');return}
+  var dark=false;try{dark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches)}catch(e){}
+  PAY.els=PAY.stripe.elements({clientSecret:d.client_secret,appearance:{theme:dark?'night':'stripe'}});PAY.el=PAY.els.create('payment');
+  $('py-el').innerHTML='';PAY.el.mount('#py-el');PAY.el.on('ready',function(){if(cur===o)busy(false)})},
+ function(){if(cur!==o)return;$('py-err').textContent='The card form could not be loaded. Check your connection and try again. Nothing has been charged.';$('py-go').textContent='Pay '+m2(o.amount)})}
+function realCheck(o){return payApi({action:'confirm',ref:PAY.ref}).then(function(c){PAY.busy=false;if(cur!==o)return;
+ if(c&&c.paid)ok(PAY.ref);else fail('Your payment went through at the bank, but we could not confirm it yet. Wait a moment and press Pay again. You will not be charged twice.')})}
+function realSubmit(){var o=cur;if(!o||PAY.busy||!PAY.ref)return;if(!PAY.taken&&!PAY.els)return;PAY.busy=true;busy(true);$('py-err').textContent='';
+ if(PAY.taken){realCheck(o);return}
+ PAY.stripe.confirmPayment({elements:PAY.els,redirect:'if_required',confirmParams:{return_url:location.href.split('#')[0]}}).then(function(r){
+  if(r.error){PAY.busy=false;if(cur===o)fail(r.error.message||'Your card was not accepted. Try another card.');return}
+  PAY.taken=true;return realCheck(o)},function(){PAY.busy=false;if(cur===o)fail('That did not work. Check your connection and try again.')})}
+window.GGpay=function(o){if(window.MC_LIVE&&!window.MC_PAY_ON){payOff();return}
+if(window.MC_LIVE&&!(o.amount>0)){/* live site and nothing to pay today (a free trial): no card is asked for yet */if(o.onPaid)o.onPaid('none');return}if(o.incvat&&o.amount>0&&!o._iv){o._iv=1;o.sub=String(o.sub||'').replace(/\s*Price includes VAT\.?$/,'')+' Price includes VAT of '+m2(Math.round(o.amount/6*100)/100)+'.'}if(o.vat&&!o.net&&o.amount>0){o.net=o.amount;o.amount=Math.round(o.amount*120)/100;o.sub=(o.sub?o.sub+' ':'')+m2(o.net)+' plus VAT of '+m2(o.amount-o.net)+'.'}cur=o;$('py-desc').textContent=o.desc;$('py-amt').textContent=m2(o.amount)+(o.per?' '+o.per:'');$('py-sub').textContent=o.sub||'';$('py-go').textContent=o.btn||('Pay '+m2(o.amount));
 $('py-form').hidden=false;$('py-done').hidden=true;$('py-3ds').hidden=true;$('py-err').textContent='';$('py-go').disabled=false;
 var u=window.GGuser;if(u){if(!$('py-name').value)$('py-name').value=u.name||'';if(!$('py-pc').value&&u.post)$('py-pc').value=u.post}
-if(!dlg.open)dlg.showModal();setTimeout(function(){$('py-card').focus()},30)};
+var real=PAY.on&&o.amount>0;realMode(real);
+if(real){if(dlg.open)dlg.close();cur=o;PAY.loose=true;back.hidden=false;dlg.show();realStart(o);return}
+if(dlg.open&&PAY.loose)dlg.close();if(!dlg.open)dlg.showModal();setTimeout(function(){$('py-card').focus()},30)};
 $('py-x').onclick=function(){cur=null;dlg.close()};dlg.addEventListener('cancel',function(){cur=null});
 $('py-card').addEventListener('input',function(){var v=this.value.replace(/\D/g,'').slice(0,19);this.value=v.replace(/(.{4})/g,'$1 ').trim()});
 $('py-exp').addEventListener('input',function(){var v=this.value.replace(/\D/g,'').slice(0,4);this.value=v.length>2?v.slice(0,2)+' / '+v.slice(2):v});
 $('py-cvc').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,4)});
 [].forEach.call(document.querySelectorAll('.pyfill'),function(b){b.onclick=function(){$('py-card').value=b.dataset.c.replace(/(.{4})/g,'$1 ').trim();var d=new Date();$('py-exp').value=('0'+(d.getMonth()+1)).slice(-2)+' / '+String((d.getFullYear()+3)%100);$('py-cvc').value='123';$('py-err').textContent='';$('py-go').focus()}});
 function busy(on){$('py-go').disabled=on;$('py-go').textContent=on?'Processing\u2026':'Pay '+m2(cur.amount)}
-function ok(){var o=cur,ref='pi_test_'+Math.random().toString(36).slice(2,12);$('py-form').hidden=true;$('py-done').hidden=false;$('py-dtitle').textContent=o.doneTitle||'Payment successful';
-$('py-dtext').textContent=o.doneText||(m2(o.amount)+' paid for '+o.desc+'. Reference '+ref+'. A receipt would be emailed in the live version.');$('py-cont').focus();
+function ok(rf,tx){var o=cur,ref=typeof rf==='string'&&rf?rf:'pi_test_'+Math.random().toString(36).slice(2,12);$('py-form').hidden=true;$('py-done').hidden=false;$('py-dtitle').textContent=o.doneTitle||'Payment successful';
+$('py-dtext').textContent=tx||o.doneText||(m2(o.amount)+' paid for '+o.desc+'. Reference '+ref+'.'+(!PAY.real?' A receipt would be emailed in the live version.':PAY.test?' This was a test payment: no real money was taken.':' Stripe emails your receipt.'));$('py-cont').focus();
 $('py-cont').onclick=function(){dlg.close();cur=null;if(o.onPaid)o.onPaid(ref)}}
 function fail(msg){busy(false);$('py-err').textContent=msg}
-$('py-form').addEventListener('submit',function(e){e.preventDefault();if(!cur)return;
+$('py-form').addEventListener('submit',function(e){e.preventDefault();if(!cur)return;if(PAY.real){realSubmit();return}
 var n=$('py-card').value.replace(/\D/g,''),ex=$('py-exp').value.replace(/\D/g,''),c=$('py-cvc').value,mm=+ex.slice(0,2),yy=+ex.slice(2),now=new Date(),cy=now.getFullYear()%100,cm=now.getMonth()+1;
 if(n.length<13||!luhn(n))return fail('Your card number is not valid.');
 if(ex.length!==4||mm<1||mm>12||yy<cy||(yy===cy&&mm<cm))return fail('Your card\u2019s expiry date is not valid or has passed.');
@@ -5260,7 +5298,8 @@ if(!/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test($('py-pc').value.trim()))return 
 $('py-err').textContent='';busy(true);
 setTimeout(function(){if(n==='4000000000000002')return fail('Your card was declined. Try another card.');
 if(n==='4000002500003155'){busy(false);$('py-go').disabled=true;$('py-3ds').hidden=false;$('py-3ok').focus();return}ok()},1100)});
-$('py-3ok').onclick=function(){$('py-3ds').hidden=true;busy(true);setTimeout(ok,700)};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&PAY.real&&dlg.open&&!PAY.busy){cur=null;dlg.close()}});
+$('py-3ok').onclick=function(){$('py-3ds').hidden=true;busy(true);setTimeout(function(){ok()},700)};
 $('py-3no').onclick=function(){$('py-3ds').hidden=true;fail('Your bank could not confirm the payment. Try again or use another card.')};
 function amt(sel){var e=document.querySelector(sel);if(!e)return 0;var m=(e.textContent||'').replace(/,/g,'').match(/£\s*([\d.]+)/g);return m?+m[m.length-1].replace(/[£\s]/g,''):0}
 var BK={book:['#tbl tr.t td:last-child','Mechanic, auto electrician or locksmith booking'],mgo:['#mtot','MOT booking'],tgo:['#ttbl tr.t td:last-child','Tyre fitting booking'],vgo:['#vtbl tr.t td:last-child','Valet booking'],rgo:['#rtot','Recovery booking'],ego:['#evc-tot','Mobile EV charging booking'],bgo:['#btbl tr.t td:last-child','Alloy wheel refurbishment']};
@@ -8893,6 +8932,9 @@ function adSync(){var u=window.GGuser;if(!sb||!u||!u.sbid)return;['cars','vans']
   sb.from('adverts').update({data:adClean(c)}).eq('id',c.dbid).then(function(){})})})}
 ready.then(adLoad).catch(function(){});
 window.MCadSave=function(k,c){var u=window.GGuser;if(sb&&u&&u.sbid&&c&&!c.dbid&&!c._saving)adSave(k,c)};
+/* real card payments (29 Nov 2026): the payment box (window.GGpay) talks to the "pay" function through this */
+window.MCpayApi=function(body){return ready.then(function(){return sb.functions.invoke('pay',{body:body})}).then(function(r){
+  if(r.data)return r.data;var e=r.error,ctx=e&&e.context;if(ctx&&ctx.json)return ctx.json().catch(function(){return{error:'x'}});return{error:'network'}},function(){return{error:'network'}})};
 /* the paid history check for cars and vans for sale (runs on our server in London) */
 function history(kind,reg,payment){return ready.then(function(){return sb.functions.invoke('vehicle-history',{body:{kind:kind,reg:reg,payment:payment||undefined},region:'eu-west-2'})}).then(function(r){
   if(r.data)return r.data;var e=r.error,ctx=e&&e.context;if(ctx&&ctx.json)return ctx.json().catch(function(){return{ok:false,error:'x'}});return{ok:false,error:'network'}})}
