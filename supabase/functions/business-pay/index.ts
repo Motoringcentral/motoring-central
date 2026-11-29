@@ -181,7 +181,7 @@ Deno.serve(async (req) => {
 
     if (b.action === "card_setup") {
       const s = await stripe("checkout/sessions", "POST", {
-        mode: "setup", currency: "gbp", customer, payment_method_types: ["card"],
+        mode: "setup", currency: "gbp", customer, allowed_payment_method_types: ["card"],   // Stripe dropped payment_method_types on Checkout (API 2026-09-30)
         success_url: `${site}/business.html#card-added`, cancel_url: `${site}/business.html#card-cancelled`,
         metadata: { account_id: b.account, user_id: uid },
         setup_intent_data: { metadata: { account_id: b.account, user_id: uid } },
@@ -198,7 +198,8 @@ Deno.serve(async (req) => {
       if (!(amt >= Number(a.min_topup) && amt <= Number(a.max_topup))) return json(req, { error: "bad_amount" });
       const t = await rpc("biz_srv_topup_new", { p_account: b.account, p_user: uid, p_amount: amt });
       const s = await stripe("checkout/sessions", "POST", {
-        mode: "payment", customer, payment_method_types: ["card"],
+        mode: "payment", customer, allowed_payment_method_types: ["card"],   // Stripe dropped payment_method_types on Checkout (API 2026-09-30)
+        adaptive_pricing: { enabled: false },                                 // pounds only: the balance is credited from amount_total
         line_items: [{ quantity: 1, price_data: { currency: "gbp", unit_amount: Math.round(amt * 100), product_data: { name: `Business account top up ${t.ref}` } } }],
         success_url: `${site}/business.html#topup-paid`, cancel_url: `${site}/business.html#topup-cancelled`,
         metadata: { account_id: b.account, topup_id: t.id, user_id: uid },
@@ -209,7 +210,7 @@ Deno.serve(async (req) => {
     }
     return json(req, { error: "bad_request" }, 400);
   } catch (e) {
-    console.error("business-pay", b.action, String(e));
+    console.error("business-pay", b.action, String(e), String((e as any)?.stripe?.message || ""));
     const m = String((e as Error).message || "");
     return json(req, { error: /not_allowed|not_payable|account_frozen|bad_amount|account_not_approved|not_found/.exec(m)?.[0] || "server_error" });
   }

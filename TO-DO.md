@@ -72,6 +72,14 @@ This file has three parts:
 - If Vercel storage becomes a problem again: move the six videos out of the publish.
 
 ## E. When Stripe is connected
+- DONE 29 Nov (chat session): Stripe SANDBOX connected ("The Motoring Central LTD sandbox", not the older "Test mode" one).
+  Webhook added there for business-pay (checkout.session.completed, payment_intent.succeeded); the owner put
+  STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET (test values) in Supabase himself. business-pay v5 deployed: Stripe no
+  longer takes payment_method_types on Checkout (API 2026-09-30), now allowed_payment_method_types; top ups are pounds
+  only (adaptive_pricing off, because the balance is credited from amount_total). TESTED: a card top up on test
+  business account BA-00001 (owner's customer test login) was paid and credited by the webhook.
+  STILL TO DO: test adding a card and a card booking. Going live = live account activated, the same webhook added on
+  the live side, both secrets swapped for the live ones.
 - Set the Stripe keys and webhook in Supabase (see BUSINESS ACCOUNTS), then test with Stripe test cards.
 - "Paid" must be set by Stripe's confirmation, not the on-screen step (MOT, EV, recovery, quotes, valet, alloys).
 - Charge for: private adverts, dealer plans, premium adverts, trade listings (£9.99 + VAT), job adverts, booking fees.
