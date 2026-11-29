@@ -188,7 +188,14 @@ This file has three parts:
   use the device's hours; the MOT, valet and lesson times are plain numbers and are not affected.
   STILL TRUSTING THE PAGE: mechanic and tyre bookings made without a quote, vehicle delivery, job adverts, Facebook
   boosts and yearly dealer plans. A payment taken for one of those, or for a booking that then fails, stays in
-  payments as paid but unspent: until refunds are built, find them with staff_payments() and refund in Stripe by hand.
+  payments as paid but unspent. BUILT 30 Nov 2026 (migration 20261130a_payment_refunds.sql APPLIED, new server
+  function "pay-refund" DEPLOYED v1): Admin > Money > Card payments lists every card payment, the ones with money not
+  used first, and the To do list counts them (after one hour). An owner presses "Refund £x", answers Yes on the page
+  (no pop-up box), and what is left goes back to the card through Stripe; the database holds the money first so it
+  cannot be spent meanwhile, and puts it back if Stripe refuses. Only money never used is refunded this way: a
+  cancelled booking is still Refunds due > "Mark refunded" by hand (to join up next). Tested: 8 database cases rolled
+  back and 27 page cases with stand-in data. NOT yet tested: one real test-mode refund on the preview (needs the owner
+  signed in to Admin and one unused test payment).
   ALSO FIXED: My account > My adverts said "You have no adverts" when the page was opened straight on My account
   (it was drawn before the seller's adverts arrived); it now says "Loading your adverts" and redraws.
 - Set the Stripe keys and webhook in Supabase (see BUSINESS ACCOUNTS), then test with Stripe test cards.
