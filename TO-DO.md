@@ -126,6 +126,29 @@ This file has three parts:
   monthly dealer plans (a saved card and a subscription; on the live site a free trial now asks for no card); automatic
   refunds (a blocked private advert is still refunded by hand, less the £9.99 fee); paying partners (Connect or bank
   transfer); an admin Money page listing payments (staff_payments() is ready for it).
+- DONE 29 Nov (chat session, late): THE SERVER CHECKS WERE TESTED FOR REAL, signed in on the preview through the owner's
+  Chrome (Claude in Chrome), as the owner's customer test login. (1) Private advert: the £29.99 payment PAY-087B42134D
+  was spent on "Private advert and history check" for the test van (found by the newest-unspent-payment rule, because that
+  browser's saved credit had no reference), advert 100056 saved as waiting for approval, 30 days set by the server.
+  (2) Premium upgrade: PAY-B78FF9869C £14.99 paid and spent on "Premium advert", premium until 13 Dec (14 days).
+  Adverts 100044 and 100056 are both test adverts for the same van, still waiting for approval.
+  FOUND IN THAT TEST AND FIXED the same night (index.html, business.html; tested with stand-ins, see below):
+  - Stripe Link is on. A returning customer sees a saved card with its own "Confirm" button and a text-message code;
+    pressing our Pay button first gave "Please select a payment method". The payment box now says what to do, keeps
+    Stripe's own message for a half-typed card, and explains a card form that fails to load or is slow (12 seconds).
+    window.MCpayState() shows the box's state for testing. In the sandbox the Link code is any 6 digits (not 000001-3).
+    OWNER TO DECIDE: keep Link or switch it off (Stripe Dashboard > Settings > Payment methods, or cards only in "pay").
+  - The owner's PC clock was 16 minutes slow, so the page kept using a login that had run out (the cause of the
+    "that did not work" and "card payments are being switched on soon" errors). Both pages now renew the login and
+    send the request once more when the server answers 401 (mcFetch, given to the Supabase client as global.fetch).
+    Logged-out requests, the login requests themselves and uploads are left alone. All our functions answer 401 for
+    a login that is not valid, so they are covered.
+  - My account > My adverts: an advert waiting for approval said "Live until ...". It now says "Waiting for approval",
+    a declined one says "Not approved"; "Add 30 days" is not offered until the advert is live and premium is not
+    offered on a declined advert (the server would refuse both after taking the money). The days-left count allows
+    for a device clock about an hour out. Mark as sold and Remove now ask first.
+  Tests: /tmp scripts only (not in the repo): 17 cases for mcFetch in Node, 32 payment-box cases and 18 My adverts
+  cases in a test browser.
 - Set the Stripe keys and webhook in Supabase (see BUSINESS ACCOUNTS), then test with Stripe test cards.
 - "Paid" must be set by Stripe's confirmation, not the on-screen step (MOT, EV, recovery, quotes, valet, alloys).
 - Charge for: private adverts, dealer plans, premium adverts, trade listings (£9.99 + VAT), job adverts, booking fees.
@@ -999,7 +1022,7 @@ garage payout statement, and an unsubscribe link for marketing emails (only serv
    - Authentication > URL Configuration: Site URL = https://preview.motoringcentral.co.uk
    - Authentication > Passwords: turn on "Leaked password protection" (blocks passwords known to be stolen).
 2. One full test run on the preview, with a second email address:
-   - Sign up as a dealer, then approve it on the Staff page (/#staff) with the owner account (vimen.mudalli@gmail.com).
+   - Sign up as a dealer, then approve it on the Staff page (/#staff) with the owner account.
    - As that dealer: list a car (a reg containing WO shows a write-off label), try "Upload stock from a spreadsheet",
      open "Your showroom".
    - That car now waits for approval: on the admin page, "Adverts waiting for approval", approve it (and try

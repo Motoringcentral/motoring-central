@@ -5245,7 +5245,8 @@ function payOff(){var d=document.getElementById('mc-payoff');if(d)d.remove();d=d
    card form instead of the practice one, and a payment only counts once our server has asked Stripe. onPaid(ref) is then
    given our payment reference (PAY-...), which the server checks and uses once. If Stripe cannot be loaded the practice
    form stays on the preview, and the live site keeps saying card payments are not switched on. ---- */
-var PAY={on:false,pk:'',test:true,js:null,stripe:null,els:null,el:null,ref:null,real:false,busy:false,taken:false};
+var PAY={on:false,pk:'',test:true,js:null,stripe:null,els:null,el:null,ref:null,real:false,busy:false,taken:false,done:false,ptype:'',slow:0};
+window.MCpayState=function(){return {on:PAY.on,test:PAY.test,open:!!cur,ready:!!PAY.els&&!$('py-go').disabled,done:PAY.done,type:PAY.ptype}};
 var PERR={not_logged_in:'Please log in or register first, then pay.',card_payments_off:'Card payments are not switched on at the moment. Nothing has been charged.',bad_amount:'That amount cannot be paid by card. Contact us and we will help.',too_many:'Too many payments were started in the last hour. Please wait a little and try again.'};
 function payApi(b){return window.MCpayApi?window.MCpayApi(b):Promise.resolve({error:'network'})}
 (function wait(n){if(window.MCpayApi)payApi({action:'config'}).then(function(c){if(c&&c.on&&c.pk){PAY.on=true;PAY.pk=c.pk;PAY.test=!!c.test;window.MC_PAY_ON=true}});else if(n<60)setTimeout(function(){wait(n+1)},500)})(0);
@@ -5256,23 +5257,32 @@ function realMode(on){PAY.real=on;dlg.classList.toggle('real',on);
  ['py-card','py-exp','py-cvc','py-name','py-pc'].forEach(function(id){var e=$(id);e.hidden=on;var l=dlg.querySelector('label[for="'+id+'"]');if(l)l.hidden=on});
  [].forEach.call(dlg.querySelectorAll('#py-form>.pyg,#py-form>.pyhelp,#py-form>.pyfoot:not(#py-realfoot)'),function(e){e.hidden=on});
  $('py-el').hidden=!on;$('py-realfoot').hidden=!on;var t=dlg.querySelector('.pytest');if(t)t.hidden=on&&!PAY.test}
-function realEnd(){back.hidden=true;PAY.loose=false;PAY.busy=false;PAY.taken=false;PAY.ref=null;PAY.els=null;if(PAY.el){try{PAY.el.destroy()}catch(e){}PAY.el=null}$('py-el').innerHTML=''}
+function realEnd(){clearTimeout(PAY.slow);PAY.done=false;PAY.ptype='';back.hidden=true;PAY.loose=false;PAY.busy=false;PAY.taken=false;PAY.ref=null;PAY.els=null;if(PAY.el){try{PAY.el.destroy()}catch(e){}PAY.el=null}$('py-el').innerHTML=''}
 dlg.addEventListener('close',realEnd);
-function realStart(o){PAY.ref=null;PAY.taken=false;PAY.els=null;$('py-go').disabled=true;$('py-go').textContent='Loading\u2026';
+var SLOWMSG='The card form is taking longer than usual to load. Check your connection. If it does not appear, close this box and try again. Nothing has been charged.';
+function realStart(o){PAY.ref=null;PAY.taken=false;PAY.els=null;PAY.done=false;PAY.ptype='';clearTimeout(PAY.slow);$('py-go').disabled=true;$('py-go').textContent='Loading\u2026';
  var kind=String(o.kind||String(o.desc||'').split(':')[0]).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'other';
  Promise.all([payApi({action:'start',amount:o.amount,desc:o.desc,kind:kind}),stripeJs()]).then(function(r){var d=r[0]||{};if(cur!==o)return;
   if(d.error||!d.ref){$('py-err').textContent=PERR[d.error]||'The payment could not be started. Check your connection and try again. Nothing has been charged.';$('py-go').textContent='Pay '+m2(o.amount);return}
   PAY.ref=d.ref;if(d.already_paid){ok(d.ref,'You had already paid '+m2(o.amount)+' for this (reference '+d.ref+'), so nothing more has been taken.');return}
   var dark=false;try{dark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches)}catch(e){}
   PAY.els=PAY.stripe.elements({clientSecret:d.client_secret,appearance:{theme:dark?'night':'stripe'}});PAY.el=PAY.els.create('payment');
-  $('py-el').innerHTML='';PAY.el.mount('#py-el');PAY.el.on('ready',function(){if(cur===o)busy(false)})},
+  $('py-el').innerHTML='';PAY.el.mount('#py-el');
+  PAY.el.on('ready',function(){if(cur!==o)return;clearTimeout(PAY.slow);if($('py-err').textContent===SLOWMSG)$('py-err').textContent='';busy(false)});
+  /* Stripe tells us when the card box is finished: a card typed in full, or a saved card confirmed */
+  PAY.el.on('change',function(ev){if(cur!==o)return;PAY.done=!!(ev&&ev.complete);PAY.ptype=(ev&&ev.value&&ev.value.type)||'';if(PAY.done&&/^Finish the card box/.test($('py-err').textContent))$('py-err').textContent=''});
+  PAY.el.on('loaderror',function(){if(cur!==o)return;clearTimeout(PAY.slow);$('py-err').textContent='The card form could not be loaded. Close this box and try again. Nothing has been charged.';$('py-go').textContent='Pay '+m2(o.amount)});
+  PAY.slow=setTimeout(function(){if(cur===o&&PAY.els&&$('py-go').disabled&&!PAY.busy&&!$('py-err').textContent)$('py-err').textContent=SLOWMSG},12000)},
  function(){if(cur!==o)return;$('py-err').textContent='The card form could not be loaded. Check your connection and try again. Nothing has been charged.';$('py-go').textContent='Pay '+m2(o.amount)})}
 function realCheck(o){return payApi({action:'confirm',ref:PAY.ref}).then(function(c){PAY.busy=false;if(cur!==o)return;
  if(c&&c.paid)ok(PAY.ref);else fail('Your payment went through at the bank, but we could not confirm it yet. Wait a moment and press Pay again. You will not be charged twice.')})}
 function realSubmit(){var o=cur;if(!o||PAY.busy||!PAY.ref)return;if(!PAY.taken&&!PAY.els)return;PAY.busy=true;busy(true);$('py-err').textContent='';
  if(PAY.taken){realCheck(o);return}
  PAY.stripe.confirmPayment({elements:PAY.els,redirect:'if_required',confirmParams:{return_url:location.href.split('#')[0]}}).then(function(r){
-  if(r.error){PAY.busy=false;if(cur===o)fail(r.error.message||'Your card was not accepted. Try another card.');return}
+  if(r.error){PAY.busy=false;if(cur===o){var em=r.error.message||'Your card was not accepted. Try another card.';
+   /* Pay pressed before the card box was finished (for example a saved card that still needs its Confirm button): say what to do */
+   if(r.error.type==='validation_error'&&(/select a payment method/i.test(em)||(!PAY.done&&!/^(incomplete|invalid)_(number|expiry|cvc|zip|postal)/.test(r.error.code||''))))em='Finish the card box above first: type your card details, or confirm the saved card it shows. Then press Pay.';
+   fail(em)}return}
   PAY.taken=true;return realCheck(o)},function(){PAY.busy=false;if(cur===o)fail('That did not work. Check your connection and try again.')})}
 window.GGpay=function(o){if(window.MC_LIVE&&!window.MC_PAY_ON){payOff();return}
 if(window.MC_LIVE&&!(o.amount>0)){/* live site and nothing to pay today (a free trial): no card is asked for yet */if(o.onPaid)o.onPaid('none');return}if(o.incvat&&o.amount>0&&!o._iv){o._iv=1;o.sub=String(o.sub||'').replace(/\s*Price includes VAT\.?$/,'')+' Price includes VAT of '+m2(Math.round(o.amount/6*100)/100)+'.'}if(o.vat&&!o.net&&o.amount>0){o.net=o.amount;o.amount=Math.round(o.amount*120)/100;o.sub=(o.sub?o.sub+' ':'')+m2(o.net)+' plus VAT of '+m2(o.amount-o.net)+'.'}cur=o;$('py-desc').textContent=o.desc;$('py-amt').textContent=m2(o.amount)+(o.per?' '+o.per:'');$('py-sub').textContent=o.sub||'';$('py-go').textContent=o.btn||('Pay '+m2(o.amount));
@@ -7258,7 +7268,8 @@ function api(k){return k==='vans'?window.GGvans:window.GGcars}
 function mine(){var u=user(),out=[];if(!u)return out;['cars','vans'].forEach(function(k){var a=api(k);if(a)a.list().forEach(function(c){if(c.private&&c.owner===u.email)out.push({k:k,c:c})})});return out}
 function find(k,id){var a=api(k);return a?a.list().filter(function(x){return x.id===id})[0]:null}
 function live(c){return c.exp>Date.now()}
-function left(c){return Math.max(0,Math.ceil((c.exp-Date.now())/DAY))}
+/* a device clock that is a little slow must not turn 30 days into 31, so the count allows for about an hour */
+function left(c){return Math.max(0,Math.ceil((c.exp-Date.now())/DAY-0.05))}
 function day(t){return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
 function m2(n){return '£'+n.toFixed(2)}
 /* what buyers are told on every private advert */
@@ -7381,9 +7392,9 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;
  var r=e.target.closest('[data-pvrep]');if(r){r.outerHTML='<span class="note">Thank you. Our team will check this advert.</span>';return}
  var a=e.target.closest('[data-pva]');if(!a)return;var id=+a.getAttribute('data-id'),k=a.getAttribute('data-k')||'cars',A=api(k),c=find(k,id),act=a.getAttribute('data-pva');if(!c)return;
  if(act==='view'){location.hash=k;setTimeout(function(){A.open(id)},150)}
- else if(act==='sold'||act==='del'){A.act(id,'remove');account()}
- else if(act==='renew')window.GGpay({amount:FEE,desc:'Renew advert: '+c.year+' '+c.make+' '+c.model,sub:'Another '+DAYS+' days. Price includes VAT.',incvat:1,onPaid:function(ref){if(window.MCrenew&&window.MCrenew(c,ref,function(){A.reset();account()}))return;c.exp=Math.max(c.exp,Date.now())+DAYS*DAY;A.reset();account()}});
- else if(act==='prem')premium(c,account,k)});
+ else if(act==='sold'||act==='del'){if(!confirm(act==='sold'?'Mark this advert as sold? It comes off the site and cannot be put back.':'Remove this advert? Buyers will no longer see it, and it cannot be put back.'))return;A.act(id,'remove');account()}
+ else if(act==='renew'){if(c.review){account();return}window.GGpay({amount:FEE,desc:'Renew advert: '+c.year+' '+c.make+' '+c.model,sub:'Another '+DAYS+' days. Price includes VAT.',incvat:1,onPaid:function(ref){if(window.MCrenew&&window.MCrenew(c,ref,function(){A.reset();account()}))return;c.exp=Math.max(c.exp,Date.now())+DAYS*DAY;A.reset();account()}})}
+ else if(act==='prem'){if(c.review==='declined'||(c.featured&&c.fexp>Date.now())){account();return}premium(c,account,k)}});
 function premium(c,done,k){window.GGpay({amount:PREM,desc:'Premium advert: '+c.year+' '+c.make+' '+c.model,sub:'Front-page banner and Featured label for 2 weeks, or until sold. The banner shows premium adverts in turn, so we cannot promise a position or number of views. Price includes VAT.',incvat:1,onPaid:function(ref){if(window.MCfeature&&window.MCfeature(c,ref,function(){if(window.GGbanner)window.GGbanner();if(done)done()}))return;api(k||'cars').act(c.id,'feature');if(done)done()}})}
 /* after logging in or registering from "Sell your car", carry on to the form */
 var dlg=$('cust-dlg');if(dlg)dlg.addEventListener('close',function(){if(pend){pend=false;if(user())setTimeout(open,150)}});
@@ -7392,13 +7403,14 @@ document.addEventListener('submit',function(e){var fid=e.target&&e.target.id;if(
  setTimeout(function(){var ok=$(p0+'-ok'),c=find(k,id);if(c&&c.private&&ok&&!ok.hidden){(MSGS[k+id]=MSGS[k+id]||[]).push({n:n,p:p,m:m,t:Date.now()})}},60)},true);
 /* ---------- My account: my adverts ---------- */
 function account(){var box=$('ps-acct');if(!box)return;var u=user(),l=mine();if(!u){box.innerHTML='';return}
- box.innerHTML='<div class="card"><h2>My adverts</h2>'+(l.length?l.map(function(x){var c=x.c,k=x.k,on=live(c),prem=c.featured&&c.fexp>Date.now(),ms=MSGS[k+c.id]||[];
+ box.innerHTML='<div class="card"><h2>My adverts</h2>'+(l.length?l.map(function(x){var c=x.c,k=x.k,on=live(c),prem=c.featured&&c.fexp>Date.now(),ms=MSGS[k+c.id]||[],rv=c.review==='pending'||c.review==='declined'?c.review:'',dl=left(c);
   return '<div class="pv-ad"><div class="pv-adh"><b>'+esc(c.year+' '+c.make+' '+c.model)+'</b><span>£'+Number(c.price).toLocaleString('en-GB')+'</span></div>'+
-  '<p class="note" style="margin:2px 0 8px">'+(on?'Live until '+day(c.exp)+' ('+left(c)+' days left)':'Ended on '+day(c.exp)+'. Buyers can no longer see it')+(prem?' · Premium advert until '+day(c.fexp):'')+'</p>'+
+  '<p class="note" style="margin:2px 0 8px">'+(rv==='pending'?'Waiting for approval, usually within a few hours. Buyers cannot see it yet. Your '+DAYS+' days start when it goes live':rv==='declined'?'Not approved, so buyers cannot see it. Open the advert to see why and put it right':on?'Live until '+day(c.exp)+' ('+(dl>0?dl+' day'+(dl===1?'':'s')+' left':'ends today')+')':'Ended on '+day(c.exp)+'. Buyers can no longer see it')+(prem?(rv?' · Premium advert':' · Premium advert until '+day(c.fexp)):'')+'</p>'+
   (ms.length?'<div class="pv-msgs"><b>'+ms.length+' message'+(ms.length===1?'':'s')+' from buyers</b>'+ms.map(function(x){return '<p><b>'+esc(x.n)+'</b> · '+esc(x.p)+'<br>'+esc(x.m)+'</p>'}).join('')+'</div>':'<p class="note" style="margin:0 0 8px">No messages from buyers yet.</p>')+
   '<div class="pv-btns">'+(on?'<button type="button" class="btn sm" data-pva="view" data-k="'+k+'" data-id="'+c.id+'">View advert</button>':'')+
-  (on&&!prem?'<button type="button" class="btn ghost sm" data-pva="prem" data-k="'+k+'" data-id="'+c.id+'">Make it premium · '+m2(PREM)+'</button>':'')+
-  '<button type="button" class="btn ghost sm" data-pva="renew" data-k="'+k+'" data-id="'+c.id+'">'+(on?'Add 30 days':'Put it back on sale')+' · '+m2(FEE)+'</button>'+
+  (on&&!prem&&rv!=='declined'?'<button type="button" class="btn ghost sm" data-pva="prem" data-k="'+k+'" data-id="'+c.id+'">Make it premium · '+m2(PREM)+'</button>':'')+
+  /* more days can only be bought for an advert that is live: one still waiting has not started its 30 days */
+  (rv?'':'<button type="button" class="btn ghost sm" data-pva="renew" data-k="'+k+'" data-id="'+c.id+'">'+(on?'Add 30 days':'Put it back on sale')+' · '+m2(FEE)+'</button>')+
   '<button type="button" class="btn ghost sm" data-pva="sold" data-k="'+k+'" data-id="'+c.id+'">Mark as sold</button><button type="button" class="btn ghost sm" data-pva="del" data-k="'+k+'" data-id="'+c.id+'">Remove</button></div></div>'}).join('')
   :'<p class="note" style="margin:0 0 10px">You have no adverts. Sell your own car or van for '+m2(FEE)+': a '+DAYS+'-day advert with no commission.</p>')+
   '<button type="button" class="btn sm" data-sellcar="1">Sell a car or van</button></div>'}
@@ -8565,8 +8577,25 @@ window.MCdemo={on:function(){return DEMO?DEMO.key:''},all:function(){return !!DO
  state:function(){return DEMO},save:dSave,tell:dTell,
  /* after the demo changes its own data (for example a sample customer accepts a price), ask the dashboard to read it again */
  refresh:function(){try{PQ.rows=null;PQ.at=0}catch(e){}try{pullBookings()}catch(e){}try{rspPull()}catch(e){}try{insPull()}catch(e){}try{PO.data=null;poDraw(true)}catch(e){}}};
+/* A login that has run out without the page noticing (the clock on the device is wrong, or the tab was left asleep) used
+   to make things fail with "that did not work". Now, when our server says the login is no longer valid, the page renews
+   it and sends the same request once more. Requests made while logged out, and the login requests themselves, are left alone. */
+function mcFetch(client,anon){var going=null;
+ function renew(){if(!going)going=Promise.resolve().then(function(){return client().auth.refreshSession()}).then(function(r){going=null;return (r&&r.data&&r.data.session&&r.data.session.access_token)||null},function(){going=null;return null});return going}
+ function heads(h){var o={};try{if(h&&typeof h.forEach==='function'&&typeof h.get==='function')h.forEach(function(v,k){o[k]=v});else if(h)Object.keys(h).forEach(function(k){o[k]=h[k]})}catch(e){}return o}
+ return function(input,init){
+  return fetch(input,init).then(function(res){try{
+   if(!res||res.status!==401||!init)return res;
+   var url=typeof input==='string'?input:(input&&typeof input.href==='string'?input.href:'');if(!url||/\/auth\/v1\//.test(url))return res;
+   var h=heads(init.headers),tok='';Object.keys(h).forEach(function(k){if(k.toLowerCase()==='authorization')tok=String(h[k]).replace(/^Bearer\s+/i,'')});
+   if(!tok||tok===anon)return res;
+   if(init.body!=null&&typeof init.body!=='string')return res;
+   return renew().then(function(nt){if(!nt||nt===tok)return res;
+    Object.keys(h).forEach(function(k){if(k.toLowerCase()==='authorization')delete h[k]});h.Authorization='Bearer '+nt;
+    var i2={};Object.keys(init).forEach(function(k){i2[k]=init[k]});i2.headers=h;
+    return fetch(input,i2).then(function(r2){return r2},function(){return res})},function(){return res})}catch(e){return res}})}}
 var ready=new Promise(function(res,rej){var s=document.createElement('script');s.src='vendor/supabase.js';
- s.onload=function(){try{sb=dWrap(window.supabase.createClient(SB_URL,SB_KEY))}catch(e){rej(e);return}
+ s.onload=function(){try{var real0=window.supabase.createClient(SB_URL,SB_KEY,{global:{fetch:mcFetch(function(){return real0},SB_KEY)}});sb=dWrap(real0)}catch(e){rej(e);return}
   /* a demo that was open before the page was reloaded carries on, before anything else is fetched */
   var sv=null;try{sv=JSON.parse(sessionStorage.getItem(DKEY)||'null')}catch(e){}
   if(!sv||!sv.key){res(sb);return}

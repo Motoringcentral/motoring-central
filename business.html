@@ -114,7 +114,22 @@ footer{max-width:980px;margin:0 auto;padding:0 12px 30px;font-size:13px;color:va
 (function(){
 'use strict';
 var SB_URL='https://hctboldpuyztugpwexdy.supabase.co',SB_KEY='sb_publishable_RbxYYgru3tOZZuwC5w6OcA_4alE1zBf';
-var sb=window.supabase.createClient(SB_URL,SB_KEY);
+/* A login that has quietly run out (a wrong clock on the device, or a tab left asleep) is renewed and the request sent once more. */
+function mcFetch(client,anon){var going=null;
+ function renew(){if(!going)going=Promise.resolve().then(function(){return client().auth.refreshSession()}).then(function(r){going=null;return (r&&r.data&&r.data.session&&r.data.session.access_token)||null},function(){going=null;return null});return going}
+ function heads(h){var o={};try{if(h&&typeof h.forEach==='function'&&typeof h.get==='function')h.forEach(function(v,k){o[k]=v});else if(h)Object.keys(h).forEach(function(k){o[k]=h[k]})}catch(e){}return o}
+ return function(input,init){
+  return fetch(input,init).then(function(res){try{
+   if(!res||res.status!==401||!init)return res;
+   var url=typeof input==='string'?input:(input&&typeof input.href==='string'?input.href:'');if(!url||/\/auth\/v1\//.test(url))return res;
+   var h=heads(init.headers),tok='';Object.keys(h).forEach(function(k){if(k.toLowerCase()==='authorization')tok=String(h[k]).replace(/^Bearer\s+/i,'')});
+   if(!tok||tok===anon)return res;
+   if(init.body!=null&&typeof init.body!=='string')return res;
+   return renew().then(function(nt){if(!nt||nt===tok)return res;
+    Object.keys(h).forEach(function(k){if(k.toLowerCase()==='authorization')delete h[k]});h.Authorization='Bearer '+nt;
+    var i2={};Object.keys(init).forEach(function(k){i2[k]=init[k]});i2.headers=h;
+    return fetch(input,i2).then(function(r2){return r2},function(){return res})},function(){return res})}catch(e){return res}})}}
+var sb=window.supabase.createClient(SB_URL,SB_KEY,{global:{fetch:mcFetch(function(){return sb},SB_KEY)}});
 var $=function(i){return document.getElementById(i)};
 function E(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function poLabel(v){return (/^po\b/i.test(String(v))?'':'PO ')+E(v)}
