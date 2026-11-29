@@ -175,8 +175,10 @@ This file has three parts:
   For the extra and the quote the partner's side (request_extras, send_quote) was done in the database as the TEST
   partner, because their logins were not to hand; the customer's side was done on the page. The two photos on the
   quote request are plain "TEST PHOTO" images made on the page.
-  NOT TESTED ON THE PAGE: paying later for a lesson the instructor added (pay_lesson; tested on the database only),
-  a lesson taken from a pack, an intensive course, and a booking refused for lack of payment (database only).
+  ALSO TESTED ON THE PAGE: paying later for a lesson the instructor added (pay_lesson, £38.00; the lesson was added in
+  the database as the TEST instructor), and a valet asked for with nothing paid (window.MCbookPriced called from the
+  signed-in page): the server refused it and no booking was saved. That made 12 test payments, £1,110.28, all spent.
+  NOT TESTED ON THE PAGE: a lesson taken from a pack, and an intensive course.
   FOUND WHILE TESTING: times follow the clock zone of the customer's device, not UK time. FIXED for recovery and EV
   charging (the "Book a time" list and the booked message now show UK time on any device: ukParts() in index.html,
   tested in four clock zones) in a commit that is SAVED BUT NOT YET PUBLISHED: it goes up with the next site batch.
