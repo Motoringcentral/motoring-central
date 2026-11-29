@@ -9853,8 +9853,13 @@ function rsCall(body){return ready.then(function(){return sb.functions.invoke('r
 function m2r(n){return '£'+(+n||0).toFixed(2)}
 function pcOk(s){return /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(String(s||'').trim())}
 function pad2(n){return ('0'+n).slice(-2)}
-function laterOpts(){var o='',d=new Date();d.setMinutes(0,0,0);for(var i=1;i<=14*24;i++){d=new Date(d.getTime()+36e5);var h=d.getHours();if(h<7||h>20)continue;o+='<option value="'+d.toISOString()+'">'+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '+pad2(h)+':00</option>'}return o}
-function whenTxt(iso){var d=new Date(iso);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' at '+pad2(d.getHours())+':'+pad2(d.getMinutes())}
+function laterOpts(){var o='',d=new Date();d.setUTCMinutes(0,0,0);for(var i=1;i<=14*24;i++){d=new Date(d.getTime()+36e5);var q=ukParts(d),h=+q.hour;if(h<7||h>20)continue;o+='<option value="'+d.toISOString()+'">'+q.weekday+' '+q.day+' '+q.month+', '+q.hour+':00</option>'}return o}
+function whenTxt(iso){var q=ukParts(new Date(iso));return q.weekday+' '+q.day+' '+q.month+' at '+q.hour+':'+q.minute}
+/* Recovery and EV charging times are UK times, whatever clock zone the customer's device is set to: the company that
+   comes out works to UK time, and so does our server. (A PC set to France used to show every time an hour late.) */
+function ukParts(d){var p={};try{new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(function(x){p[x.type]=x.value})}catch(e){p={}}
+ if(!p.hour||!p.day)p={weekday:d.toLocaleDateString('en-GB',{weekday:'short'}),day:String(d.getDate()),month:d.toLocaleDateString('en-GB',{month:'short'}),hour:pad2(d.getHours()),minute:pad2(d.getMinutes())};
+ if(p.hour==='24')p.hour='00';return p}
 var SAFE='<div class="rs-safe"><b>Stay safe.</b> On a motorway, leave by the left-hand doors, get behind the barrier and away from the traffic. If you are in danger, or on a smart motorway with no hard shoulder, call 999. If you can, call National Highways on 0300 123 5000.</div>';
 function locHtml(p){return '<label class="f2" for="'+p+'-from">Where is the vehicle?</label><div class="rs-loc"><input type="text" id="'+p+'-from" class="mp" maxlength="9" placeholder="Postcode, e.g. LS1 4AP" autocomplete="postal-code"><button type="button" class="btn ghost sm" data-rsgps="'+p+'">📍 Use my location</button></div><p class="note rs-gpsn" id="'+p+'-gpsn" role="status"></p><div class="mcmapw" id="'+p+'-mapw" hidden><div class="mcmap" id="'+p+'-map"></div><p class="note" id="'+p+'-mapn" role="status" style="margin:4px 0 0"></p></div>'
  +'<label class="f2" for="'+p+'-spot">Exact spot or landmark (optional)</label><input type="text" id="'+p+'-spot" class="mp" maxlength="160" placeholder="e.g. M62 eastbound after junction 27, hard shoulder" style="width:100%;text-transform:none">'}

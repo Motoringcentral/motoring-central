@@ -177,7 +177,10 @@ This file has three parts:
   quote request are plain "TEST PHOTO" images made on the page.
   NOT TESTED ON THE PAGE: paying later for a lesson the instructor added (pay_lesson; tested on the database only),
   a lesson taken from a pack, an intensive course, and a booking refused for lack of payment (database only).
-  FOUND WHILE TESTING, NOT FIXED: times follow the clock zone of the customer's device, not UK time. On a PC set to
+  FOUND WHILE TESTING: times follow the clock zone of the customer's device, not UK time. FIXED for recovery and EV
+  charging (the "Book a time" list and the booked message now show UK time on any device: ukParts() in index.html,
+  tested in four clock zones) in a commit that is SAVED BUT NOT YET PUBLISHED: it goes up with the next site batch.
+  Still device time: the small "asked on" stamps in My account. What was seen: On a PC set to
   France the recovery's "Book a time" list, the booked message ("Sat 5 Dec at 10:00") and My account showed times an
   hour later than the UK time the server saved and the partner sees (09:00). whenTxt() and the rs-at / ev-at lists
   use the device's hours; the MOT, valet and lesson times are plain numbers and are not affected.
