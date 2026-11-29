@@ -89,6 +89,11 @@ This file has three parts:
   section (it replaced "Look something up"); Business accounts is its own section and any Business accounts button goes
   straight to business.html#staff, whose back button now says "Back to the Admin console". Checked on a local copy with
   sample data at desktop and phone widths; NOT yet checked signed in on the preview with real data.
+- DONE 29 Nov (chat session): ALL business card tests passed in the Stripe sandbox on BA-00001: card top up (credited by
+  the webhook), card saved (Visa 4242), booking from the balance (BJ-000001, low balance email arrived) and booking paid
+  by the saved card (BJ-000002, £269.99 succeeded in Stripe). business.html: a stale login no longer shows "card
+  payments are being switched on soon" (it renews the login and asks again). TO LOOK AT: the same vehicle could be booked
+  twice for the same day, time and partner (BJ-000001 and BJ-000002).
 - Set the Stripe keys and webhook in Supabase (see BUSINESS ACCOUNTS), then test with Stripe test cards.
 - "Paid" must be set by Stripe's confirmation, not the on-screen step (MOT, EV, recovery, quotes, valet, alloys).
 - Charge for: private adverts, dealer plans, premium adverts, trade listings (£9.99 + VAT), job adverts, booking fees.

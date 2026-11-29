@@ -297,7 +297,10 @@ function load(keepTab){if(!S.acct)return;call('biz_state',{p_account:S.acct}).th
 function rank(r){return {owner:4,admin:3,booker:2,viewer:1}[r]||0}
 function me(){return S.st&&S.st.me.role}
 function allowed(t){var r=rank(me());return ({overview:1,book:2,bookings:1,vehicles:1,repeat:3,money:1,team:3,settings:3,activity:3})[t]<=r}
-function cardStatus(){if(S.cardOn!==null)return Promise.resolve(S.cardOn);return sb.functions.invoke('business-pay',{body:{action:'status'}}).then(function(r){S.cardOn=!!(r.data&&r.data.on);return S.cardOn},function(){S.cardOn=false;return false})}
+/* 29 Nov 2026: a login that had gone stale made this answer "not logged in", and the page then said card payments were
+   off. Now a failed answer renews the login and asks once more, and a failure is never remembered as "off". */
+function cardStatus(){if(S.cardOn!==null)return Promise.resolve(S.cardOn);function ask(){return sb.functions.invoke('business-pay',{body:{action:'status'}})}
+ return ask().then(function(r){return r&&r.error?sb.auth.refreshSession().then(ask):r}).then(function(r){if(!r||r.error)return false;S.cardOn=!!(r.data&&r.data.on);return S.cardOn},function(){return false})}
 
 /* ---------- signed out ---------- */
 function pitchHtml(){
