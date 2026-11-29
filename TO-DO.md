@@ -92,8 +92,13 @@ This file has three parts:
 - DONE 29 Nov (chat session): ALL business card tests passed in the Stripe sandbox on BA-00001: card top up (credited by
   the webhook), card saved (Visa 4242), booking from the balance (BJ-000001, low balance email arrived) and booking paid
   by the saved card (BJ-000002, £269.99 succeeded in Stripe). business.html: a stale login no longer shows "card
-  payments are being switched on soon" (it renews the login and asks again). TO LOOK AT: the same vehicle could be booked
-  twice for the same day, time and partner (BJ-000001 and BJ-000002).
+  payments are being switched on soon" (it renews the login and asks again).
+- DONE 29 Nov (chat session): business accounts can no longer double book. Same vehicle, same day and either the same
+  service or the same time is refused, on the page and on the server (biz_book raises double_booked; migration
+  20261129b_business_double_booking ALREADY APPLIED). Same vehicle, same day, a different service at a different time:
+  the page asks "Book this as well?". Cancelled, declined, failed and run-out bookings do not count; repeat valets are
+  not checked. Tested on the database against BJ-000001 and in the page's demo. NOT done: the same check for ordinary
+  customers booking on the main site (index.html), and BJ-000001 and BJ-000002 are still both booked for 30 Nov 10am.
 - Set the Stripe keys and webhook in Supabase (see BUSINESS ACCOUNTS), then test with Stripe test cards.
 - "Paid" must be set by Stripe's confirmation, not the on-screen step (MOT, EV, recovery, quotes, valet, alloys).
 - Charge for: private adverts, dealer plans, premium adverts, trade listings (£9.99 + VAT), job adverts, booking fees.
