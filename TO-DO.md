@@ -162,7 +162,12 @@ This file has three parts:
   index.html hands the PAY- reference to each booking (window.MCpayRefSet / MCpayRefTake, used once), shows a proper
   message when the server cannot match a payment, and no longer says "you have not been charged" after a card payment
   that was taken but not used (window.MCpayKept).
-  NOT YET TESTED WITH A REAL TEST PAYMENT ON THE PREVIEW: one booking of each kind, signed in.
+  TESTED WITH REAL TEST PAYMENTS ON THE PREVIEW (29 Nov, late, signed in as the owner's customer test login, through
+  the owner's Chrome): a 1 hour driving lesson £38.00, a Class 4 MOT £54.85, a small valet £88.99 and one alloy wheel
+  £74.99, each with the TEST partner. Every booking was saved as confirmed and paid with its own payment_ref, every
+  payment was spent in full, and the page's price matched the server's each time. These four are test bookings
+  (1 to 4 Dec) for the launch-day clean-up. STILL TO TEST THE SAME WAY: recovery, EV charging, a quote, lesson blocks
+  and extras. Note: MOT, valet and alloys start with the paid full vehicle check (Vehicle Data Global), kept for a day.
   STILL TRUSTING THE PAGE: mechanic and tyre bookings made without a quote, vehicle delivery, job adverts, Facebook
   boosts and yearly dealer plans. A payment taken for one of those, or for a booking that then fails, stays in
   payments as paid but unspent: until refunds are built, find them with staff_payments() and refund in Stripe by hand.
