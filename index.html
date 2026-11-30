@@ -1860,7 +1860,7 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec'],LA
 <div class="dlrow"><span class="dll">Gearbox</span><div class="dlseg" role="group" aria-label="Gearbox"><button type="button" data-dlt="manual" aria-pressed="true">Manual</button><button type="button" data-dlt="auto" aria-pressed="false">Automatic</button></div></div>
 <div class="dlrow"><span class="dll">Instructor</span><div class="dlseg" role="group" aria-label="Instructor"><button type="button" data-dlg="any" aria-pressed="true">No preference</button><button type="button" data-dlg="female" aria-pressed="false">Female</button><button type="button" data-dlg="male" aria-pressed="false">Male</button></div></div>
 <div class="dlrow"><span class="dll">What to book</span><div class="dlseg" role="group" aria-label="What to book"><button type="button" data-dlm="single" aria-pressed="true">A single lesson</button><button type="button" data-dlm="block" aria-pressed="false">A block of lessons</button><button type="button" data-dlm="intensive" aria-pressed="false">An intensive course</button></div></div>
-<p class="err" id="dl-err" role="alert"></p>
+<p class="err" id="dls-err" role="alert"></p>
 <button class="btn" type="button" id="dl-go">Find instructors</button>
 <p class="note" style="margin:10px 0 0">Every instructor holds a DVSA instructor licence, which we check before they can take bookings, along with their insurance and ID.</p>
 </div>
@@ -10319,7 +10319,7 @@ function dlDraw(){var r=$('dl-res'),b=$('dl-book');if(!r||!b)return;var pk=DL.se
  var keep=$('dl-pick');if(keep)DL.pick=keep.value;var tk=$('tc-dl');if(tk)DL.tc=tk.checked;b.innerHTML=dlBookHtml();dlSeg()}
 function dlSlots(){var S=DL.sel;if(!S)return;DL.slots=null;DL.day=null;DL.start=null;dlDraw();
  ready.then(function(){return sb.rpc('lesson_slots',{p_partner:S.x.id,p_from:null,p_days:21,p_len:DL.len})}).then(function(r){DL.slots=(r&&!r.error&&r.data)||[];if(DL.slots.length)DL.day=DL.slots[0].day;dlDraw();var p=$('dl-panel');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})})}
-function dlFind(){var er=$('dl-err'),bt=$('dl-go');er.textContent='';DL.sel=null;DL.list=null;$('dl-done').hidden=true;
+function dlFind(){var er=$('dls-err'),bt=$('dl-go');er.textContent='';DL.sel=null;DL.list=null;$('dl-done').hidden=true;
  bt.disabled=true;bt.textContent='Finding instructors…';
  dlGeo($('dl-pc').value).then(function(g){if(!g){bt.disabled=false;bt.textContent='Find instructors';er.textContent='Enter your full postcode, for example DA1 1DE.';$('dl-pc').focus();return}
   DL.geo=g;return ready.then(function(){return sb.rpc('find_instructors',{p_lat:g.lat,p_lng:g.lng,p_trans:DL.q.trans,p_gender:DL.q.gender})}).then(function(r){bt.disabled=false;bt.textContent='Find instructors';
