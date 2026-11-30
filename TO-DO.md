@@ -90,7 +90,8 @@ This file has three parts:
   through as a Link payment method with no card number, so: the form is now cards only (allowed_payment_method_types,
   function v3), a payment method with no number reads "your saved payment method" on the page and in emails
   (private.dealer_card_text), and a red banner now shows on every dashboard tab while a payment is failed.
-  NOT YET TESTED FOR REAL: a declined card, and the cards-only form saving a typed card.
+  Then "Change card" on the cards-only form saved it as "Visa ending 4242 (expires 12/34)" with no second charge.
+  NOT YET TESTED FOR REAL: a declined card (Stripe test card 4000 0000 0000 0341 saves but declines when charged).
   Left in the Stripe sandbox by the attempt: two empty test customers named "(billing test)". Harmless.
   Not built: a VAT invoice for the monthly fee (ask the accountant), 3-D Secure on "Pay now" (a card whose bank
   insists on it is refused with a clear message), a note of the failure on the Admin partner list.
