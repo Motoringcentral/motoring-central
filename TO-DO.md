@@ -46,7 +46,8 @@ This file has three parts:
 - The RAC's approval on Awin (the breakdown cover page stays hidden on the live site until then).
 - ICO registration number; VAT registration and number; HMRC's Corporation Tax letter (UTR); the Companies House
   authentication code.
-- DVSA MOT history key and DVLA key, if not yet switched on (see the "Connected services" panel on the admin page).
+- DONE (both on 26 Nov 2026, see the record below): the DVLA key (DVLA_API_KEY in Vercel, tested live) and the DVSA
+  MOT history connection (four secrets in Supabase). The "Connected services" panel on the admin page shows both.
 - Solicitor: terms, privacy policy and cookie notice, including the "UK or [European Economic Area]" sentence (US
   suppliers), the items the site keeps on the device, private-seller terms and refund rules, the 14-day cooling-off
   on lesson courses, partner terms on repairs found through a booking, business account terms and whether holding a
