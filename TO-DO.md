@@ -519,7 +519,9 @@ Next jobs, in the order agreed tonight:
   asked for: why us and not an account with one garage, and one account that goes with the vans as the network grows
   nationwide. Waiting on the owner to read it and to confirm: "starting in London and Kent", £0 to open and £0 a month,
   the £9.99 booking fee, and that the company card is offered. It says plainly that only valets, alloy repairs and MOTs
-  are on the account today. Also noted: the business.html?demo=1 demo from 28 Nov EXISTS (the note above said not built).
+  are on the account today. OWNER 30 Nov: "remove the booking fee": the pitch now says NO booking fee for business
+  jobs. THE SITE STILL CHARGES £9.99 (app_settings "business" fee, and the demo in business.html): asked the owner to
+  confirm before it is set to 0 there; do not send the pitch until the two match. Also noted: the business.html?demo=1 demo from 28 Nov EXISTS (the note above said not built).
 - Dealer feature tests with the owner signed in as a dealer (PART 1, section D: spreadsheet upload, stock feed,
   showroom and embed, trade listings, PDI, changing plan), then the dealer yearly plan payment.
 - Partner outreach emails for dealers and MOT stations: DRAFTED 30 Nov (iPad session), NOTHING SENT. They are in a

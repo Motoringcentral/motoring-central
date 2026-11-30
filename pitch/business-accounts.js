@@ -7,7 +7,7 @@ const p1=`<section class="page c2"><div class="cover">
  <p class="kick">A proposal for businesses with vans and cars</p>
  <h1>One account for every van.<br><em>Wherever the work takes it.</em></h1>
  <p class="lead">Book and pay for MOTs, valets and alloy wheel repairs for your whole fleet from one business account. Your drivers book, you set the limits, and you get one statement a month.</p></div>
- <div class="stats"><div class="stat"><b>1 account</b><span>for every vehicle, every driver and every partner on our network</span></div><div class="stat"><b>£0</b><span>to open and £0 a month. You pay only for the jobs you book</span></div><div class="stat"><b>You set the limits</b><span>who can book, which vehicles, and how much each person can spend</span></div></div>
+ <div class="stats"><div class="stat"><b>1 account</b><span>for every vehicle, every driver and every partner on our network</span></div><div class="stat"><b>£0</b><span>to open, £0 a month and no booking fee. You pay the price of the job</span></div><div class="stat"><b>You set the limits</b><span>who can book, which vehicles, and how much each person can spend</span></div></div>
  <div class="two"><div><p class="kick">Who we are</p><h2>One place for everything a vehicle needs</h2>
  <p>The Motoring Central is a new UK website where drivers and businesses book checked local motor traders in one place: MOT stations, valeters, alloy wheel and bodywork repairers, recovery firms and more.</p>
  <p>Every partner is checked before they join: trade insurance, public liability insurance and photo ID. You see the price before you book.</p></div>
@@ -50,9 +50,10 @@ const p3=`<section class="page t1">${K.head(tag)}
  <table><tr><th>Charge</th><th class="n">Price</th></tr>
  <tr><td>Opening the account</td><td class="n">£0</td></tr><tr><td>Monthly fee</td><td class="n">£0</td></tr>
  <tr><td>Extra logins for your team</td><td class="n">£0</td></tr>
- <tr class="hl"><td>Booking fee, on each valet or alloy job</td><td class="n">£9.99</td></tr>
+ <tr class="hl"><td>Booking fee</td><td class="n">£0</td></tr>
+ <tr><td>Valets and alloy repairs</td><td class="n">The partner's price</td></tr>
  <tr><td>MOT</td><td class="n">Official maximum fee</td></tr></table>
- <p class="note">The job itself is charged at the partner's own price, shown before you book. MOTs are charged at the official maximum fee for the class of vehicle, with no booking fee. Prices include VAT where it applies. MOT test fees are outside the scope of VAT.</p></div>
+ <p class="note">You pay the partner's own price, shown before you book, with nothing added on top. MOTs are charged at the official maximum fee for the class of vehicle. Prices include VAT where it applies. MOT test fees are outside the scope of VAT.</p></div>
  <div><p class="kick">How the money works</p><h2>Set aside, then taken</h2>
  <div class="steps"><div class="step"><p><b>Top up.</b> Bank transfer with the reference we give you, from £50 to £10,000 at a time. No card fees.</p></div>
  <div class="step"><p><b>Book.</b> The price is set aside from your balance straight away, so you always know what is left.</p></div>
@@ -74,7 +75,7 @@ const p4=`<section class="page t3">${K.head(tag)}
  <p><b>preview.motoringcentral.co.uk/business.html?demo=1</b></p>
  <p class="kick" style="margin-top:4mm">What you need to apply</p><ul class="tick"><li>Your business name and address</li><li>Your company number, if you are a limited company</li><li>The registrations of your vehicles</li></ul></div>
  <div class="qa"><p class="kick">Common questions</p>
- <b>Is there a contract?</b><p>No. There is no monthly fee and no minimum spend. You can close the account once the balance is zero.</p>
+ <b>Is there a contract?</b><p>No. There is no monthly fee, no booking fee and no minimum spend. You can close the account once the balance is zero.</p>
  <b>Can my drivers book for themselves?</b><p>Yes, within the limits you set. You can make bookings over an amount wait for your approval.</p>
  <b>What if there is no partner near one of my vans yet?</b><p>The site tells you before you book. Contact us and we will look for one in that area.</p>
  <b>Who gives the warranty on the work?</b><p>The partner who does the work gives any warranty on it.</p>
