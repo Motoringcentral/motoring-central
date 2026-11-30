@@ -1,0 +1,164 @@
+// Paying partners through Stripe (30 Nov 2026). Uses the same STRIPE_SECRET_KEY as "pay". Nothing new to set.
+// The Stripe cost of paying partners is ours: nothing is taken from the partner.
+//
+//   onboard    a signed-in, approved partner (not a dealer): makes their Stripe account once, then answers a link to
+//              Stripe's own form, where they give their identity and bank details. We never see those.
+//   status     the same partner: asks Stripe whether the account is ready to be paid, and records the answer.
+//   dashboard  the same partner, once ready: a link to their Stripe page (payouts, bank details).
+//   pay        an owner, from Admin > Money > Weekly payouts: sends one weekly payout from our Stripe balance to the
+//              partner's Stripe account. payout_srv_hold (checks and locks the line) -> Stripe Transfer ->
+//              payout_srv_done, or payout_srv_fail with the reason. Stripe then pays the partner's bank by itself.
+// A payout is never sent twice: the line is locked while it is sent, a sent line is refused, and Stripe is given a key
+// made from the payout's id, so a try that was never answered carries on as the same payment.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const ORIGINS = ["https://preview.motoringcentral.co.uk", "https://motoringcentral.co.uk", "https://www.motoringcentral.co.uk"];
+const SK = Deno.env.get("STRIPE_SECRET_KEY") || "";
+const URL_ = Deno.env.get("SUPABASE_URL")!;
+const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
+function cors(req: Request) {
+  const o = req.headers.get("origin") || "";
+  return {
+    "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0],
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+}
+const json = (req: Request, body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
+
+function form(o: Record<string, unknown>, pre = "", out = new URLSearchParams()) {
+  for (const [k, v] of Object.entries(o)) {
+    if (v === undefined || v === null) continue;
+    const key = pre ? `${pre}[${k}]` : k;
+    if (typeof v === "object") form(v as Record<string, unknown>, key, out);
+    else out.append(key, String(v));
+  }
+  return out;
+}
+async function stripe(path: string, method = "GET", body?: Record<string, unknown>, idem?: string) {
+  const h: Record<string, string> = { Authorization: `Bearer ${SK}` };
+  if (body) h["Content-Type"] = "application/x-www-form-urlencoded";
+  if (idem) h["Idempotency-Key"] = idem;
+  let r: Response;
+  try { r = await fetch(`https://api.stripe.com/v1/${path}`, { method, headers: h, body: body ? form(body) : undefined }); }
+  catch (e) { const x: any = new Error("network"); x.network = true; x.cause = e; throw x; }
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) {
+    const e: any = new Error(j?.error?.code || j?.error?.type || "stripe_error"); e.stripe = j?.error || {};
+    if (r.status >= 500 || !j) e.network = true;
+    throw e;
+  }
+  return j;
+}
+
+// Ask Stripe about the account and record whether it can be paid.
+async function refresh(partner: string, account: string) {
+  const a = await stripe(`accounts/${account}`);
+  const bank = a.external_accounts?.data?.[0]?.last4 || null;
+  const due: string[] = a.requirements?.currently_due || [];
+  const needs = a.requirements?.disabled_reason ? "Stripe needs more details from you" : due.length ? "Stripe needs a few more details from you" : null;
+  await admin.rpc("payout_srv_acct_set", {
+    p_partner: partner, p_account: account, p_submitted: !!a.details_submitted, p_payouts: !!a.payouts_enabled,
+    p_transfers: a.capabilities?.transfers === "active", p_bank: bank, p_needs: a.payouts_enabled && a.capabilities?.transfers === "active" ? null : needs,
+  });
+  return { submitted: !!a.details_submitted, ready: !!a.payouts_enabled && a.capabilities?.transfers === "active", bank_last4: bank };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
+  if (req.method !== "POST") return json(req, { error: "bad_request" }, 405);
+  if (!/^sk_(test|live)_/.test(SK)) return json(req, { error: "card_payments_off" });
+  let b: any = {};
+  try { b = await req.json(); } catch (_) { return json(req, { error: "bad_request" }, 400); }
+  const auth = req.headers.get("authorization") || "";
+  const { data: u } = await admin.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
+  if (!u?.user) return json(req, { error: "not_logged_in" }, 401);
+  const uid = u.user.id;
+  const test = SK.startsWith("sk_test_");
+
+  try {
+    if (b.action === "pay") {
+      const id = String(b.payout || "").toLowerCase();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) return json(req, { error: "bad_request" }, 400);
+      // staff, with their second sign-in step done if they have one: the database decides, using the person's own login
+      const me = createClient(URL_, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false }, global: { headers: { Authorization: auth } } });
+      const chk = await me.rpc("staff_payments");
+      if (chk.error) return json(req, { error: "not_staff" }, 403);
+      const hold = await admin.rpc("payout_srv_hold", { p_id: id, p_staff: uid });
+      if (hold.error) {
+        const m = String(hold.error.message || "");
+        const k = ["not_owner", "payout_not_found", "already_sent", "not_due", "nothing_to_pay", "no_self_billing", "in_progress", "no_stripe_account"].find((x) => m.includes(x));
+        if (!k) console.error("partner-payouts hold", m);
+        return json(req, { error: k || "server_error" });
+      }
+      const h = hold.data as any;
+      let tr: any = null, err: any = null;
+      for (let i = 0; i < 2 && !tr; i++) {
+        try {
+          tr = await stripe("transfers", "POST", {
+            amount: Math.round(Number(h.amount) * 100), currency: "gbp", destination: h.account,
+            description: `Weekly payout ${h.invoice_no || ""} (week of ${h.week})`.trim(), transfer_group: `payout_${h.id}`,
+            metadata: { payout_id: h.id, invoice_no: h.invoice_no || "", by: uid },
+          }, `payout-${h.id}-${Number(h.tries) || 0}`);
+          err = null;
+        } catch (e) { err = e; if (!(e as any).network) break; }
+      }
+      if (err?.network) {
+        console.error("partner-payouts stripe unreachable", id);
+        await admin.rpc("payout_srv_unsure", { p_id: id });
+        return json(req, { error: "check_stripe" });
+      }
+      if (err || !tr?.id) {
+        const code = String(err?.stripe?.code || err?.stripe?.type || "");
+        const why = code === "balance_insufficient"
+          ? "There is not enough available in our Stripe balance yet. Card payments take a few days to become available: try again in a day or two"
+          : `Stripe did not send it${err?.stripe?.message ? ": " + String(err.stripe.message).slice(0, 180) : ""}`;
+        console.error("partner-payouts refused", id, code, String(err?.stripe?.message || ""));
+        await admin.rpc("payout_srv_fail", { p_id: id, p_reason: why });
+        return json(req, { error: "stripe_refused", why, code });
+      }
+      await admin.rpc("payout_srv_done", { p_id: id, p_transfer: tr.id });
+      return json(req, { ok: true, amount: h.amount, partner: h.partner, transfer: tr.id, test });
+    }
+
+    // the rest is for the partner themself
+    const { data: me } = await admin.rpc("payout_srv_acct_get", { p_partner: uid });
+    const d = me as any;
+    if (!d || d.role === "dealer" || !d.approved) return json(req, { error: "not_partner" }, 403);
+
+    if (b.action === "onboard") {
+      let acct = d.account as string | null;
+      if (!acct) {
+        const a = await stripe("accounts", "POST", {
+          country: "GB", email: d.email || undefined,
+          controller: { stripe_dashboard: { type: "express" }, fees: { payer: "application" }, losses: { payments: "application" }, requirement_collection: "stripe" },
+          capabilities: { transfers: { requested: true } },
+          business_profile: { name: d.name || undefined, url: "https://motoringcentral.co.uk", product_description: "Motoring services booked by customers through The Motoring Central" },
+          metadata: { partner_id: uid },
+        }, `partner-acct-${uid}`);
+        acct = a.id;
+        await admin.rpc("payout_srv_acct_set", { p_partner: uid, p_account: acct, p_submitted: false, p_payouts: false, p_transfers: false, p_bank: null, p_needs: null });
+      }
+      const o = req.headers.get("origin") || "";
+      const base = ORIGINS.includes(o) ? o : ORIGINS[0];
+      const link = await stripe("account_links", "POST", { account: acct, type: "account_onboarding", refresh_url: `${base}/?payouts=again#dashboard`, return_url: `${base}/?payouts=back#dashboard` });
+      return json(req, { url: link.url, test });
+    }
+    if (b.action === "status") {
+      if (!d.account) return json(req, { started: false, ready: false });
+      return json(req, { started: true, ...(await refresh(uid, d.account)), test });
+    }
+    if (b.action === "dashboard") {
+      if (!d.account) return json(req, { error: "not_started" });
+      const l = await stripe(`accounts/${d.account}/login_links`, "POST", {});
+      return json(req, { url: l.url });
+    }
+    return json(req, { error: "bad_request" }, 400);
+  } catch (e) {
+    console.error("partner-payouts", b.action, String(e), String((e as any)?.stripe?.message || ""));
+    return json(req, { error: "server_error", why: String((e as any)?.stripe?.message || "").slice(0, 200) });
+  }
+});

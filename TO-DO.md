@@ -95,8 +95,23 @@ This file has three parts:
   Left in the Stripe sandbox by the attempt: two empty test customers named "(billing test)". Harmless.
   Not built: a VAT invoice for the monthly fee (ask the accountant), 3-D Secure on "Pay now" (a card whose bank
   insists on it is refused with a clear message), a note of the failure on the Admin partner list.
-- WAITING FOR THE OWNER'S ANSWER: partner payouts (Stripe Connect, about £2 a partner a month plus 0.25% + 10p a
-  payout, or weekly bank transfer by hand, which Claude recommends for launch). He will decide next time.
+- PARTNER PAYOUTS THROUGH STRIPE: BUILT 30 Nov (owner chose Stripe, and to absorb Stripe's cost: about £2 a partner
+  a month plus 0.25% + 10p a payout, nothing taken from partners). Migration 20261130k_stripe_payouts.sql APPLIED,
+  function "partner-payouts" DEPLOYED v1. Stripe Connect is already on in the sandbox.
+  Partner: dashboard > Money > "Getting paid" > Set up payouts opens Stripe's own form (identity, bank); we keep only
+  the Stripe account id and whether it is ready (private.partner_stripe). Dealers are not shown it.
+  Owner: Admin > Money > Weekly payouts > "Pay £x with Stripe" on a due line whose partner is ready and has agreed
+  self-billing; confirm on the page; a Stripe Transfer goes from our balance to the partner's Stripe account, the
+  line is marked paid with the transfer id and the partner is emailed. A Stripe-paid line cannot be un-paid. A
+  partner who is not set up is still paid by bank transfer and "Mark paid".
+  Tested: 14 database cases rolled back; 17 page cases with stand-ins. NOT YET TESTED FOR REAL: a partner filling in
+  Stripe's form, and a real transfer.
+  KNOWN LIMITS: (1) the transfer needs money AVAILABLE in our Stripe balance; card payments take days to become
+  available, and in the sandbox the balance is all "pending", so a test transfer will be refused with a clear
+  message unless a payment is first made with Stripe's instant-funds test card 4000 0000 0000 0077. (2) Paying is one
+  press per partner; "pay everyone" and a fully automatic weekly run are not built. (3) BEFORE GOING LIVE the owner
+  must switch Connect on in the LIVE Stripe account and accept that the platform covers partners' negative balances.
+  (4) The partner terms and "For partners" wording should say payouts are through Stripe (solicitor).
 - Vehicle delivery needs rebuilding on the real recovery partners before it is offered again (section E, c).
 - Database security check run 30 Nov after the night's changes: nothing new of concern. The functions visitors can
   call are the intended ones (jobs_live, job_apply and the older public ones); the refund functions are server-only.
