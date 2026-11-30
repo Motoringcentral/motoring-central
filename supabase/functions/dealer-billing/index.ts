@@ -79,17 +79,30 @@ async function charge(partner: string, manual: boolean) {
     await admin.rpc("dealer_srv_charge_failed", { p_partner: partner, p_payment: null, p_reason: "No payment card is saved" });
     return { failed: "no_card" };
   }
-  const body = {
+  const base = {
     amount: Math.round(Number(s.amount) * 100), currency: "gbp", customer: s.customer, payment_method: s.pm,
-    off_session: true, confirm: true, description: `Dealer monthly plan (${s.ref})`, receipt_email: s.email || undefined,
+    confirm: true, description: `Dealer monthly plan (${s.ref})`, receipt_email: s.email || undefined,
     metadata: { payment_id: s.payment, ref: s.ref, kind: "dealer_month", user_id: partner },
   };
-  let pi: any = null, err: any = null;
-  for (let i = 0; i < 2 && !pi; i++) {
-    try { pi = await stripe("payment_intents", "POST", body, `dealer-pay-${s.payment}`); err = null; }
-    catch (e) { err = e; if (!(e as any).network) break; }
-  }
+  // The morning run has nobody at the screen (off_session). "Pay now" has the dealer there, so if their bank wants
+  // them to approve it (3-D Secure) Stripe hands back a step for the page to show, instead of refusing.
+  const auto = { ...base, off_session: true };
+  const here = { ...base, use_stripe_sdk: true, automatic_payment_methods: { enabled: true, allow_redirects: "never" } };
+  let pi: any = null, err: any = null, asked = manual;
+  const tryPay = async (body: Record<string, unknown>, key: string) => {
+    pi = null; err = null;
+    for (let i = 0; i < 2 && !pi; i++) {
+      try { pi = await stripe("payment_intents", "POST", body, key); err = null; }
+      catch (e) { err = e; if (!(e as any).network) break; }
+    }
+  };
+  if (manual) {
+    await tryPay(here, `dealer-pay-${s.payment}-m-${s.pm}`);
+    // if Stripe does not accept the on-screen form of the request, fall back to the plain automatic charge
+    if (err && !err.network && err?.stripe?.type === "invalid_request_error") { console.error("dealer-billing on-screen charge not accepted", String(err?.stripe?.message || "")); asked = false; await tryPay(auto, `dealer-pay-${s.payment}`); }
+  } else await tryPay(auto, `dealer-pay-${s.payment}`);
   if (err?.network) { console.error("dealer-billing stripe unreachable", partner, s.ref); return { pending: true }; }
+  if (asked && pi && pi.status === "requires_action" && pi.client_secret) return { action: true, client_secret: pi.client_secret, pi: pi.id, pk: PK };
   if (pi && pi.status === "succeeded") {
     const d = await admin.rpc("dealer_srv_charge_done", { p_payment: s.payment, p_pi: pi.id, p_live: !!pi.livemode });
     if (d.error) { console.error("dealer-billing done", partner, s.ref, d.error.message); return { pending: true }; }
@@ -156,6 +169,26 @@ Deno.serve(async (req) => {
     }
 
     if (b.action === "pay_now") return json(req, await charge(uid, true));
+
+    // after the dealer has approved (or not) the payment with their bank on the page
+    if (b.action === "pay_confirm") {
+      const id = String(b.payment_intent || "");
+      if (!/^pi_[A-Za-z0-9]+$/.test(id)) return json(req, { error: "bad_request" }, 400);
+      const pi = await stripe(`payment_intents/${id}`);
+      const m = pi.metadata || {};
+      if (m.user_id !== uid || m.kind !== "dealer_month" || !m.payment_id) return json(req, { error: "bad_request" }, 400);
+      if (pi.status === "succeeded") {
+        const dn = await admin.rpc("dealer_srv_charge_done", { p_payment: m.payment_id, p_pi: pi.id, p_live: !!pi.livemode });
+        if (dn.error) { console.error("dealer-billing confirm done", uid, dn.error.message); return json(req, { pending: true }); }
+        return json(req, { ok: true, ...(dn.data as any) });
+      }
+      if (pi.status === "processing") return json(req, { pending: true });
+      const declined = pi.last_payment_error?.type === "card_error" && pi.last_payment_error?.code !== "payment_intent_authentication_failure";
+      const reason = declined ? "The bank declined the card" : "Your bank did not confirm the payment";
+      try { await stripe(`payment_intents/${pi.id}/cancel`, "POST", {}); } catch (_) { /* already final */ }
+      await admin.rpc("dealer_srv_charge_failed", { p_partner: uid, p_payment: m.payment_id, p_reason: reason });
+      return json(req, { failed: reason });
+    }
     return json(req, { error: "bad_request" }, 400);
   } catch (e) {
     console.error("dealer-billing", b.action, String(e), String((e as any)?.stripe?.message || ""));

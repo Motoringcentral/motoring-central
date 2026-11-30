@@ -144,7 +144,22 @@ This file has three parts:
   £8.00 under 18 and apprentices). Per day: £60 full time or apprenticeship, £32 otherwise. Per year: £15,600 full
   time or apprenticeship. Self-employed is not checked. UPDATE EVERY APRIL in two places: private.job_pay_floor and
   jobFloor/lowPay in index.html. Not checked: discriminatory wording, unpaid trials, right-to-work wording. The
-  owner's test advert "test driver" (£4 a day) was posted before the rule and is still live.
+  owner's test advert "test driver" (£4 a day), posted before the rule, has since been taken down.
+  FIVE MORE, built 30 Nov afternoon (20261130q_job_fee_refund_staff_invoices.sql APPLIED; functions "pay-refund" v3
+  and "dealer-billing" v4 DEPLOYED). Stand-in tests pass (/tmp/pw/five.py 12, minpay_run.py 13). NONE TRIED FOR REAL.
+  (1) The owner's test advert "test driver" was taken down (job_remove, as the owner).
+  (2) Staff see dealer invoices under Admin > Money > Card payments > "Dealer invoices" and can print one.
+  (3) Dealer "Pay now": if the bank wants the dealer to approve the payment (3-D Secure), Stripe's approval box now
+      shows on the page and the server then checks the result ("pay_confirm"). The morning run is unchanged
+      (nobody is there to approve). If Stripe rejects the on-screen request form, it falls back to the old way.
+      REAL TEST NEEDED: a failed dealer saves test card 4000 0027 6000 3184, presses Pay now, approves in the box.
+  (4) Admin > Job adverts: on an advert that has been taken down, an owner gets "Refund the fee" (£11.99 back to the
+      card, once per advert, partner emailed). It is a choice, never automatic. REAL TEST NEEDED: press it on the
+      taken-down "test driver" advert (payment PAY-911FFD05A2).
+  (5) Job advert wording: before payment the form warns about wording that can exclude people by age, sex, race,
+      religion, disability or family, and about unpaid work. A warning only: pressing the button again posts it as
+      written (some jobs have a genuine reason; the employer is responsible). The database does not check wording.
+      SOLICITOR to look at the word list (JOBW in index.html).
   PAY EVERYONE, built 30 Nov: with 2 or more partners ready (due, set up with Stripe, self-billing agreed) Weekly
   payouts shows "Pay all N ready partners with Stripe (£total)". It asks first, naming each partner and amount, then
   pays them one after another through the same checked route as the single button. If the balance runs out, or the
