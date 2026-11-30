@@ -69,6 +69,14 @@ end $fn$;
 revoke all on function public.dealer_billing_state() from public, anon;
 grant execute on function public.dealer_billing_state() to authenticated, service_role;
 
+-- how the saved payment method is named in emails (added the next morning, applied as dealer_card_text_20261130j)
+create or replace function private.dealer_card_text(c private.dealer_cards) returns text
+language sql immutable set search_path = '' as $fn$
+  select case when c.stripe_pm is null then null
+    when coalesce(c.last4, '') = '' then 'saved payment method'
+    else initcap(coalesce(nullif(c.brand, ''), 'payment')) || ' card ending ' || c.last4 end
+$fn$;
+
 -- ---- server only ----
 create or replace function public.dealer_srv_card_get(p_partner uuid) returns jsonb
 language sql stable security definer set search_path = '' as $fn$
@@ -140,7 +148,7 @@ begin
   select * into c from private.dealer_cards where partner_id = p.id;
   perform private.mail(p.email, 'dealer', 'Payment received: £' || to_char(pay.amount, 'FM999,990.00'),
     E'Hello,\n\nWe have taken your monthly payment of £' || to_char(pay.amount, 'FM999,990.00') || ' (including VAT)' ||
-    coalesce(' from your ' || nullif(c.brand,'') || ' card ending ' || c.last4, '') || E'.\n\n' || pay.descr ||
+    coalesce(' from your ' || private.dealer_card_text(c), '') || E'.\n\n' || pay.descr ||
     E'.\nYour plan is paid up to ' || to_char(pu at time zone 'Europe/London', 'FMDay FMDD FMMonth YYYY') || E'. Payment reference ' || pay.ref ||
     case when p.pay_failed_at is not null then E'.\n\nYour adverts are showing again' else '' end ||
     E'.\n\nWe will email you 7 days before the next payment.\n\nThe Motoring Central',
@@ -193,7 +201,7 @@ begin
                          when r.billing = 'annual' then 'Your yearly plan runs out on ' || d || '. It then carries on monthly at £'
                          else 'Your next monthly payment is due on ' || d || ': £' end ||
       to_char(amt, 'FM999,990.00') || case when trial or r.billing = 'annual' then ' a month (including VAT)' else ' (including VAT)' end || E'.\n\n' ||
-      case when c.stripe_pm is not null then 'We will take it automatically on that day from your ' || coalesce(nullif(c.brand,''), 'card') || ' card ending ' || c.last4 || '. There is nothing to do.'
+      case when c.stripe_pm is not null then 'We will take it automatically on that day from your ' || private.dealer_card_text(c) || '. There is nothing to do.'
            else E'You have not saved a payment card yet. Please add one before then: open your dashboard, go to Set-up, then Plan and billing, and tap Add a payment card.\nIf the payment cannot be taken on the day, your adverts are hidden from buyers until it is paid.' end ||
       E'\n\nPrefer to pay yearly? Pay for ' || case when r.founding_no is not null then '8' else '9' end || E' months and get 12, in your dashboard.' ||
       case when trial then E'\nNot for you? Cancel in your dashboard before the trial ends and you pay nothing.' else E'\nCancelling needs one month''s notice, from your dashboard.' end ||

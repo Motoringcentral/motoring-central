@@ -95,6 +95,7 @@ async function charge(partner: string, manual: boolean) {
     if (d.error) { console.error("dealer-billing done", partner, s.ref, d.error.message); return { pending: true }; }
     return { ok: true, ...(d.data as any) };
   }
+  if (err) console.error("dealer-billing charge refused", partner, s.ref, String(err?.stripe?.code || err?.stripe?.type || ""), String(err?.stripe?.message || ""));
   const reason = err ? why(err) : pi?.status === "requires_action" ? why({ stripe: { code: "authentication_required" } }) : "The payment was not accepted";
   // a card payment that Stripe created but did not complete is cancelled, so it cannot complete later by itself
   const stuck = pi?.id || err?.stripe?.payment_intent?.id;
@@ -135,7 +136,9 @@ Deno.serve(async (req) => {
         cus = c.id;
         await admin.rpc("dealer_srv_card_set", { p_partner: uid, p_customer: cus, p_pm: null, p_brand: null, p_last4: null, p_exp_month: null, p_exp_year: null });
       }
-      const si = await stripe("setup_intents", "POST", { customer: cus, usage: "off_session", payment_method_types: { 0: "card" }, metadata: { partner_id: uid } });
+      // cards only, so we always know the brand and last 4 digits to show (Stripe dropped payment_method_types in 2026:
+      // allowed_payment_method_types is its replacement)
+      const si = await stripe("setup_intents", "POST", { customer: cus, usage: "off_session", allowed_payment_method_types: { 0: "card" }, metadata: { partner_id: uid } });
       return json(req, { client_secret: si.client_secret, pk: PK, test: SK.startsWith("sk_test_") });
     }
 
@@ -146,10 +149,10 @@ Deno.serve(async (req) => {
       if (si.status !== "succeeded" || !d.customer || si.customer !== d.customer || !si.payment_method?.id) return json(req, { error: "card_not_saved" });
       const pm = si.payment_method, card = pm.card || {};
       await stripe(`customers/${d.customer}`, "POST", { invoice_settings: { default_payment_method: pm.id } });
-      await admin.rpc("dealer_srv_card_set", { p_partner: uid, p_customer: d.customer, p_pm: pm.id, p_brand: card.brand || "card", p_last4: card.last4 || "", p_exp_month: card.exp_month || null, p_exp_year: card.exp_year || null });
+      await admin.rpc("dealer_srv_card_set", { p_partner: uid, p_customer: d.customer, p_pm: pm.id, p_brand: card.brand || pm.type || "card", p_last4: card.last4 || "", p_exp_month: card.exp_month || null, p_exp_year: card.exp_year || null });
       // the card they had before is forgotten by Stripe, so only one is ever kept
       if (d.pm && d.pm !== pm.id) { try { await stripe(`payment_methods/${d.pm}/detach`, "POST", {}); } catch (_) { /* gone already */ } }
-      return json(req, { ok: true, card: { brand: card.brand || "card", last4: card.last4 || "", exp_month: card.exp_month, exp_year: card.exp_year } });
+      return json(req, { ok: true, card: { brand: card.brand || pm.type || "card", last4: card.last4 || "", exp_month: card.exp_month, exp_year: card.exp_year } });
     }
 
     if (b.action === "pay_now") return json(req, await charge(uid, true));

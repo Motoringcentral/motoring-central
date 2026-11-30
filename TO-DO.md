@@ -83,10 +83,14 @@ This file has three parts:
   payment, says which card will be charged, or asks for one.
   Tested: 14 database cases rolled back; 15 dashboard cases with stand-ins; and the morning run for real on the
   preview: the two lapsed TEST dealers (no card) were marked failed, emailed, and dropped off the due list.
-  NOT YET TESTED FOR REAL: saving a card on the dashboard and a successful or declined charge (needs a dealer signed
-  in and Stripe's test card typed in; the Stripe tool here cannot attach a test card). To try: sign in as "TEST Trial
-  Motors Gravesend", Set-up > Plan and billing, Add a payment card, test card 4242 4242 4242 4242: it should save,
-  take 202.80 at once (test mode) and bring the adverts back.
+  TESTED FOR REAL 30 Nov (morning) as "TEST Trial Motors Gravesend" on the preview: the card form first failed
+  (Stripe no longer accepts payment_method_types on a SetupIntent: fixed, function v2); then a payment method was
+  saved through Stripe's form (the owner typed Stripe's test code), 202.80 was taken at once off-session
+  (PAY-6D745F24F5, Stripe payment succeeded), the plan is paid to 30 Dec and the adverts are back. That save came
+  through as a Link payment method with no card number, so: the form is now cards only (allowed_payment_method_types,
+  function v3), a payment method with no number reads "your saved payment method" on the page and in emails
+  (private.dealer_card_text), and a red banner now shows on every dashboard tab while a payment is failed.
+  NOT YET TESTED FOR REAL: a declined card, and the cards-only form saving a typed card.
   Left in the Stripe sandbox by the attempt: two empty test customers named "(billing test)". Harmless.
   Not built: a VAT invoice for the monthly fee (ask the accountant), 3-D Secure on "Pay now" (a card whose bank
   insists on it is refused with a clear message), a note of the failure on the Admin partner list.
