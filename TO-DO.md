@@ -516,7 +516,12 @@ Waiting on the owner:
 Next jobs, in the order agreed tonight:
 - Dealer feature tests with the owner signed in as a dealer (PART 1, section D: spreadsheet upload, stock feed,
   showroom and embed, trade listings, PDI, changing plan), then the dealer yearly plan payment.
-- Partner outreach emails for dealers and MOT stations (drafts for the owner to read; nothing is to be sent).
+- Partner outreach emails for dealers and MOT stations: DRAFTED 30 Nov (iPad session), NOTHING SENT. They are in a
+  Claude document on the owner's account, "The Motoring Central: partner outreach emails (drafts)": a first email, a
+  one-week follow-up and a short WhatsApp version for each, with prices taken from the two proposals in pitch/.
+  Waiting on the owner: to read them; whether to put the launch date or "London and Kent first" in; and to ask the
+  solicitor who may be emailed without asking first (limited companies and sole traders are treated differently).
+  The dealer email leaves out the stock feed until it is tested. Links point to the preview: swap at launch.
 On hold: repairs pricing and the repair subscription, until John at Euro Car Parts replies about what ECP can offer.
 If he is slow, launch with the current line-up and build mechanics and garages in the background.
 Not touched tonight: My account (customers) and the inside of business.html.
