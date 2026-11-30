@@ -514,6 +514,12 @@ Waiting on the owner:
 - Asked, not answered: build a DEMO of the business account (try a sample one before opening), or is the explainer
   page (business.html) enough for now?
 Next jobs, in the order agreed tonight:
+- Business account selling pitch: FIRST DRAFT 30 Nov (iPad session), pitch/The-Motoring-Central-Business-Accounts.pdf
+  (4 pages, built by `node business-accounts.js` in pitch/; not in the combined partner proposals). Angle the owner
+  asked for: why us and not an account with one garage, and one account that goes with the vans as the network grows
+  nationwide. Waiting on the owner to read it and to confirm: "starting in London and Kent", £0 to open and £0 a month,
+  the £9.99 booking fee, and that the company card is offered. It says plainly that only valets, alloy repairs and MOTs
+  are on the account today. Also noted: the business.html?demo=1 demo from 28 Nov EXISTS (the note above said not built).
 - Dealer feature tests with the owner signed in as a dealer (PART 1, section D: spreadsheet upload, stock feed,
   showroom and embed, trade listings, PDI, changing plan), then the dealer yearly plan payment.
 - Partner outreach emails for dealers and MOT stations: DRAFTED 30 Nov (iPad session), NOTHING SENT. They are in a
