@@ -5843,7 +5843,7 @@ function tagOf(el,u){if(el.id==='mc-ptabs'||el.getAttribute('data-pc')==='keep')
  if(id==='mc-svc-card')return 'setup-services';if(id==='mc-area')return 'setup-area';if(id==='mc-mott')return 'diary';if(id==='mc-dtools')return 'tools';if(id==='mc-stats')return 'adverts';if(id==='mc-inbox'||id==='mc-leads')return 'messages';if(id==='mc-invl')return 'sales';if(id==='mc-inv')return 'stock|sales';
  if(el.classList.contains('qa'))return 'tools';if(el.classList.contains('dtabs'))return 'none';var h=el.querySelector('h2'),t=h?h.textContent:'';
  if(/^Your rates/.test(t))return (u.role==='recovery'&&u.sbid)||u.role==='instructor'?'none':'setup-prices';if(/^Your documents/.test(t))return 'setup-docs';
- if(dl){if(/^Monthly plan|^Your plan/.test(t)||el.classList.contains('dtrial'))return 'setup-plan';return u.dtab==='ads'?'adverts':u.dtab==='docs'?'setup-docs':'stock'}
+ if(dl){if(/^Monthly plan|^Your plan|^Delivery to buyers/.test(t)||el.classList.contains('dtrial'))return 'setup-plan';return u.dtab==='ads'?'adverts':u.dtab==='docs'?'setup-docs':'stock'}
  if(u.role==='mechanic')return u.dtab==='diary'?'diary':u.dtab==='docs'?'setup-docs':'jobs';return u.role==='instructor'?'diary':'jobs'}
 function apply(){var u=window.GGuser,host=$('dash-body'),bar=$('mc-ptabs');if(!host||!bar||!on(u))return;load(u);
  var C=cfg(u),c=cur(u,C),bh=barHtml(u,C);if(bh!==last||!bar.firstChild){bar.innerHTML=bh;last=bh}
