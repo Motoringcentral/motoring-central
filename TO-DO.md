@@ -114,8 +114,10 @@ This file has three parts:
   PROVEN FOR REAL: TEST Recovery Dartford filled in Stripe's form, came back "all set" (bank ending 2345), the link
   to their Stripe page works; in Admin the line showed "set up for Stripe payouts", Pay asked first, and Stripe's
   refusal (nothing available in the balance) was shown plainly, nothing marked paid, line can be retried.
-  NOT YET PROVEN: a transfer that goes through. Needs available balance: a site payment over about £75 made with
-  Stripe's instant-funds test card 4000 0000 0000 0077 (owner types it), or wait for pending money to clear.
+  A REAL TRANSFER WENT THROUGH 30 Nov: after a £273.99 site payment made with the instant-funds test card, "Pay
+  £67.87 with Stripe" sent tr_1UhQvr... to TEST Recovery Dartford; line shows Paid with the Stripe reference and no
+  "Undo paid". Not checked: that the partner's "you have been paid" email arrived, and the money reaching the bank
+  (Stripe does that itself).
   Self-billing: 20261130m_self_billing_updates_unpaid.sql APPLIED: when a partner agrees (or withdraws), their unpaid
   payout lines now update, so a partner who agrees after the week was built can be paid. For this test the test
   partner was marked agreed straight in the database.
