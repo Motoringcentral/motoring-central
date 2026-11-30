@@ -228,6 +228,17 @@ This file has three parts:
     diary then hid 10:00 to 12:30 that day.
   - An intensive course: "Intensive week, 30 hours" 1,050.00 paid (PAY-BDA1CFC59F, fully used), first lesson 2 hours
     Fri 4 Dec 09:00, booking C331C5BA, 28 hours left. No payment is left unused.
+  (g) REFUNDS DUE: ONE BUTTON (migration 20261130f_refund_cancelled_bookings.sql APPLIED, function pay-refund
+  DEPLOYED v2). Admin > Money > Refunds due now has "Refund £x to the card" on each line: the owner answers Yes on
+  the page, the amount owed goes back through Stripe and the booking is marked refunded. "Mark refunded (done by
+  hand)" stays for a booking with no card payment behind it (older test bookings, business bookings paid from a
+  balance); the server says so ('no_card_payment') and changes nothing. 7 database cases rolled back, 10 page cases.
+  NOT yet done for real: cancel a test booking and press the button as the owner (needs the owner's sign-in).
+  (h) "Book a mobile mechanic to inspect this car / van" on adverts is now a teaser while mobile mechanics are not in
+  the launch line-up: "Coming soon: a mobile mechanic to inspect this car before you buy", which opens the coming
+  soon box (owner's wish). It turns back into the booking button by itself when 'mobile' is added to MCLAUNCH.LIVE.
+  (i) The date-and-time stamps drawn by dt() (Admin lists, partner pages, My account stamps) are now UK time on any
+  device. Reviews now find the partner on 'Mechanic' and 'Tyres' quote bookings.
   NOTHING NOW TAKES A CARD PAYMENT ON THE PAGE'S WORD where real payments are on, except the sample flows that are
   switched off or hidden (mechanics, tyres, delivery).
   THE NOTES BELOW ARE AS FOUND BEFORE THE DECISION:

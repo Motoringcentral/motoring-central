@@ -8,7 +8,13 @@
 //   3. if Stripe says no, the balance is put back (pay_srv_refund_undo).
 // If Stripe cannot be reached at all, the balance stays held and the answer says to check Stripe, because the
 // refund may or may not have gone through. Pressing the button again is safe: Stripe is sent the same key, so the
-// customer is never refunded twice.
+// customer is never refunded twice. (The key also carries the hour, so a refund Stripe refused can be tried again later;
+// the database hold is what stops a second refund.)
+//
+// Two kinds of refund:
+//   { ref: "PAY-..." }      what is left on a payment that was never used (Card payments page);
+//   { booking: "<id>" }     the refund owed on a cancelled booking (Refunds due page): sends the amount owed back
+//                           to the card and marks the booking refunded (pay_srv_refund_booking_hold / _undo).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ORIGINS = ["https://preview.motoringcentral.co.uk", "https://motoringcentral.co.uk", "https://www.motoringcentral.co.uk"];
@@ -34,8 +40,10 @@ Deno.serve(async (req) => {
   if (!/^sk_(test|live)_/.test(SK)) return json(req, { error: "card_payments_off" });
   let b: any = {};
   try { b = await req.json(); } catch (_) { return json(req, { error: "bad_request" }, 400); }
-  const ref = String(b.ref || "").trim().toUpperCase().slice(0, 40);
-  if (!/^PAY-[A-Z0-9]+$/.test(ref)) return json(req, { error: "bad_request" }, 400);
+  const booking = String(b.booking || "").trim().toLowerCase();
+  const byBooking = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(booking);
+  let ref = String(b.ref || "").trim().toUpperCase().slice(0, 40);
+  if (!byBooking && !/^PAY-[A-Z0-9]+$/.test(ref)) return json(req, { error: "bad_request" }, 400);
 
   const auth = req.headers.get("authorization") || "";
   const { data: u } = await admin.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
@@ -45,24 +53,31 @@ Deno.serve(async (req) => {
   const chk = await me.rpc("staff_payments");
   if (chk.error) return json(req, { error: "not_staff" }, 403);
 
-  const hold = await admin.rpc("pay_srv_refund_hold", { p_ref: ref, p_staff: u.user.id });
+  const hold = byBooking
+    ? await admin.rpc("pay_srv_refund_booking_hold", { p_booking: booking, p_staff: u.user.id })
+    : await admin.rpc("pay_srv_refund_hold", { p_ref: ref, p_staff: u.user.id });
   if (hold.error) {
     const m = String(hold.error.message || "");
-    const known = ["not_owner", "payment_not_found", "payment_not_paid", "nothing_left"].find((k) => m.includes(k));
+    const known = ["not_owner", "payment_not_found", "payment_not_paid", "nothing_left", "booking_not_found", "nothing_due", "no_card_payment", "refund_too_big"].find((k) => m.includes(k));
     if (!known) console.error("pay-refund hold", m);
     return json(req, { error: known || "server_error" });
   }
   const h = hold.data as any;
+  ref = h.ref;
+  const undo = () => byBooking
+    ? admin.rpc("pay_srv_refund_booking_undo", { p_booking: booking, p_ref: h.ref, p_amount: h.amount })
+    : admin.rpc("pay_srv_refund_undo", { p_ref: h.ref, p_amount: h.amount });
   const pence = Math.round(Number(h.amount) * 100);
   const body = new URLSearchParams({ payment_intent: h.stripe_pi, amount: String(pence), reason: "requested_by_customer" });
   body.append("metadata[ref]", h.ref); body.append("metadata[by]", u.user.id);
+  if (byBooking) body.append("metadata[booking]", booking);
 
   let r: Response, j: any;
   try {
     r = await fetch("https://api.stripe.com/v1/refunds", {
       method: "POST", body,
       headers: { Authorization: `Bearer ${SK}`, "Content-Type": "application/x-www-form-urlencoded",
-        "Idempotency-Key": `refund-${h.id}-${Math.round(Number(h.refunded_total) * 100)}` },
+        "Idempotency-Key": (byBooking ? `refund-bk-${booking}` : `refund-${h.id}-${Math.round(Number(h.refunded_total) * 100)}`) + "-" + new Date().toISOString().slice(0, 13) },
     });
     j = await r.json();
   } catch (e) {
@@ -70,7 +85,7 @@ Deno.serve(async (req) => {
     return json(req, { error: "check_stripe", ref: h.ref, amount: h.amount });
   }
   if (!r.ok || !j?.id || j.status === "failed" || j.status === "canceled") {
-    await admin.rpc("pay_srv_refund_undo", { p_ref: ref, p_amount: h.amount });
+    await undo();
     console.error("pay-refund refused", ref, String(j?.error?.code || j?.error?.type || j?.status || r.status), String(j?.error?.message || ""));
     return json(req, { error: "stripe_refused", why: String(j?.error?.message || "").slice(0, 200) });
   }
