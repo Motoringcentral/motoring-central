@@ -35,7 +35,8 @@ This file has three parts:
 - Supabase > Authentication > Passwords: turn on "Leaked password protection". (older note)
 - Supabase > Edge Functions > Secrets: add VDG_API_KEY (the same key as in Vercel) so recovery uses real vehicle
   weights. (older note, see TRUCK PAYLOAD AND VEHICLE WEIGHT)
-- Staff page > Team and settings > Company details: add the ICO number and the VAT number when they arrive.
+- DONE 30 Nov: the ICO registration number is in Company details (app_settings "company"), so it now shows in the
+  footers, terms, privacy policy, About us and emails. Still to add there when it arrives: the VAT number.
 - Sign up 3 to 5 real local partners for launch day. Business insurance.
 - Have a working mechanic read the guided check questions before launch.
 
@@ -44,8 +45,8 @@ This file has three parts:
   (test mode first), then puts the test keys in Supabase > Edge Functions > Secrets himself (never in chat). The
   bank details for business accounts (app_settings "business") can go in now too.
 - The RAC's approval on Awin (the breakdown cover page stays hidden on the live site until then).
-- ICO registration number; VAT registration and number; HMRC's Corporation Tax letter (UTR); the Companies House
-  authentication code.
+- VAT registration and number; HMRC's Corporation Tax letter (UTR); the Companies House authentication code.
+  (The ICO registration number arrived on 30 Nov and is on the site.)
 - DONE (both on 26 Nov 2026, see the record below): the DVLA key (DVLA_API_KEY in Vercel, tested live) and the DVSA
   MOT history connection (four secrets in Supabase). The "Connected services" panel on the admin page shows both.
 - Solicitor: terms, privacy policy and cookie notice, including the "UK or [European Economic Area]" sentence (US
