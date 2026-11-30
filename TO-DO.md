@@ -190,7 +190,19 @@ This file has three parts:
   prices it on the server (plan price x 9 months, x 8 for a founding dealer, plus VAT) and takes it from the dealer's
   card payment. 7 database cases rolled back (no payment, underpaid, someone else's payment, right payment, twice,
   founding). Not yet paid for real on the preview as a dealer.
-  LOOKED AT, NEEDS THE OWNER'S DECISION BEFORE BUILDING:
+  OWNER DECIDED 30 Nov: mechanics and tyres by quote only; hide Facebook boosts until real; move the jobs board next.
+  DONE 30 Nov: (a) Facebook boost card and its "boosted" tile removed from the dealer dashboard (it only ever showed
+  to demo dealers; real dealers never saw it). (b) Quotes for mobile mechanics and tyre fitters (migration
+  20261130c_quotes_mechanics_tyres.sql APPLIED): quote_jobs takes kinds 'mechanic' and 'tyres', the partner check
+  matches, accept_quote books them as 'Mechanic' / 'Tyres' (6 database cases rolled back). On the page, wherever
+  real card payments are on (and always on the live site) the mobile mechanic service opens "Get fixed quotes"
+  instead of the sample price table, and the tyre card asks what is needed and opens the same panel; mechanic and
+  tyre partners now see quote requests on their dashboard (16 page cases with stand-ins; the old demo still works
+  when payments are off). NOTE: mobile mechanics, garage repairs and tyres are not in the launch line-up
+  (MCLAUNCH.LIVE), so customers get "coming soon" for them today; this is ready for when they are switched on.
+  No approved mobile mechanic or tyre fitter exists yet, so not tried end to end on the preview.
+  STILL TO DO: vehicle delivery (is reachable today from car adverts), then the jobs board.
+  THE NOTES BELOW ARE AS FOUND BEFORE THE DECISION:
   - Mechanic ("Book"), tyre and vehicle delivery bookings: the page takes the card payment, then saves only a note
     (kind, service, summary: a customer cannot write a price or "paid" to the database, which is right). So the money
     is taken but not tied to the booking, the partner sees no "paid", and the price is the page's. To do it properly

@@ -3071,19 +3071,23 @@ html.mc-demo-on #mc-mine{display:none!important}
     var box=$('svc');box.innerHTML='';box.className='opts'+(m==='mot'||window.MCJOB?' motgrid':'');
     services(car).forEach(function(s){if(s.mk&&window.MCMOT&&window.MCMOT.group(s.mk)){var gh=document.createElement('h3');gh.className='motgh';gh.textContent=window.MCMOT.group(s.mk);box.appendChild(gh)}
       var b=document.createElement('button');b.type='button';b.className='opt';b.setAttribute('aria-pressed','false');b.setAttribute('data-sid',s.id);
-      var aeq=m==='autoelec';b.innerHTML=s.mk&&window.MCMOT?window.MCMOT.tile(s.mk,D?null:fromPrice(s)):(window.MCJOB&&!aeq)?window.MCJOB.tile(s,D?null:fromPrice(s)):'<span>'+s.n+'<small>'+s.d+(aeq?'. <b class="fromp">Fixed quotes from local specialists</b>':D?'':'. <b class="fromp">From £'+fromPrice(s)+'</b>')+'</small></span>';
+      var aeq=qo();b.innerHTML=s.mk&&window.MCMOT?window.MCMOT.tile(s.mk,D?null:fromPrice(s)):(window.MCJOB&&!aeq)?window.MCJOB.tile(s,D?null:fromPrice(s)):'<span>'+s.n+'<small>'+s.d+(aeq?'. <b class="fromp">Fixed quotes from local '+(m==='autoelec'?'specialists':'mechanics')+'</b>':D?'':'. <b class="fromp">From £'+fromPrice(s)+'</b>')+'</small></span>';
       b.addEventListener('click',function(){svc=s;window.GGsvc=s;[].forEach.call(box.querySelectorAll('.opt'),function(c){c.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');
         if(D){quote();$('quote').scrollIntoView({behavior:'smooth',block:'nearest'})}
-        else{pendSvc=s.id;U.innerHTML=unlockHtml(r,window.GGmode==='autoelec'?s.n+': get fixed quotes from up to 3 local specialists, priced for your exact car. Nothing is booked until you accept one.':s.mot?s.n+': MOT £'+fromPrice(s)+', the official maximum fee, with no extra booking fee. Book a free time straight from the test centre’s live diary.':s.n+' from £'+fromPrice(s)+'. The exact price depends on your engine and the parts it needs.');U.hidden=false;U.scrollIntoView({behavior:'smooth',block:'nearest'})}});
+        else{pendSvc=s.id;U.innerHTML=unlockHtml(r,qo()?s.n+': get fixed quotes from up to 3 local '+(window.GGmode==='autoelec'?'specialists':'mechanics')+', priced for your exact car. Nothing is booked until you accept one.':s.mot?s.n+': MOT £'+fromPrice(s)+', the official maximum fee, with no extra booking fee. Book a free time straight from the test centre’s live diary.':s.n+' from £'+fromPrice(s)+'. The exact price depends on your engine and the parts it needs.');U.hidden=false;U.scrollIntoView({behavior:'smooth',block:'nearest'})}});
       box.appendChild(b)});
     $('flow').hidden=false}
 
+  /* Mobile mechanics and tyre fitters are booked by fixed quote, not pay-now, wherever real card payments are on
+     (and always on the live site): the pay-now prices here are sample figures, so no money is taken against them. */
+  window.MCquotesOnly=function(){try{return !!(window.MC_LIVE||(window.MCpayState&&window.MCpayState().on))}catch(e){return !!window.MC_LIVE}};
+  function qo(){var m=window.GGmode;return m==='autoelec'||(window.MCquotesOnly()&&m!=='garage'&&m!=='mot')}
   function quote(){
     if(!svc)return;
     var gm=(window.GGmode==='garage'||window.GGmode==='mot');if(svc.mk&&$('mclass'))$('mclass').value=svc.mk;
     if(window.GGmot)window.GGmot(gm,gm?{name:svc.mot&&window.MCMOT?window.MCMOT.label():svc.n,mot:!!svc.mot,price:function(g){if(svc.mot)return window.MCMOT?window.MCMOT.price(g):g.fee;var s=0;svc.parts(car).forEach(function(p){s+=p[2][q]*p[3]});return s+Math.round(svc.hrs*g.r)}}:null);
     if(gm){$('quote').hidden=true;$('job').hidden=true;return}
-    if(window.GGmode==='autoelec'&&window.MCaeReq){$('quote').hidden=true;$('job').hidden=true;window.MCaeReq.show(svc,car,lastReg);return}
+    if(qo()&&window.MCaeReq){$('quote').hidden=true;$('job').hidden=true;window.MCaeReq.show(svc,car,lastReg,window.GGmode==='autoelec'?'autoelec':'mechanic');return}
     if(window.MCaeReq)window.MCaeReq.hide();
     drawMechs();
     var rows=svc.parts(car),sub=0,h='<tr><th>Item</th><th>Price</th></tr>';
@@ -3682,9 +3686,12 @@ else{var u=Math.round([48,72,110][tier]*(car?car.size:1.15)),a=u*q,f=ft.f*q,v=3.
 rows=row(q+' x tyre'+(car?' ('+car.tyre+')':''),['Budget','Mid-range','Premium'][tier]+' range, '+money(u)+' each',a)+row('Mobile fitting and balancing',ft.n+', '+money(ft.f)+' per tyre',f)+row('Valves and old tyre disposal',money(3.5)+' per tyre',v)}
 total=sub+BOOKING;
 $('ttbl').innerHTML=rows+row('Booking fee','Includes £1.66 VAT',BOOKING)+'<tr class="t"><td>Total</td><td>'+money(total)+'</td></tr>'}
-window.GGtyr=function(on,c){car=c;$('tyr').hidden=!on;if(on){$('tsize').textContent='Your tyre size: '+(c?c.tyre:'')+' (from your reg)';$('tdone').hidden=true;draw();$('tyr').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+function tqo(){var q=!!(window.MCquotesOnly&&window.MCquotesOnly());[['tfit',1],['ttbl',0],['tday',2],['tc-tgo',3]].forEach(function(x){var e=$(x[0]);if(!e)return;var box=x[1]===2?e.closest('.two'):x[1]===3?e.closest('.tc'):e;if(box)box.hidden=q;if(x[1]===1){var lb=document.querySelector('label[for="tfit"]');if(lb)lb.hidden=q}});
+ [].forEach.call(document.querySelectorAll('#tnew .sample'),function(e){e.hidden=q});var pl=document.querySelector('label[for="tpost"]');if(pl)pl.hidden=q;$('tpost').hidden=q;$('tgo').textContent=q?'Get fixed quotes from tyre fitters':'Book tyre fitter';return q}
+window.GGtyr=function(on,c){car=c;$('tyr').hidden=!on;if(on){tqo();$('tsize').textContent='Your tyre size: '+(c?c.tyre:'')+' (from your reg)';$('tdone').hidden=true;draw();$('tyr').scrollIntoView({behavior:'smooth',block:'nearest'})}};
 ['tkind','tqty','ttier'].forEach(function(id){$(id).addEventListener('change',draw)});
 $('tgo').addEventListener('click',function(){
+if(tqo()){var punc=$('tkind').value==='punc',n=punc?'Puncture repair':$('tqty').value+' x '+['budget','mid-range','premium'][+$('ttier').value]+' tyre'+($('tqty').value==='1'?'':'s')+(car&&car.tyre?' ('+car.tyre+')':'')+', fitted';if(window.MCaeReq)window.MCaeReq.show({n:n,d:''},car,'', 'tyres');return}
 var p=$('tpost').value.replace(/\s/g,'');
 if(p.length<5){$('tyr-err').textContent='Enter the postcode where the car is.';return}
 $('tyr-err').textContent='';
@@ -4378,7 +4385,7 @@ if(inT)return '<div class="card dtrial"><h2>Free trial: '+dl+' day'+(dl===1?'':'
 if(ann)return '<div class="card dtrial"><h2>Yearly plan</h2>'+fd+'<p class="note" style="margin:0 0 8px">Your '+P.n+' plan is paid up to <b>'+fmtD(new Date(u.paidUntil))+'</b>.</p><button class="btn sm ghost" type="button" id="dl-cancel">Cancel at the end of my paid year</button></div>';
 return '<div class="card dtrial"><h2>Monthly plan</h2>'+fd+(u.noTrial?'<p class="note" style="margin:0 0 8px">This dealership has had a free trial before, so your plan started when you were approved.</p>':'')+'<p class="note" style="margin:0 0 8px">Your '+P.n+' plan is <b>£'+P.price+' + VAT a month</b>. Cancelling needs one month&rsquo;s notice.</p><p class="note" style="margin:0">Pay yearly instead: pay for '+mo+' months and get 12.</p>'+yb+'<button class="btn sm ghost" type="button" id="dl-cancel" style="margin-top:10px">Cancel my membership</button></div>'}
 function resultsHtml(u,all){var v=0,e=0,top=null,tv=-1,fb=0;all.forEach(function(x){var t=cst(x.c);v+=t.v;e+=t.e;if(t.v>tv){tv=t.v;top=x.c}if(fbOn(u,x))fb++});
-return '<div class="card"><h2>Your results <span class="note">(sample figures)</span></h2><div class="kpi"><div><b>'+v.toLocaleString('en-GB')+'</b>advert views</div><div><b>'+e+'</b>enquiries</div><div><b>'+fb+'</b>boosted on Facebook</div></div>'
+return '<div class="card"><h2>Your results <span class="note">(sample figures)</span></h2><div class="kpi"><div><b>'+v.toLocaleString('en-GB')+'</b>advert views</div><div><b>'+e+'</b>enquiries</div></div>'
 +(top?'<p class="note" style="margin:10px 0 0">Most viewed: <b>'+esc(top.make+' '+top.model)+'</b> with '+tv+' views. Cars with 10 or more photos and a clear price get the most enquiries.</p>':'<p class="note" style="margin:10px 0 0">List your first car to start seeing views and enquiries.</p>')+'</div>'}
 function fbHtml(u,all){var opts=all.filter(function(x){return !fbOn(u,x)}).map(function(x){return '<option value="'+fbKey(x)+'">'+esc(x.c.year+' '+x.c.make+' '+x.c.model)+'</option>'}).join('');
 var on=all.filter(function(x){return fbOn(u,x)}).map(function(x){var b=u.boosts[fbKey(x)];return '<div class="job"><div><b>'+esc(x.c.make+' '+x.c.model)+'</b><small>'+esc(b.n)+' until '+new Date(b.exp).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', estimated reach '+b.r+' people</small></div></div>'}).join('');
@@ -4410,7 +4417,7 @@ var cars=(window.GGcars?GGcars.list():[]).filter(owned).map(function(c){return{c
 var vans=(window.GGvans?GGvans.list():[]).filter(owned).map(function(c){return{c:c,k:'vans',t:'Van'}});
 var all=cars.concat(vans),now=Date.now(),feat=all.filter(function(x){return x.c.featured&&x.c.fexp>now}).length;
 var P0=DPLAN(u.plan==null?1:u.plan),fu=foundAds(u),P=fu?Object.assign({},P0,{free:Math.max(P0.free,5)}):P0,ex=Math.max(0,feat-P.free);var s=trialHtml(u,P,all)+'<div class="card"><h2>Your plan: '+P.n+'</h2><div class="kpi"><div><b>'+all.length+(P.max===Infinity?'':' of '+P.max)+'</b>adverts used</div><div><b>'+Math.max(0,P.free-feat)+' of '+P.free+'</b>free premium ads left</div><div><b>'+m(P.price+DEXTRA*ex)+'</b>monthly bill after your free trial</div></div>'+(fu?'<p class="note" style="margin:10px 0 0"><b>Founding dealer:</b> 5 free premium ads a month until '+fmtD(new Date(fu))+'.</p>':'')+'<p class="note" style="margin:10px 0 0">'+P0.n+' plan: '+P.range+', £'+P.price+' a month after your free trial'+(P0.free?', including '+P0.free+' free premium ad'+(P0.free>1?'s':'')+' a month':'')+'. Extra premium ads are £5.00 + VAT each (usually £9.99 + VAT). Each runs 2 weeks or until sold. '+DCHECKTXT(P)+' Every car and van you list is history checked, and any insurance write-off is shown clearly on the advert. Your free trial includes 3 checks; after those, during the trial, a check is optional at &pound;3.50 + VAT.</p><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'+(u.status!=='approved'?'<span class="note">You can list cars and vans once your documents are verified.</span>':'<button class="btn sm" type="button" id="dl-addcar">List a car</button><button class="btn sm ghost" type="button" id="dl-addvan">List a van</button>')+'</div>'+(u.status==='approved'?planChg(u,all.length):'')+'</div>';
-s+=(u.sbid?'':resultsHtml(u,all)+fbHtml(u,all))+'<div class="card"><h2>Your adverts</h2>';
+s+=(u.sbid?'':resultsHtml(u,all))+'<div class="card"><h2>Your adverts</h2>';
 if(!all.length)s+='<p class="note">You have no adverts yet.</p>';
 all.forEach(function(x){var c=x.c,f=c.featured&&c.fexp>now;s+='<div class="job"><div><b>'+esc(c.make+' '+c.model)+'</b><small>'+x.t+', '+esc(c.variant||'')+'</small><small>'+(f?'On the banner until '+new Date(c.fexp).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'Not on the banner')+'</small>'+(c.sale==='sold'?'<small><b>Sold.</b> Showing as Sold on the website until you remove it.</small>':c.sale==='deposit'?'<small><b>Under deposit.</b></small>':'')+(u.sbid?'':'<small>'+cst(c).v+' views &middot; '+cst(c).e+' enquiries'+(fbOn(u,x)?' &middot; <b>Boosted on Facebook</b>':'')+'</small>')+'</div><div class="jp">£'+Math.round(c.price).toLocaleString('en-GB')+'</div><div class="jb">'+(f||c.sale==='sold'?'':'<button class="btn sm" type="button" data-l="'+x.k+':'+c.id+':feature">Premium ad</button>')+(c.sale==='sold'?'':'<button class="btn sm ghost" type="button" data-l="'+x.k+':'+c.id+':sold">Mark as sold</button>')+'<button class="btn sm ghost" type="button" data-l="'+x.k+':'+c.id+':remove">Remove</button></div></div>'});
 s+='</div>';if(u.sbid)return s;s+='<div class="card"><h2>Enquiries <span class="note">(sample)</span></h2>';
@@ -4961,7 +4968,7 @@ function $(i){return document.getElementById(i)}
 function need(id){var c=$('tc-'+id);if(!c||c.checked)return false;var e=$('tc-'+id+'-err');if(e)e.textContent='Tick the box to confirm you understand who is responsible for this booking.';c.focus();return true}
 document.addEventListener('change',function(e){if(e.target&&e.target.id&&e.target.id.indexOf('tc-')===0&&e.target.checked){var x=$(e.target.id+'-err');if(x)x.textContent='';var ee=$(e.target.id.slice(3)+'-err');if(ee&&/dealer/.test(ee.textContent))ee.textContent=''}});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;
-if(['book','mgo','tgo','vgo','rgo','ego','bgo','bqgo'].indexOf(b.id)>-1&&need(b.id)){e.preventDefault();e.stopImmediatePropagation()}},true);
+if(['book','mgo','tgo','vgo','rgo','ego','bgo','bqgo'].indexOf(b.id)>-1&&!(b.id==='tgo'&&window.MCquotesOnly&&window.MCquotesOnly())&&need(b.id)){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('submit',function(e){var f=e.target,map={'cd-enq':'en','vd-enq':'ven'},k=map[f.id];if(!k)return;var c=$('tc-'+k);
 if(c&&!c.checked){e.preventDefault();e.stopImmediatePropagation();var er=$(k+'-err');if(er)er.textContent='Tick the box to confirm you understand the sale is with the dealer.';c.focus()}},true);
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-tsec]');if(a)window.GGtsec=a.getAttribute('data-tsec')},true);
@@ -5325,7 +5332,7 @@ $('py-3no').onclick=function(){$('py-3ds').hidden=true;fail('Your bank could not
 function amt(sel){var e=document.querySelector(sel);if(!e)return 0;var m=(e.textContent||'').replace(/,/g,'').match(/£\s*([\d.]+)/g);return m?+m[m.length-1].replace(/[£\s]/g,''):0}
 var BK={book:['#tbl tr.t td:last-child','Mechanic, auto electrician or locksmith booking'],mgo:['#mtot','MOT booking'],tgo:['#ttbl tr.t td:last-child','Tyre fitting booking'],vgo:['#vtbl tr.t td:last-child','Valet booking'],rgo:['#rtot','Recovery booking'],ego:['#evc-tot','Mobile EV charging booking'],bgo:['#btbl tr.t td:last-child','Alloy wheel refurbishment']};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;
-if(BK[b.id]){var u=window.GGuser;if(!u||u.role!=='customer')return;if(PASS[b.id]){delete PASS[b.id];return}
+if(BK[b.id]){if((b.id==='book'||b.id==='tgo')&&window.MCquotesOnly&&window.MCquotesOnly())return;var u=window.GGuser;if(!u||u.role!=='customer')return;if(PASS[b.id]){delete PASS[b.id];return}
 var a=amt(BK[b.id][0]);if(!(a>0))return;e.preventDefault();e.stopImmediatePropagation();
 window.GGpay({amount:a,desc:BK[b.id][1],sub:b.id==='mgo'&&window.GGmode==='mot'?'Paid to The Motoring Central. This is the official maximum MOT fee for the class, with no extra booking fee. We pay the test centre for your test.':'Paid to The Motoring Central on behalf of your chosen partner. Includes our £9.99 booking fee, of which £1.66 is VAT.',onPaid:function(ref){window.MCpayRefSet(ref);PASS[b.id]=1;b.click()}});return}
 if(b.dataset.dbook){var k=b.dataset.dbook,id=k.replace(':','-'),tc=$('dtc-'+id),u2=window.GGuser;if(PASS['d'+k]){delete PASS['d'+k];return}
@@ -10889,34 +10896,35 @@ window.MCquoteJob=function(q){var u=window.GGuser;if(!sb||!u||!u.sbid)return Pro
   return sb.from('quote_jobs').insert({kind:q.kind,service:String(q.service||'').slice(0,200),summary:String(q.summary||'').slice(0,2000),vehicle:veh,details:det,partner_ids:ids})}).then(function(r){
   if(r.error){toast('Your request was not sent. Check your connection and try again.',true);return{ok:false}}CQ.rows=null;CQ.at=0;return{ok:true,n:ids.length}}).catch(function(){toast('Your request was not sent. Check your connection and try again.',true);return{ok:false}})};
 /* auto electrician / locksmith request panel in the booking flow */
-var AER={svc:null,car:null,reg:'',pick:[]};
-window.MCaeReq={hide:function(){var b=$('mc-aereq');if(b)b.hidden=true},show:function(svc,car,reg){AER.svc=svc;AER.car=car;AER.reg=reg||'';AER.pick=[];aerDraw();var b=$('mc-aereq');if(b){b.hidden=false;b.scrollIntoView({behavior:'smooth',block:'nearest'})}}};
-function aerList(){var L=((window.MCdir&&window.MCdir.L&&window.MCdir.L.ae)||[]).slice().sort(function(a,b){return (b.ftop||0)-(a.ftop||0)||(b.real||0)-(a.real||0)}),pc=($('aer-post')||{}).value||'',w=($('aer-where')||{}).value||'mobile';
+var AER={svc:null,car:null,reg:'',pick:[],kind:'autoelec'},AERW={autoelec:['specialist','specialists','ae'],mechanic:['mechanic','mechanics','mech'],tyres:['tyre fitter','tyre fitters','fit']};
+function aerW(){return AERW[AER.kind]||AERW.autoelec}
+window.MCaeReq={hide:function(){var b=$('mc-aereq');if(b)b.hidden=true},show:function(svc,car,reg,kind,post){AER.svc=svc;AER.car=car;AER.reg=reg||'';AER.pick=[];AER.kind=AERW[kind]?kind:'autoelec';AER.post=post||'';aerDraw();var b=$('mc-aereq');if(b){b.hidden=false;b.scrollIntoView({behavior:'smooth',block:'nearest'})}}};
+function aerList(){var L=((window.MCdir&&window.MCdir.L&&window.MCdir.L[aerW()[2]])||[]).slice().sort(function(a,b){return (b.ftop||0)-(a.ftop||0)||(b.real||0)-(a.real||0)}),pc=($('aer-post')||{}).value||'',w=($('aer-where')||{}).value||'mobile';
  if(!window.MCnear)return L;return L.filter(function(x){if(!x.real)return true;var qm=window.MCnear.get(x.n,pc,'mobile'),qs=window.MCnear.get(x.n,pc,'site');x.mi=qm.miles;return (w!=='shop'&&qm.ok)||(w!=='mobile'&&qs.ok)})}
 function aerItems(){var L=aerList();AER.pick=AER.pick.filter(function(n){return L.some(function(x){return x.n===n})});var pc=(($('aer-post')||{}).value||'').replace(/\s/g,'');
  return L.map(function(x,i){var on=AER.pick.indexOf(x.n)>-1;return '<button type="button" class="opt" aria-pressed="'+(on?'true':'false')+'" data-aer="'+i+'"><span>'+E(x.n)+'<small>'+(x.real?(x.fnd?'Founding partner':'Approved partner')+(x.mi!=null?' · '+x.mi.toFixed(1)+' miles':''):'Sample partner (preview)')+(x.r?' · '+'£'+(+x.r).toFixed(0)+' an hour labour':'')+'</small></span></button>'}).join('')
-  +(L.some(function(x){return x.real})?'':'<p class="note" style="margin:6px 0 0">'+(pc.length<5?'Enter your postcode to see the approved specialists who cover you.':'No approved specialist covers this postcode yet.')+'</p>')}
-function aerDraw(){var b=$('mc-aereq');if(!b||!AER.svc)return;var lock=/^Locksmith/.test(AER.svc.d||'')||/key|lock/i.test(AER.svc.n),kp=($('aer-post')||{}).value,kw=($('aer-where')||{}).value;
- b.innerHTML='<h2>Get fixed quotes</h2><p class="note" style="margin:0 0 6px"><b>'+E(AER.svc.n)+'</b>. Choose up to 3 specialists. Each sends a fixed price for your exact car, usually within a few hours. You compare them in My account and book the one you want.</p>'
+  +(L.some(function(x){return x.real})?'':'<p class="note" style="margin:6px 0 0">'+(pc.length<5?'Enter your postcode to see the approved '+aerW()[1]+' who cover you.':'No approved '+aerW()[0]+' covers this postcode yet. We are adding partners every week: please try again soon, or contact us and we will help.')+'</p>')}
+function aerDraw(){var b=$('mc-aereq');if(!b||!AER.svc)return;var W=aerW(),lock=AER.kind==='autoelec'&&(/^Locksmith/.test(AER.svc.d||'')||/key|lock/i.test(AER.svc.n)),kp=($('aer-post')||{}).value,kw=($('aer-where')||{}).value;
+ b.innerHTML='<h2>Get fixed quotes</h2><p class="note" style="margin:0 0 6px"><b>'+E(AER.svc.n)+'</b>. Choose up to 3 '+W[1]+'. Each sends a fixed price for your exact car, usually within a few hours. You compare them in My account and book the one you want.</p>'
   +'<label class="f" for="aer-where">Where?</label><select id="aer-where"><option value="mobile">Come to me</option><option value="shop">I will take it to them</option><option value="any">Either is fine</option></select>'
-  +'<label class="f" for="aer-post">Postcode where the car is</label><input type="text" id="aer-post" maxlength="10" autocomplete="postal-code" value="'+E(kp!=null?kp:((window.GGuser&&window.GGuser.post)||''))+'">'
-  +'<p class="f" style="margin-bottom:4px">Specialists who cover you</p><div class="opts" id="aer-list"></div>'
-  +'<label class="f" for="aer-desc">'+(lock?'Tell them what happened (for example, keys locked in the boot, or no keys at all)':'Describe the problem in your own words')+'</label><textarea id="aer-desc" rows="3" maxlength="1000"></textarea>'
+  +'<label class="f" for="aer-post">Postcode where the car is</label><input type="text" id="aer-post" maxlength="10" autocomplete="postal-code" value="'+E(kp!=null?kp:(AER.post||(window.GGuser&&window.GGuser.post)||''))+'">'
+  +'<p class="f" style="margin-bottom:4px">'+W[1].charAt(0).toUpperCase()+W[1].slice(1)+' who cover you</p><div class="opts" id="aer-list"></div>'
+  +'<label class="f" for="aer-desc">'+(lock?'Tell them what happened (for example, keys locked in the boot, or no keys at all)':AER.kind==='tyres'?'Anything they should know (for example a locking wheel nut, or a brand you prefer)':'Describe the problem in your own words')+'</label><textarea id="aer-desc" rows="3" maxlength="1000"></textarea>'
   +(lock?'<p class="note" style="margin:6px 0 0">For keys, have your V5C logbook and photo ID ready. Locksmiths must check you own the car.</p>':'')
   +'<p class="err" id="aer-err" role="alert"></p><div class="dtools"><button class="btn" type="button" id="aer-go">Send for quotes</button></div><p class="okmsg" id="aer-ok" hidden></p>';
  if(kw)$('aer-where').value=kw;$('aer-list').innerHTML=aerItems()}
 function aerRelist(){var l=$('aer-list');if(l&&$('mc-aereq')&&!$('mc-aereq').hidden)l.innerHTML=aerItems()}
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='aer-post')aerRelist()});document.addEventListener('change',function(e){if(e.target&&e.target.id==='aer-where')aerRelist()});document.addEventListener('mc-near',aerRelist);
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#mc-aereq button');if(!t)return;var L=aerList();
- if(t.dataset.aer!=null){var x=L[+t.dataset.aer],k=AER.pick.indexOf(x.n);if(k>-1)AER.pick.splice(k,1);else{if(AER.pick.length>=3){$('aer-err').textContent='You can ask up to 3 specialists.';return}AER.pick.push(x.n)}
+ if(t.dataset.aer!=null){var x=L[+t.dataset.aer],k=AER.pick.indexOf(x.n);if(k>-1)AER.pick.splice(k,1);else{if(AER.pick.length>=3){$('aer-err').textContent='You can ask up to 3 '+aerW()[1]+'.';return}AER.pick.push(x.n)}
   [].forEach.call(document.querySelectorAll('#aer-list [data-aer]'),function(b){b.setAttribute('aria-pressed',AER.pick.indexOf(L[+b.dataset.aer].n)>-1?'true':'false')});$('aer-err').textContent='';return}
  if(t.id==='aer-go'){var pc=$('aer-post').value.trim().toUpperCase(),ds=$('aer-desc').value.trim(),er=$('aer-err');
-  if(!AER.pick.length){er.textContent='Choose at least one specialist.';return}if(pc.replace(/\s/g,'').length<5){er.textContent='Enter the postcode where the car is.';return}if(ds.length<5){er.textContent='Tell them a little about the job.';return}
+  if(!AER.pick.length){er.textContent='Choose at least one '+aerW()[0]+'.';return}if(pc.replace(/\s/g,'').length<5){er.textContent='Enter the postcode where the car is.';return}if(ds.length<5&&AER.kind!=='tyres'){er.textContent='Tell them a little about the job.';return}
   if(!realUser()){if(window.GGcustOpen)window.GGcustOpen('Create a free account or log in to get quotes.','new');return}
   var real=AER.pick.filter(function(n){return window.MCisRealPartner&&window.MCisRealPartner(n)});
-  if(!real.length){er.textContent='The specialists you chose are samples for the preview, so they cannot get requests. Choose an approved partner.';return}
-  t.disabled=true;er.textContent='';window.MCquoteJob({kind:'autoelec',service:AER.svc.n,summary:ds,partners:real,details:{where:$('aer-where').value,post:pc}}).then(function(r){t.disabled=false;if(!r.ok)return;
-   var ok=$('aer-ok');ok.textContent='Request sent to '+r.n+' specialist'+(r.n===1?'':'s')+'. We will email you when quotes arrive. Compare and book them in My account, under Your quotes.';ok.hidden=false;t.hidden=true})}});
+  if(!real.length){er.textContent='The '+aerW()[1]+' you chose are samples for the preview, so they cannot get requests. Choose an approved partner.';return}
+  t.disabled=true;er.textContent='';window.MCquoteJob({kind:AER.kind,service:AER.svc.n,summary:ds,partners:real,details:{where:$('aer-where').value,post:pc}}).then(function(r){t.disabled=false;if(!r.ok)return;
+   var ok=$('aer-ok');ok.textContent='Request sent to '+r.n+' '+aerW()[r.n===1?0:1]+'. We will email you when quotes arrive. Compare and book them in My account, under Your quotes.';ok.hidden=false;t.hidden=true})}});
 /* customer: Your quotes (in My account) */
 var CQ={rows:null,at:0,uid:null,acc:null};
 function cqPull(){CQ.at=Date.now();ready.then(function(){return sb.from('quote_jobs').select('id,kind,service,summary,vehicle,status,booking_id,created_at,quote_offers(id,partner_id,partner_name,price,note,days,status,created_at)').order('created_at',{ascending:false}).limit(40)}).then(function(r){CQ.rows=r.error?[]:(r.data||[]);cqDraw(true)})}
@@ -10942,7 +10950,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 setInterval(function(){try{cqDraw(false)}catch(e){}},1500);
 /* partner: quote requests (bodywork and auto electric / locksmith partners) */
 var PQ={rows:null,at:0,uid:null,open:null};
-function pqShow(u){return u&&u.sbid&&u.status==='approved'&&(u.role==='body'||(u.role==='mechanic'&&u.sub==='autoelec'))}
+function pqShow(u){return u&&u.sbid&&u.status==='approved'&&(u.role==='body'||u.role==='mechanic'||u.role==='tyres')}
 function pqPull(){PQ.at=Date.now();ready.then(function(){return sb.rpc('my_quote_jobs')}).then(function(r){PQ.rows=r.error?[]:(r.data||[]);pqDraw(true)})}
 function pqHtml(){var R=PQ.rows||[],todo=R.filter(function(x){return x.status==='open'&&!x.my_status}).length;
  var h='<div class="card mc-form" id="mc-pq"><h2>Quote requests'+(todo?' <span class="sst">'+todo+' new</span>':'')+'</h2><p class="note" style="margin:0 0 6px">Customers ask up to 3 partners. Send a fixed price for the whole job: the customer sees it, compares and books. Their contact details come to you when they book you.</p>';
