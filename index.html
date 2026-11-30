@@ -5275,9 +5275,9 @@ function rdraw(el,key,x){var s=ST[key]||(ST[key]={real:true,open:false,pc:'',nr:
   +'<div><label class="dlab" for="dday-'+id+'">Delivery day</label><select id="dday-'+id+'">'+D.map(function(d){return '<option value="'+d.v+'"'+(d.v===s.day?' selected':'')+'>'+d.t+'</option>'}).join('')+'</select></div>'
   +'<div><label class="dchk"><input type="checkbox" id="dnr-'+id+'"'+(s.nr?' checked':'')+'> It does not start (non-runner)</label></div></div>'
   +'<button type="button" class="dbtn" data-dq="'+key+'"'+(s.busy?' disabled':'')+'>'+(s.busy?'Getting prices…':'Show prices')+'</button><p class="derr" id="derr-'+id+'" role="alert">'+H(s.err||'')+'</p>';
- if(s.q){if(!s.q.list.length)h+='<p class="dnote"><b>No recovery partner covers that journey on that day yet.</b> Try another day, or ask the dealer about delivery.</p>';
-  else{h+='<p class="dnote">'+(s.q.loaded!=null?'About '+Math.round(s.q.loaded)+' miles. ':'')+'Prices are each company’s own, for collection, transport and delivery.</p><div class="dlist" role="group" aria-label="Recovery partners">';
-   s.q.list.forEach(function(p,i){h+='<button type="button" class="dopt" data-dpick="'+key+':'+i+'" aria-pressed="'+(s.pick===i)+'"><span><b>'+H(p.name)+'</b><small>'+H(p.town||'')+'</small></span><b>'+m2(p.price)+'</b></button>'});h+='</div>';
+ if(s.q){if(!s.q.list.length)h+='<p class="dnote"><b>No recovery partner with a trailer or flatbed covers that journey on that day yet.</b> Try another day, or ask the dealer about delivery.</p>';
+  else{h+='<p class="dnote">'+(s.q.loaded!=null?'About '+Math.round(s.q.loaded)+' miles. ':'')+'Prices are each company’s own, for collection, transport and delivery. Your vehicle is carried on a trailer or flatbed, never towed.</p><div class="dlist" role="group" aria-label="Recovery partners">';
+   s.q.list.forEach(function(p,i){h+='<button type="button" class="dopt" data-dpick="'+key+':'+i+'" aria-pressed="'+(s.pick===i)+'"><span><b>'+H(p.name)+'</b><small>'+H(p.town||'')+(p.truck?' · '+H(p.truck):'')+'</small></span><b>'+m2(p.price)+'</b></button>'});h+='</div>';
    if(s.pick!=null&&s.q.list[s.pick]){var p=s.q.list[s.pick],fee=+s.q.fee||FEE;
     h+='<table class="dtbl"><tr><td>Delivery by '+H(p.name)+'</td><td>'+m2(p.price)+'</td></tr><tr><td>Booking fee<small>Includes VAT</small></td><td>'+m2(fee)+'</td></tr><tr class="dt"><td>Total</td><td>'+m2(p.price+fee)+'</td></tr></table>'
      +'<div class="tc"><input type="checkbox" id="dtc-'+id+'"><label for="dtc-'+id+'">I have agreed to buy this vehicle with the dealer and it will be paid for before collection. Delivery is a separate booking with '+H(p.name)+', who is responsible for the vehicle while it is in their care. <a href="#terms" data-tsec="tc-recovery">Read the terms</a></label></div>'
@@ -5286,10 +5286,11 @@ function rdraw(el,key,x){var s=ST[key]||(ST[key]={real:true,open:false,pc:'',nr:
 function rquote(key){var x=veh(key),s=ST[key],id=key.replace(':','-');read(key);s.err='';
  if(!/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/.test(s.pc)){s.err='Enter a full UK postcode, like DA1 1DE.';redraw(key);var f=$('dpc-'+id);if(f)f.focus();return}
  var sel=$('dday-'+id);if(sel)s.day=sel.value;
- s.req={kind:'recovery',from:{pc:s.from.pc},to:{pc:s.pc},reg:x.v.reg||'',opt:{when:new Date(s.day+'T10:00:00').toISOString(),vtype:x.van?'van':'car',place:'road',rolls:'yes'}};
+ s.req={kind:'recovery',from:{pc:s.from.pc},to:{pc:s.pc},reg:x.v.reg||'',opt:{when:new Date(s.day+'T10:00:00').toISOString(),vtype:x.van?'van':'car',place:'road',rolls:'yes',deliver:true}};
  s.busy=true;s.q=null;s.pick=null;redraw(key);
  window.MCdelivery.call(Object.assign({action:'quote'},s.req)).then(function(r){s.busy=false;if(!r||!r.ok){s.err=r&&r.error==='bad_to'?'We could not find that postcode. Check it and try again.':'We could not get prices just now. Try again in a minute.';redraw(key);return}
-  s.q={list:(r.list||[]).filter(function(p){return !p.sample}),loaded:r.loaded,fee:r.fee};redraw(key)})}
+  /* a sold vehicle is carried, never towed: trailer or flatbed only (owner, 30 Nov 2026). The server applies the same rule (opt.deliver) once roadside is redeployed. */
+  s.q={list:(r.list||[]).filter(function(p){return !p.sample&&/trailer|beavertail|slide-bed|transporter/i.test(p.truck||'')}),loaded:r.loaded,fee:r.fee};redraw(key)})}
 function rbook(key){var x=veh(key),s=ST[key],id=key.replace(':','-'),p=s.q.list[s.pick],u=user(),fee=+s.q.fee||FEE;
  if(!$('dtc-'+id).checked){$('derr-'+id).textContent='Tick the box to confirm the purchase is agreed and that delivery is with the recovery partner.';$('dtc-'+id).focus();return}
  if(!(u&&u.role==='customer')){window.GGcustOpen&&window.GGcustOpen('Create a free account or log in to book delivery.','new',function(){redraw(key);setTimeout(function(){var c=$('dtc-'+id);if(c){c.checked=true;var bb=document.querySelector('[data-dbook="'+key+'"]');if(bb)bb.click()}},80)});return}

@@ -84,11 +84,18 @@ This file has three parts:
   (£73.00, £86.60, £88.00, 9 miles), booked with TEST Recovery Dartford, booking 44A81C5A paid £82.99, confirmed,
   marked "Vehicle delivery", tied to advert 100033; our share £18.75, partner payout £64.24. FOUND: the request
   said place 'park', so the partner's summary read "In a multi-storey or underground car park" (price not
-  affected); now 'road' (NOT PUBLISHED YET, goes out with the next site update). ASKED THE OWNER: (a) show each
+  affected); now 'road' (published 30 Nov 22:30). OWNER DECIDED 30 Nov: "car transporting from dealer has to be on
+  trailer or flatbed only" (no spectacle lift). DONE ON THE PAGE (published): the delivery box sends deliver:true,
+  keeps only prices whose truck is a 4x4 and trailer, beavertail, slide-bed or car transporter, shows the truck
+  under each price and says the vehicle is carried, never towed. WRITTEN BUT *** NOT DEPLOYED ***: the same rule in
+  supabase/functions/roadside/index.ts (CARRY list; opt.deliver; a partner with no trucks listed is left out).
+  DEPLOY IT FROM THE PC SESSION (first check the deployed copy matches the repo's; keep its verify_jwt setting).
+  Until then the server still prices each partner's CHEAPEST truck, so a partner whose cheapest truck is a
+  spectacle lift is hidden even if they also have a flatbed (today: TEST Recovery Dartford hidden, it has a
+  beavertail at £70 + £2.50 a mile; only VIMS CARS shows, £88). After the deploy, test again: Dartford should show
+  at its beavertail price. The time-zone point: owner says not an issue (he was in France). STILL ASKED: (a) show each
   delivery price with the £9.99 fee already in it (compulsory fees belong in the first price shown; solicitor to
-  confirm); (b) the box says "on a transporter" but the server picks the cheapest suitable truck, here a 3.5t
-  spectacle lift: should deliveries be limited to trucks that carry the whole vehicle? Also: the day's time is taken
-  from the device clock (booked from France it saved 09:00 UK, not 10:00), the known time-zone point; (2) save a premises
+  confirm). Test booking 44A81C5A (spectacle lift, made before the rule) is still in the system; (2) save a premises
   postcode under "Delivery to buyers", then a buyer books and pays for a delivery; (3) a trade listing over the 5
   free ones, to see the fee charged; (4) post and pay for a job advert, and apply to it with a real CV file.
   Tyres partner dashboard not tested. (older note)

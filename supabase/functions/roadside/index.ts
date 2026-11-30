@@ -93,6 +93,8 @@ const TRUCK: Record<string, string> = { trailer: "4x4 and trailer", beaver: "3.5
 const EXTRA: Record<string, string> = { dollies: "Dollies (wheels locked or will not roll)", skates: "Skates / go-jacks", winch: "Winching (off the road or will not roll)", accident: "Accident damage or suspension damage", spill: "Fluid spill clean-up", nokeys: "No keys / steering lock", low: "Low or lowered vehicle", wait: "Waiting time (per 15 minutes)", storage: "Storage (per day)", ooh: "Out of hours (8pm to 7am)" };
 // which trucks can carry which vehicle
 const CAN: Record<string, string[]> = { car: ["trailer", "beaver", "spec", "slide75", "heavy", "transporter"], svan: ["trailer", "beaver", "slide75", "heavy"], lvan: ["slide75", "heavy"], "4x4": ["trailer", "beaver", "slide75", "heavy"], bike: ["bike", "trailer", "beaver", "slide75"], big: ["heavy"] };
+// trucks that carry the whole vehicle on a deck or trailer (no wheels on the road)
+const CARRY = ["trailer", "beaver", "slide75", "transporter"];
 // what each kind of truck can carry (kg) when the partner has not said, and a typical weight when we have no record
 const PAYLOAD: Record<string, number> = { trailer: 2000, beaver: 1300, spec: 2000, slide75: 3000, heavy: 18000, transporter: 1700, bike: 400 };
 const EST_KG: Record<string, number> = { car: 1500, svan: 1700, lvan: 2300, "4x4": 2200, bike: 250, big: 5000 };
@@ -145,6 +147,9 @@ function recoveryQuote(p: any, loaded: number, opt: any, T: number) {
   let trucks = fleetOf(p);
   if (!legacy) trucks = trucks.filter((x: any) => (CAN[vt] || []).includes(x.type) && !(x.type === "spec" && rolls === "damage") && !(x.type === "transporter" && rolls !== "yes"));
   if (!trucks.length) return null;
+  // a vehicle delivered from a dealer (opt.deliver) is carried, never towed: trailer or flatbed only (owner, 30 Nov 2026).
+  // A partner who has not listed their trucks is left out, because we cannot tell what they would send.
+  if (opt.deliver) { if (legacy) return null; trucks = trucks.filter((x: any) => CARRY.includes(x.type)); if (!trucks.length) return null; }
   // only a truck that can carry the weight (the partner's own payload figure for each truck)
   if (!legacy && opt._w && opt._w.need) { trucks = trucks.filter((x: any) => x.payload >= opt._w.need); if (!trucks.length) { opt._heavy = (opt._heavy || 0) + 1; return null; } }
   const inc: { code: string; label: string; price: number }[] = [], add = (k: string) => { if (E[k] != null && E[k] > 0 && !inc.some((x) => x.code === k)) inc.push({ code: k, label: EXTRA[k], price: E[k] }); };
