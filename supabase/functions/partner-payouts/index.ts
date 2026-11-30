@@ -167,7 +167,7 @@ Deno.serve(async (req) => {
       }
       const o = req.headers.get("origin") || "";
       const base = ORIGINS.includes(o) ? o : ORIGINS[0];
-      const link = await stripe2("core/account_links", { account: acct, use_case: { type: "account_onboarding", account_onboarding: { configurations: ["recipient"], refresh_url: `${base}/?payouts=again#dashboard`, return_url: `${base}/?payouts=back#dashboard` } } });
+      const link = await stripe2("core/account_links", { account: acct, use_case: { type: "account_onboarding", account_onboarding: { refresh_url: `${base}/?payouts=again#dashboard`, return_url: `${base}/?payouts=back#dashboard` } } });
       return json(req, { url: link.url, test });
     }
     if (b.action === "status") {
@@ -179,7 +179,7 @@ Deno.serve(async (req) => {
       const o = req.headers.get("origin") || "";
       const base = ORIGINS.includes(o) ? o : ORIGINS[0];
       let l: any;
-      try { l = await stripe2("core/account_links", { account: d.account, use_case: { type: "account_dashboard", account_dashboard: { configurations: ["recipient"], refresh_url: `${base}/#dashboard`, return_url: `${base}/#dashboard` } } }); }
+      try { l = await stripe2("core/account_links", { account: d.account, use_case: { type: "account_dashboard", account_dashboard: { refresh_url: `${base}/#dashboard`, return_url: `${base}/#dashboard` } } }); }
       catch (e) { console.error("partner-payouts dashboard v2", String((e as any)?.stripe?.message || e)); l = await stripe(`accounts/${d.account}/login_links`, "POST", {}); }
       return json(req, { url: l.url });
     }
