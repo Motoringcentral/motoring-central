@@ -62,8 +62,13 @@ This file has three parts:
 - Fresh business plan PDF once the blanks are filled (job 6).
 - Cookie notice: list the smaller items kept on the device (mc-saved, mc-src, mc-adrev, mc-msg-seen, the tmc- drafts),
   or as the solicitor advises.
-- Test the dealer features not yet tested with a dealer account: spreadsheet upload, stock feed, showroom page and
-  website embed, trade listings, PDI, changing plan. Tyres partner dashboard not tested. (older note)
+- Dealer features: CHECKED 30 Nov (iPad session) AGAINST THE RECORD: spreadsheet upload, stock feed, showroom page,
+  website embed, PDI, changing plan and trade listings were ALL tested with real test dealers on 26 Nov (PART 3,
+  "TESTED WITH A REAL DEALER"), so the old line asking for them was out of date. What is really left for the owner
+  to do signed in as a dealer on the preview, with a Stripe test card: (1) pay a yearly plan; (2) save a premises
+  postcode under "Delivery to buyers", then a buyer books and pays for a delivery; (3) a trade listing over the 5
+  free ones, to see the fee charged; (4) post and pay for a job advert, and apply to it with a real CV file.
+  Tyres partner dashboard not tested. (older note)
 - Driving lessons: an intensive course and a lesson from a block were both run on the preview on 30 Nov (section E, f).
 - Check by eye: the logo on a printed dealer invoice. (older note)
 - Guided check: paid diagnostic as the fallback everywhere; the repair price sent, approved and paid on the site
