@@ -67,7 +67,10 @@ This file has three parts:
 - Dealer features: CHECKED 30 Nov (iPad session) AGAINST THE RECORD: spreadsheet upload, stock feed, showroom page,
   website embed, PDI, changing plan and trade listings were ALL tested with real test dealers on 26 Nov (PART 3,
   "TESTED WITH A REAL DEALER"), so the old line asking for them was out of date. What is really left for the owner
-  to do signed in as a dealer on the preview, with a Stripe test card: (1) pay a yearly plan; (2) save a premises
+  to do signed in as a dealer on the preview, with a Stripe test card: (1) DONE 30 Nov: yearly plan PAID FOR REAL in
+  test mode by TEST Trial Motors Gravesend (owner's screenshot: invoice MC-2026-00002, £1,825.20 = 9 x £169 + VAT,
+  "9 months paid for 12", paid up to 30 Dec 2027, card Visa 4242 on file, then monthly £202.80). Fixed from that
+  screenshot: the plan tile said "monthly bill after your free trial" to a dealer who had paid for a year; (2) save a premises
   postcode under "Delivery to buyers", then a buyer books and pays for a delivery; (3) a trade listing over the 5
   free ones, to see the fee charged; (4) post and pay for a job advert, and apply to it with a real CV file.
   Tyres partner dashboard not tested. (older note)
