@@ -73,7 +73,13 @@ This file has three parts:
   screenshot: the plan tile said "monthly bill after your free trial" to a dealer who had paid for a year; Also FIXED 30 Nov:
   the "Delivery to buyers" box was NOT on Set-up > Plan and billing (owner could not find it): the tab sorter only
   knew "Monthly plan", "Your plan" and the trial boxes, so it put the delivery box on the Adverts tab. It is now
-  sorted to Plan and billing. NOT YET SEEN by the owner after the fix; (2) save a premises
+  sorted to Plan and billing. THEN (owner: "delivery is switched off" after saving): the postcode box shared its id
+  (dl-pc) with the driving lessons postcode box, so Save read the empty lessons box and cleared the postcode. The
+  dealer box is now dlvr-pc / dlvr-pcerr / dlvr-pcsave. SAME KIND OF CLASH FIXED: the dealer join form's error line
+  (dl-err) was also the lessons page's, so a dealer's sign-up mistakes were written where they could not be seen;
+  the lessons one is now dls-err. OTHER REPEATED IDS TO CHECK ONE DAY (may be harmless, in either/or templates):
+  st-err, unl-err, rs-doc1..3, rs-exp1..3, rs-idtype, rs-err, rs-go, pm-ta, pm-err, iv-err, iv-why, mc-rsp, mc-pay.
+  NOT YET SEEN by the owner after these fixes; (2) save a premises
   postcode under "Delivery to buyers", then a buyer books and pays for a delivery; (3) a trade listing over the 5
   free ones, to see the fee charged; (4) post and pay for a job advert, and apply to it with a real CV file.
   Tyres partner dashboard not tested. (older note)
