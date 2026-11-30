@@ -5,6 +5,8 @@
 //              Stripe's own form, where they give their identity and bank details. We never see those.
 //   status     the same partner: asks Stripe whether the account is ready to be paid, and records the answer.
 //   dashboard  the same partner, once ready: a link to their Stripe page (payouts, bank details).
+//   run        the database's Monday job (x-cron-key), only while the owner has switched automatic paying on: pays
+//              every payout of the week just built whose partner is ready. Stops if the balance runs out.
 //   pay        an owner, from Admin > Money > Weekly payouts: sends one weekly payout from our Stripe balance to the
 //              partner's Stripe account. payout_srv_hold (checks and locks the line) -> Stripe Transfer ->
 //              payout_srv_done, or payout_srv_fail with the reason. Stripe then pays the partner's bank by itself.
@@ -80,12 +82,66 @@ async function refresh(partner: string, account: string) {
   return { submitted: !!a.details_submitted, ready: !!a.payouts_enabled && a.capabilities?.transfers === "active", bank_last4: bank };
 }
 
+// Pay one weekly payout. staff is the owner who pressed the button, or null for the automatic Monday run (the
+// database only allows null while the "pay" switch is on). Answers {ok,...} or {error,...}.
+async function payOne(id: string, staff: string | null, test: boolean): Promise<Record<string, unknown>> {
+  const hold = await admin.rpc("payout_srv_hold", { p_id: id, p_staff: staff });
+  if (hold.error) {
+    const m = String(hold.error.message || "");
+    const k = ["not_owner", "payout_not_found", "already_sent", "not_due", "nothing_to_pay", "no_self_billing", "in_progress", "no_stripe_account", "auto_off"].find((x) => m.includes(x));
+    if (!k) console.error("partner-payouts hold", m);
+    return { error: k || "server_error" };
+  }
+  const h = hold.data as any;
+  let tr: any = null, err: any = null;
+  for (let i = 0; i < 2 && !tr; i++) {
+    try {
+      tr = await stripe("transfers", "POST", {
+        amount: Math.round(Number(h.amount) * 100), currency: "gbp", destination: h.account,
+        description: `Weekly payout ${h.invoice_no || ""} (week of ${h.week})`.trim(), transfer_group: `payout_${h.id}`,
+        metadata: { payout_id: h.id, invoice_no: h.invoice_no || "", by: staff || "automatic weekly run" },
+      }, `payout-${h.id}-${Number(h.tries) || 0}`);
+      err = null;
+    } catch (e) { err = e; if (!(e as any).network) break; }
+  }
+  if (err?.network) {
+    console.error("partner-payouts stripe unreachable", id);
+    await admin.rpc("payout_srv_unsure", { p_id: id });
+    return { error: "check_stripe" };
+  }
+  if (err || !tr?.id) {
+    const code = String(err?.stripe?.code || err?.stripe?.type || "");
+    const why = code === "balance_insufficient"
+      ? "There is not enough available in our Stripe balance yet. Card payments take a few days to become available: try again in a day or two"
+      : `Stripe did not send it${err?.stripe?.message ? ": " + String(err.stripe.message).slice(0, 180) : ""}`;
+    console.error("partner-payouts refused", id, code, String(err?.stripe?.message || ""));
+    await admin.rpc("payout_srv_fail", { p_id: id, p_reason: why });
+    return { error: "stripe_refused", why, code };
+  }
+  await admin.rpc("payout_srv_done", { p_id: id, p_transfer: tr.id });
+  return { ok: true, amount: h.amount, partner: h.partner, transfer: tr.id, test };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   if (req.method !== "POST") return json(req, { error: "bad_request" }, 405);
   if (!/^sk_(test|live)_/.test(SK)) return json(req, { error: "card_payments_off" });
   let b: any = {};
   try { b = await req.json(); } catch (_) { return json(req, { error: "bad_request" }, 400); }
+  if (b.action === "run") {
+    const { data: okKey } = await admin.rpc("notify_cron_ok", { p_key: req.headers.get("x-cron-key") || "" });
+    if (okKey !== true) return json(req, { error: "key" }, 401);
+    const wk = String(b.week || "");
+    if (!/^\d{4}-\d\d-\d\d$/.test(wk)) return json(req, { error: "bad_request" }, 400);
+    const { data: ids } = await admin.rpc("payout_srv_auto_due", { p_week: wk });
+    const out: Record<string, unknown> = {};
+    for (const id of ((ids as string[]) || []).slice(0, 300)) {
+      try { out[id] = await payOne(id, null, SK.startsWith("sk_test_")); } catch (e) { console.error("partner-payouts run", id, String(e)); out[id] = { error: "server_error" }; }
+      // not enough in the balance: the rest would fail the same way, so stop and leave them for the owner
+      if ((out[id] as any)?.code === "balance_insufficient") break;
+    }
+    return json(req, { ran: Object.keys(out).length, out });
+  }
   const auth = req.headers.get("authorization") || "";
   const { data: u } = await admin.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
   if (!u?.user) return json(req, { error: "not_logged_in" }, 401);
@@ -100,41 +156,7 @@ Deno.serve(async (req) => {
       const me = createClient(URL_, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false }, global: { headers: { Authorization: auth } } });
       const chk = await me.rpc("staff_payments");
       if (chk.error) return json(req, { error: "not_staff" }, 403);
-      const hold = await admin.rpc("payout_srv_hold", { p_id: id, p_staff: uid });
-      if (hold.error) {
-        const m = String(hold.error.message || "");
-        const k = ["not_owner", "payout_not_found", "already_sent", "not_due", "nothing_to_pay", "no_self_billing", "in_progress", "no_stripe_account"].find((x) => m.includes(x));
-        if (!k) console.error("partner-payouts hold", m);
-        return json(req, { error: k || "server_error" });
-      }
-      const h = hold.data as any;
-      let tr: any = null, err: any = null;
-      for (let i = 0; i < 2 && !tr; i++) {
-        try {
-          tr = await stripe("transfers", "POST", {
-            amount: Math.round(Number(h.amount) * 100), currency: "gbp", destination: h.account,
-            description: `Weekly payout ${h.invoice_no || ""} (week of ${h.week})`.trim(), transfer_group: `payout_${h.id}`,
-            metadata: { payout_id: h.id, invoice_no: h.invoice_no || "", by: uid },
-          }, `payout-${h.id}-${Number(h.tries) || 0}`);
-          err = null;
-        } catch (e) { err = e; if (!(e as any).network) break; }
-      }
-      if (err?.network) {
-        console.error("partner-payouts stripe unreachable", id);
-        await admin.rpc("payout_srv_unsure", { p_id: id });
-        return json(req, { error: "check_stripe" });
-      }
-      if (err || !tr?.id) {
-        const code = String(err?.stripe?.code || err?.stripe?.type || "");
-        const why = code === "balance_insufficient"
-          ? "There is not enough available in our Stripe balance yet. Card payments take a few days to become available: try again in a day or two"
-          : `Stripe did not send it${err?.stripe?.message ? ": " + String(err.stripe.message).slice(0, 180) : ""}`;
-        console.error("partner-payouts refused", id, code, String(err?.stripe?.message || ""));
-        await admin.rpc("payout_srv_fail", { p_id: id, p_reason: why });
-        return json(req, { error: "stripe_refused", why, code });
-      }
-      await admin.rpc("payout_srv_done", { p_id: id, p_transfer: tr.id });
-      return json(req, { ok: true, amount: h.amount, partner: h.partner, transfer: tr.id, test });
+      return json(req, await payOne(id, uid, test));
     }
 
     // the rest is for the partner themself

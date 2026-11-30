@@ -219,8 +219,21 @@ This file has three parts:
   founding Starter 202.80. KNOWN GAPS: a dealer can switch premium off before the payment day; the yearly plan
   price does not include extras. KEEP THE ALLOWANCES THE SAME in private.dealer_premium_extras and DPLANS.
   (d) FACEBOOK BOOSTS: nothing on the server to check; they stay hidden until rebuilt with a server payment.
-  STAGE 3: automatic weekly payouts (behind a switch, off until the owner turns it on) and
-  the later emails. STAGE 4: vehicle delivery rebuild, dealer feature tests, guided check.
+  STAGE 3 DONE 30 Nov (20261130s_auto_weekly_payouts.sql APPLIED, function "partner-payouts" v5 DEPLOYED):
+  AUTOMATIC MONDAY RUN, behind two switches that are BOTH OFF (app_settings "auto_payouts"; owner turns them on in
+  Admin > Money > Weekly payouts > "Automatic Monday run"). "Statements": pg_cron "auto-payouts" (Mondays 07:30 UTC)
+  builds last week's payouts and emails each partner a statement once (payouts.statement_sent_at), saying how they
+  will be paid or what they must do first. "Pay": the same job then asks "partner-payouts" (action "run", cron key)
+  to pay every payout of that week whose partner is ready, through the same checked route as the button
+  (payout_srv_hold allows "no member of staff" only while the pay switch is on); it stops if the balance runs out;
+  anyone not ready is left for the owner. Tested: database cases rolled back (off: nothing runs, nothing can be
+  paid; statements sent once; only an owner can switch; on: the ready line is offered and can be held) and 16 page
+  cases (/tmp/pw/auto.py). NOT RUN FOR REAL: the Monday job with the switches on (statements or paying).
+  THE "EMAILS FOR LATER" LINE WAS MOSTLY ALREADY DONE: saved-search and price-drop alerts are sent daily at 08:00
+  (private.queue_saved_alerts, pg_cron "saved-alerts"); partners are emailed each new quote request sent to them
+  (trigger quote_job_mail). The weekly payout statement is the new email above. An unsubscribe link for marketing
+  emails is NOT built because the site sends no marketing emails; build it with the first one.
+  STAGE 4: vehicle delivery rebuild, dealer feature tests, guided check.
   ON HOLD inside section 4: the guided check's "repair price sent, approved and paid" (the owner is still deciding
   repairs pricing) and the fresh business plan PDF (waits for the funding decision).
 - Vehicle delivery needs rebuilding on the real recovery partners before it is offered again (section E, c).
