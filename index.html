@@ -5286,7 +5286,7 @@ function rdraw(el,key,x){var s=ST[key]||(ST[key]={real:true,open:false,pc:'',nr:
 function rquote(key){var x=veh(key),s=ST[key],id=key.replace(':','-');read(key);s.err='';
  if(!/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/.test(s.pc)){s.err='Enter a full UK postcode, like DA1 1DE.';redraw(key);var f=$('dpc-'+id);if(f)f.focus();return}
  var sel=$('dday-'+id);if(sel)s.day=sel.value;
- s.req={kind:'recovery',from:{pc:s.from.pc},to:{pc:s.pc},reg:x.v.reg||'',opt:{when:new Date(s.day+'T10:00:00').toISOString(),vtype:x.van?'van':'car',place:'park',rolls:'yes'}};
+ s.req={kind:'recovery',from:{pc:s.from.pc},to:{pc:s.pc},reg:x.v.reg||'',opt:{when:new Date(s.day+'T10:00:00').toISOString(),vtype:x.van?'van':'car',place:'road',rolls:'yes'}};
  s.busy=true;s.q=null;s.pick=null;redraw(key);
  window.MCdelivery.call(Object.assign({action:'quote'},s.req)).then(function(r){s.busy=false;if(!r||!r.ok){s.err=r&&r.error==='bad_to'?'We could not find that postcode. Check it and try again.':'We could not get prices just now. Try again in a minute.';redraw(key);return}
   s.q={list:(r.list||[]).filter(function(p){return !p.sample}),loaded:r.loaded,fee:r.fee};redraw(key)})}

@@ -80,7 +80,15 @@ This file has three parts:
   the lessons one is now dls-err. OTHER REPEATED IDS TO CHECK ONE DAY (may be harmless, in either/or templates):
   st-err, unl-err, rs-doc1..3, rs-exp1..3, rs-idtype, rs-err, rs-go, pm-ta, pm-err, iv-err, iv-why, mc-rsp, mc-pay.
   SEEN WORKING by the owner 30 Nov 22:08: "Saved. Buyers can now book delivery from your adverts" (TEST Trial
-  Motors Gravesend now has a premises postcode). The buyer's half is next; (2) save a premises
+  Motors Gravesend now has a premises postcode). BUYER'S HALF DONE FOR REAL 30 Nov 22:19 (test card): prices shown
+  (£73.00, £86.60, £88.00, 9 miles), booked with TEST Recovery Dartford, booking 44A81C5A paid £82.99, confirmed,
+  marked "Vehicle delivery", tied to advert 100033; our share £18.75, partner payout £64.24. FOUND: the request
+  said place 'park', so the partner's summary read "In a multi-storey or underground car park" (price not
+  affected); now 'road' (NOT PUBLISHED YET, goes out with the next site update). ASKED THE OWNER: (a) show each
+  delivery price with the £9.99 fee already in it (compulsory fees belong in the first price shown; solicitor to
+  confirm); (b) the box says "on a transporter" but the server picks the cheapest suitable truck, here a 3.5t
+  spectacle lift: should deliveries be limited to trucks that carry the whole vehicle? Also: the day's time is taken
+  from the device clock (booked from France it saved 09:00 UK, not 10:00), the known time-zone point; (2) save a premises
   postcode under "Delivery to buyers", then a buyer books and pays for a delivery; (3) a trade listing over the 5
   free ones, to see the fee charged; (4) post and pay for a job advert, and apply to it with a real CV file.
   Tyres partner dashboard not tested. (older note)
