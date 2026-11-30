@@ -268,6 +268,17 @@ This file has three parts:
 - DONE 29 Nov (chat session): Admin "To do today" now has "Business accounts to check" with a count (new businesses to
   approve plus bank transfers to match; the Money badge counts them too). Migration 20261129a_staff_counts_business
   ALREADY APPLIED. Signed-in customers get a "Business account" link beside "My account" (it was footer only).
+- DONE 30 Nov (evening, phone session): GETTING AROUND THE PANELS (owner: "navigating through the different panels very
+  difficult, not that easy to switch between them"). Admin console: the big title is gone; a bar now stays on screen
+  under the site header. Its left button names the page you are on and opens "Go to a page" (every page by section,
+  a search box, the numbers waiting); its right button is "To do" with the total waiting. On a phone the section and
+  page buttons are one row each that slides sideways, and "Find a page" in the card shows on To do only (it is in the
+  menu). Staff account menu also has "Business accounts" and "Customer site". Partner and dealer dashboards: the tabs
+  stay on screen under the header (not on the Set-up menu page); on a phone 5 or 6 tabs sit in two tidy rows.
+  How: module "admin page menu" at the end of index.html (window.MCadmNav from GGadmin, hidden buttons in #adm-all,
+  --mc-hdr = header height). Tested on a local copy with the sample accounts at phone and computer widths (25 checks
+  each: every one of the 27 admin pages opens from the menu). NOT yet checked signed in on the preview with real data.
+  NOT changed: My account (customers) and business.html; staff, partner and customer are still separate log-ins.
 - DONE 29 Nov (chat session): Admin console made easier to get around (the owner could not find business accounts). A
   "Find a page" box at the top (type a word, press Enter for the best match); "To do today" puts lines with something
   waiting first, with a headline count, and the quiet lines underneath; "Every page, in one place" lists all pages by

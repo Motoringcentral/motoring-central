@@ -4252,7 +4252,7 @@ function resetLists(){if(window.GGcars)GGcars.reset();if(window.GGvans)GGvans.re
 function chrome(){
 var u=window.GGuser,a=$('acct');
 var ad=!!(u&&u.role==='admin');
-var cu=!!(u&&u.role==='customer');a.innerHTML=cu?'<span>Signed in: '+esc(u.name)+'</span><a href="#account">My account</a><a href="business.html">Business account</a>'+(u.staff?'<a href="#staff">Staff sign in</a>':'')+'<button type="button" id="logout">Log out</button>':u?'<span>Signed in: '+esc(u.name||u.email||'')+'</span><a href="'+(ad?'#admin':'#dashboard')+'">'+(ad?'Admin console':'My dashboard')+'</a><button type="button" id="logout">Log out</button>':'<button type="button" id="cust-in">Customer log in or register</button><a href="#network">Join the network</a><a href="#demo">Request a demo</a><a href="#login">Partner log in</a>';
+var cu=!!(u&&u.role==='customer');a.innerHTML=cu?'<span>Signed in: '+esc(u.name)+'</span><a href="#account">My account</a><a href="business.html">Business account</a>'+(u.staff?'<a href="#staff">Staff sign in</a>':'')+'<button type="button" id="logout">Log out</button>':u?'<span>Signed in: '+esc(u.name||u.email||'')+'</span><a href="'+(ad?'#admin':'#dashboard')+'">'+(ad?'Admin console':'My dashboard')+'</a>'+(ad?'<a href="business.html#staff">Business accounts</a><a href="#drivers">Customer site</a>':'')+'<button type="button" id="logout">Log out</button>':'<button type="button" id="cust-in">Customer log in or register</button><a href="#network">Join the network</a><a href="#demo">Request a demo</a><a href="#login">Partner log in</a>';
 $('t-login').hidden=!!u&&!cu;$('t-dash').hidden=!u||cu;$('t-dash').textContent=ad?'Admin console':'My dashboard';$('t-dash').setAttribute('href',ad?'#admin':'#dashboard');$('tabs-net').querySelector('a').hidden=!!u;
 var d=!!(u&&u.role==='dealer'&&u.status==='approved');$('cars-add-btn').hidden=!d;$('vans-add-btn').hidden=!d;if($('ps-open'))$('ps-open').hidden=!!(u&&u.role!=='customer');if($('ps-open-van'))$('ps-open-van').hidden=!!(u&&u.role!=='customer');
 if(!d){$('cars-form-card').hidden=true;$('vans-form-card').hidden=true;$('cars-join').hidden=true;$('vans-join').hidden=true}}
@@ -4582,7 +4582,9 @@ window.MCadmPend=pend.length;var NUM={partners:pend.length},s='<div class="card 
 +(cur[2].length>1?'<div class="atabs" role="group" aria-label="Pages in this section">'+cur[2].map(function(t){return '<button type="button" data-tab="'+t+'" aria-pressed="'+(adm.tab===t?'true':'false')+'">'+TABN[t]+(t==='adq'||t==='reps'||t==='ref'||t==='pay'||t==='demo'?'<i data-acount="'+t+'" hidden></i>':t==='cmp'?'<i data-acount="mc" hidden></i>':'')+'</button>'}).join('')+'</div>':'')
 +'<p class="adm-help"><b>What to do here:</b> '+HELP[adm.tab]+'</p>'
 +(cur[0]==='partners'&&adm.tab!=='demo'?'<label class="f" for="ad-role">Show</label><select id="ad-role"><option value="">All partner types</option>'+['mechanic','recovery','evcharge','body','tyres','valet','instructor','dealer'].map(function(r){return '<option value="'+r+'"'+(adm.role===r?' selected':'')+'>'+ROLES[r]+'</option>'}).join('')+'</select>':'')
-+'<p class="note" style="margin:10px 0 0">Signed in as '+(owner()?'an owner: you can approve, reject, suspend and reinstate partners.':'a reviewer: you can view documents, complete the checklist and recommend a decision. An owner makes the final decision.')+'</p></div>';
++'<p class="note" style="margin:10px 0 0">Signed in as '+(owner()?'an owner: you can approve, reject, suspend and reinstate partners.':'a reviewer: you can view documents, complete the checklist and recommend a decision. An owner makes the final decision.')+'</p><div id="adm-all" hidden>'+adm.pages.concat([{t:'home'}]).map(function(p){return '<button type="button" tabindex="-1" data-tab="'+p.t+'"></button>'}).join('')+'</div></div>';
+/* 30 Nov 2026: the page menu (module "admin page menu") draws itself from this. */
+window.MCadmNav={tab:adm.tab,page:adm.tab==='home'?'To do today':TABN[adm.tab],cat:cur[1],cats:CATS.map(function(c){return {n:c[1],p:c[2].map(function(t){return {t:t,n:t==='home'?'To do today':t==='biz'?'Check and approve businesses, bank transfers':t==='staff'?'Staff, company details, launch day':TABN[t],k:((KEYW[t]||'')+' '+c[1]).toLowerCase()}})}})};if(window.MCadmBar)window.MCadmBar();
 $('admin-body').setAttribute('data-at',adm.tab);
 if(adm.tab==='home'){var TD=[['pending','Partner applications to check','Check the documents and decide.',pend.length],['biz','Business accounts to check','New businesses to approve, and bank transfers to match.','biz'],['demo','Demo requests to send','A business has asked to try the dashboard. Send them their link.','demo'],['adq','Adverts waiting for approval','Cars and vans waiting to go live.','adq'],['reps','Reported adverts','A customer has flagged an advert.','reps'],['cmp','Messages and complaints waiting for a reply','Reply to customers. Complaints have deadlines.','mc'],['ref','Refunds due','Customers who are owed money back.','ref'],['pay','Card payments with money not used','A customer paid but the booking did not go through. Help them book, or refund it.','pay'],['approved','Partner documents running out in 30 days','Send a renewal reminder.',exp.length],['started','Started but not finished','Registered, no application yet. Give them a call.',strt.length],['spo','Weekly payouts','Once a week: build, pay, mark as paid.','']],
  LK=[['mot','MOT bookings'],['rss','Recovery and EV charging jobs'],['les','Driving lessons'],['oth','Valet, bodywork and other bookings'],['cust','A customer']];
@@ -4604,7 +4606,7 @@ var si=(x.signins||[]),fl=(x.fails||[]),isRev=x.level==='reviewer',conf=adm.rm==
 s+='<div class="job"><div><b>'+esc(x.name)+'</b><small>'+(x.level==='owner'?'Owner':'Reviewer')+', '+esc(x.email)+(x.mustChange?' (must set a password)':'')+'</small><small>Last sign-in: '+(si.length?ago(si[0]):'never')+'</small><small>Recent sign-ins: '+(si.length?si.slice(0,5).map(function(t){return new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}).join(', '):'none')+'</small><small>Failed attempts: '+fl.length+(fl.length?' (latest '+ago(fl[0])+')':'')+'</small></div><div class="jb">'+(isRev?(conf?'<button class="btn sm" type="button" data-srmgo="'+esc(x.email)+'">Confirm remove</button><button class="btn sm ghost" type="button" data-srmcancel="1">Cancel</button>':'<button class="btn sm ghost" type="button" data-spw="'+esc(x.email)+'">Reset password</button><button class="btn sm ghost" type="button" data-srm="'+esc(x.email)+'">Remove</button>'):'<span class="note">Owner accounts are managed outside the console.</span>')+'</div></div>'});
 s+='</div><div class="card"><h2>Add a reviewer</h2><label class="f" for="sf-name" style="margin-top:0">Name</label><input type="text" id="sf-name"><label class="f" for="sf-mail">Work email</label><input type="email" id="sf-mail"><label class="f" for="sf-pass">Temporary password (10+ characters)</label><input type="text" id="sf-pass" autocomplete="off"><p class="err" id="sf-err" role="alert"></p><button class="btn sm" type="button" id="sf-add">Add reviewer</button><p class="note">They must set their own password the first time they sign in.</p></div>'}
 $('admin-body').innerHTML=s;adm.msg='';admFind()};
-setInterval(function(){var B=$('admin-body');if(!B||location.hash!=='#admin')return;function n(id){var h=document.querySelector('#'+id+' h2'),m=h&&/\((\d+)/.exec(h.textContent);return m?+m[1]:0}var v={adq:n('mc-adq'),reps:n('mc-reps')};v.adv=v.adq+v.reps;var C=window.MCadmCounts||{};v.ref=+C.refunds||0;v.pay=+C.payments_unused||0;v.mc=(+C.messages||0)+(+C.complaints||0);v.demo=+C.demos||0;v.biz=(+C.business||0)+(+C.business_topups||0);v.mny=v.ref+v.pay+v.biz;v.mon=v.ref+v.pay;v.pd=(+window.MCadmPend||0)+v.demo;var lt=B.querySelector('[data-alate]');if(lt){var L8=+C.complaints_late||0;lt.hidden=!L8;lt.textContent=L8?' '+L8+' complaint'+(L8===1?' is':'s are')+' past the reply date.':''}
+setInterval(function(){var B=$('admin-body');if(!B||location.hash!=='#admin')return;function n(id){var h=document.querySelector('#'+id+' h2'),m=h&&/\((\d+)/.exec(h.textContent);return m?+m[1]:0}var v={adq:n('mc-adq'),reps:n('mc-reps')};v.adv=v.adq+v.reps;var C=window.MCadmCounts||{};v.ref=+C.refunds||0;v.pay=+C.payments_unused||0;v.mc=(+C.messages||0)+(+C.complaints||0);v.demo=+C.demos||0;v.biz=(+C.business||0)+(+C.business_topups||0);v.mny=v.ref+v.pay+v.biz;v.mon=v.ref+v.pay;v.pd=(+window.MCadmPend||0)+v.demo;window.MCadmV=v;var lt=B.querySelector('[data-alate]');if(lt){var L8=+C.complaints_late||0;lt.hidden=!L8;lt.textContent=L8?' '+L8+' complaint'+(L8===1?' is':'s are')+' past the reply date.':''}
  [].forEach.call(B.querySelectorAll('[data-acount]'),function(e){var c=v[e.getAttribute('data-acount')]||0;if(e.textContent!==String(c))e.textContent=c;if(e.hasAttribute('data-zero')){e.className=c?'hot':'';var bt=e.closest('button');if(bt)bt.classList.toggle('z',!c)}else e.hidden=!c});
  var nd=$('adm-need');if(nd){var k=0;[].forEach.call(B.querySelectorAll('.adm-todo button:not(.z) em'),function(e){k+=(+e.textContent||0)});var tx=k?(k===1?'1 thing is':k+' things are')+' waiting for you. Start at the top.':'All clear. Nothing is waiting for you.';if(nd.textContent!==tx)nd.textContent=tx;nd.className='adm-need'+(k?' hot':'')}},1000);
 function admFind(){var o=$('adm-find-out');if(!o)return;var q=String(adm.find||'').toLowerCase().trim();if(!q){o.innerHTML='';return}var w=q.split(/\s+/),m=(adm.pages||[]).filter(function(p){return w.every(function(k){return p.x.indexOf(k)>-1})}).map(function(p){var sc=0;w.forEach(function(k){sc+=p.a.indexOf(k)>-1?3:p.k.indexOf(k)>-1?2:1});return{p:p,sc:sc}}).sort(function(x,y){return y.sc-x.sc}).slice(0,6).map(function(r){return r.p});o.innerHTML=m.length?m.map(function(p){return '<button type="button" data-tab="'+p.t+'">'+esc(p.n)+'</button>'}).join(''):'<span class="note">No page matches that. Try another word, such as refund or MOT.</span>'}
@@ -11665,6 +11667,40 @@ html.nolaunch .launch{display:none!important}
 .rolepick span{font-weight:700;margin-right:2px}
 .rolepick a{display:inline-block;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-weight:700;font-size:.9rem}
 .rolepick a:hover,.rolepick a:focus-visible{background:#FFD43B;border-color:#FFD43B;color:#0B1C35;outline:none}
+
+/* 30 Nov 2026: getting around the panels. Admin: one bar that stays on screen (page menu + To do) instead of the big
+   title; on a phone the section and page buttons are one row each that slides sideways. Dashboards: the tabs stay on screen. */
+#v-admin>section.hero{display:none}#v-admin #admin-body{margin-top:12px!important}
+#adm-bar{position:sticky;top:var(--mc-hdr,0px);z-index:30;background:#0B1C35;color:#fff;box-shadow:0 4px 12px rgba(11,28,53,.25)}
+#adm-bar .in{max-width:1040px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;align-items:center}
+#adm-bar button{all:unset;box-sizing:border-box;cursor:pointer;font-weight:800;border-radius:10px;padding:10px 14px;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+#adm-bar button:focus-visible,#adm-sheet button:focus-visible,#adm-sheet a:focus-visible,#adm-sheet input:focus-visible{outline:3px solid #FFD43B;outline-offset:2px}
+#adm-bar #adm-open{flex:1;min-width:0;background:#16305C;border:2px solid #38BDF8}#adm-bar #adm-open span{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#adm-open small{display:block;font-weight:600;font-size:.72rem;opacity:.8;letter-spacing:.02em}
+#adm-bar #adm-home{background:#38BDF8;color:#0B1C35;flex:none}#adm-bar #adm-home[aria-current="page"]{background:#16305C;color:#fff;border:2px solid #38BDF8}
+#adm-bar i{font-style:normal;background:#DC2626;color:#fff;border-radius:999px;min-width:22px;height:22px;line-height:22px;text-align:center;font-size:.78rem;padding:0 6px;box-sizing:border-box}#adm-bar i[hidden]{display:none}
+#adm-sheet{position:fixed;inset:0;z-index:70;background:rgba(11,28,53,.55);display:flex;justify-content:center;align-items:flex-start}#adm-sheet[hidden]{display:none}
+#adm-sheet .box{background:var(--surface);color:var(--ink);width:100%;max-width:760px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:0 0 18px 18px;padding:14px 16px 20px;box-sizing:border-box;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+#adm-sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#adm-sheet h2{margin:0;font-size:1.15rem}
+#adm-sheet .x{all:unset;box-sizing:border-box;cursor:pointer;font-weight:800;padding:10px 14px;border:2px solid var(--line);border-radius:10px;min-height:44px}
+#adm-sheet input{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:6px}
+#adm-sheet .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 18px}
+#adm-sheet h3{margin:12px 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#adm-sheet .apg{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:10px;font-weight:700;min-height:44px}
+#adm-sheet .apg:hover{background:var(--soft)}#adm-sheet .apg[aria-current="page"]{background:var(--brand);color:var(--brand-ink)}
+#adm-sheet .apg i{font-style:normal;background:#DC2626;color:#fff;border-radius:999px;min-width:22px;height:22px;line-height:22px;text-align:center;font-size:.78rem;padding:0 6px;box-sizing:border-box;flex:none}
+#adm-sheet .none{margin:10px 0 0}#adm-sheet .ft{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#adm-sheet .ft a,#adm-sheet .ft button{all:unset;box-sizing:border-box;cursor:pointer;font-weight:700;padding:10px 14px;border:2px solid var(--line);border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+@media (max-width:760px){
+ #v-admin .adm-nav .acats,#v-admin .adm-nav .atabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-4px;margin-right:-4px;padding:4px}
+ #v-admin .adm-nav .acats::-webkit-scrollbar,#v-admin .adm-nav .atabs::-webkit-scrollbar{display:none}
+ #v-admin .adm-nav .acats button,#v-admin .adm-nav .atabs button{flex:none;white-space:nowrap}
+ #v-admin .adm-nav .acats button{padding:9px 12px}
+ #admin-body:not([data-at="home"]) .adm-find{display:none}
+ #adm-sheet .box{min-height:100%;border-radius:0}}
+#mc-ptabs:not(:has(.pset)){position:sticky;top:var(--mc-hdr,0px);z-index:20;background:var(--bg);padding:6px 0 1px;margin-top:-6px}
+#mc-ptabs:not(:has(.pset)) .dtabs{margin-bottom:8px;box-shadow:0 4px 12px rgba(11,28,53,.10)}
+@media (max-width:600px){#mc-ptabs .dtabs{gap:4px;padding:4px}#mc-ptabs .dtabs button{padding:8px 6px;font-size:.93rem}
+ #mc-ptabs .dtabs:has(button:nth-child(5)){display:grid;grid-template-columns:repeat(3,1fr)}}
 </style>
 <div class="adbar" id="adbar" aria-label="Contact the seller"><button type="button" class="a1" id="adbar-msg">Message seller</button><button type="button" class="a2" id="adbar-view">Book a viewing</button></div>
 <script>
@@ -11792,6 +11828,47 @@ function guardJoin(){if(!RECRUIT)return;var h=(location.hash||'').slice(1);if(!O
 guardJoin();addEventListener('hashchange',guardJoin);
 recruit();
 addEventListener('hashchange',function(){last=null;setTimeout(setMode,0)});setMode();setTimeout(function(){last=null;setMode()},300);
+})();
+</script>
+<script>
+/* Module "admin page menu" and "sticky panel tabs" (30 Nov 2026). The owner found the panels hard to get around on a
+   phone: the admin sections filled the first screen and were out of reach once he scrolled. Now a bar stays under the
+   site header on the Admin console: the left button names the page you are on and opens every page in one list (with
+   a search box and the numbers waiting); the right button goes back to "To do". The list presses the hidden buttons
+   GGadmin draws in #adm-all, so there is still only one piece of code that changes page. --mc-hdr is the height of the
+   site header, so the bar (and the partner dashboard tabs, see #mc-ptabs in the styles) sit just under it. */
+(function(){var d=document,va=d.getElementById('v-admin'),hd=d.querySelector('header');if(!va)return;
+function E(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function hh(){if(hd)d.documentElement.style.setProperty('--mc-hdr',Math.round(hd.getBoundingClientRect().height)+'px')}
+hh();addEventListener('resize',hh);if(window.ResizeObserver&&hd)new ResizeObserver(hh).observe(hd);
+var bar=d.createElement('div');bar.id='adm-bar';bar.innerHTML='<div class="in"><button type="button" id="adm-open" aria-haspopup="dialog" aria-expanded="false"><b aria-hidden="true">&#9776;</b><span><small>Admin console</small><em style="font-style:normal" id="adm-here">To do today</em></span><b aria-hidden="true">&#9662;</b></button><button type="button" id="adm-home">To do <i id="adm-n" hidden></i></button></div>';
+va.insertBefore(bar,va.firstChild);
+var sh=d.createElement('div');sh.id='adm-sheet';sh.hidden=true;sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','All admin pages');
+sh.innerHTML='<div class="box"><div class="hd"><h2>Go to a page</h2><button type="button" class="x" data-ax>Close</button></div><label class="f" for="adm-q" style="margin-top:0">Find a page</label><input type="search" id="adm-q" autocomplete="off" placeholder="Type a word: refund, payout, MOT, complaint…"><div id="adm-list"></div><div class="ft"><a href="business.html#staff">Business accounts</a><a href="#drivers" data-ax>Customer site</a></div></div>';
+d.body.appendChild(sh);
+function counts(){var v=window.MCadmV||{};return {pending:+window.MCadmPend||0,demo:v.demo||0,adq:v.adq||0,reps:v.reps||0,ref:v.ref||0,pay:v.pay||0,cmp:v.mc||0,biz:v.biz||0}}
+function total(){var c=counts(),k=0;Object.keys(c).forEach(function(x){k+=c[x]});return k}
+function list(){var N=window.MCadmNav,o=d.getElementById('adm-list');if(!N||!o)return;var q=d.getElementById('adm-q').value.toLowerCase().trim().split(/\s+/).filter(Boolean),c=counts(),h='',any=false;
+ N.cats.forEach(function(cat){var ps=cat.p.filter(function(p){var x=(p.n+' '+p.k).toLowerCase();return q.every(function(w){return x.indexOf(w)>-1})});if(!ps.length)return;any=true;
+  h+='<div><h3>'+E(cat.n)+'</h3>'+ps.map(function(p){var n=p.t==='home'?total():c[p.t]||0;return '<button type="button" class="apg" data-ago="'+p.t+'"'+(p.t===N.tab?' aria-current="page"':'')+'><span>'+E(p.n)+'</span>'+(n?'<i aria-label="'+n+' waiting">'+n+'</i>':'')+'</button>'}).join('')+'</div>'});
+ o.innerHTML=any?'<div class="g">'+h+'</div>':'<p class="note none">No page matches that. Try another word, such as refund or MOT.</p>'}
+var back=null;
+function open(){back=d.activeElement;d.getElementById('adm-q').value='';list();sh.hidden=false;d.getElementById('adm-open').setAttribute('aria-expanded','true');d.documentElement.style.overflow='hidden';var c=sh.querySelector('[aria-current]');if(c&&c.scrollIntoView)c.scrollIntoView({block:'center'});sh.querySelector('.x').focus()}
+function shut(f){if(sh.hidden)return;sh.hidden=true;d.documentElement.style.overflow='';d.getElementById('adm-open').setAttribute('aria-expanded','false');if(f!==false&&back&&back.focus)back.focus()}
+function goTab(t){var b=d.querySelector('#adm-all [data-tab="'+t+'"]');shut(false);if(!b)return;b.click();top()}
+function top(){var b=d.getElementById('admin-body');if(!b)return;var y=b.getBoundingClientRect().top+window.pageYOffset-(hd?hd.getBoundingClientRect().height:0)-bar.offsetHeight-8;window.scrollTo(0,Math.max(0,y))}
+function draw(){var N=window.MCadmNav;if(!N)return;var e=d.getElementById('adm-here'),t=N.tab==='home'?'To do today':(N.cat===N.page?N.page:N.cat+': '+N.page);if(e.textContent!==t)e.textContent=t;
+ var hb=d.getElementById('adm-home');if(N.tab==='home')hb.setAttribute('aria-current','page');else hb.removeAttribute('aria-current');
+ var n=total(),i=d.getElementById('adm-n');if(i.textContent!==String(n))i.textContent=n;i.hidden=!n;hb.setAttribute('aria-label','To do'+(n?', '+n+' waiting':''))}
+window.MCadmBar=draw;setInterval(function(){if(location.hash==='#admin')draw()},1500);
+bar.addEventListener('click',function(e){if(e.target.closest('#adm-open'))open();else if(e.target.closest('#adm-home'))goTab('home')});
+sh.addEventListener('click',function(e){var g=e.target.closest('[data-ago]');if(g){goTab(g.getAttribute('data-ago'));return}if(e.target===sh||e.target.closest('[data-ax]'))shut()});
+sh.addEventListener('input',function(e){if(e.target.id==='adm-q')list()});
+sh.addEventListener('keydown',function(e){if(e.key==='Escape'){shut();return}if(e.key==='Enter'&&e.target.id==='adm-q'){var f=sh.querySelector(".apg");if(f){e.preventDefault();f.click()}}
+ if(e.key==='Tab'){var F=[].filter.call(sh.querySelectorAll('button,a,input'),function(x){return x.offsetWidth}),a=F[0],z=F[F.length-1];if(e.shiftKey&&d.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&d.activeElement===z){e.preventDefault();a.focus()}}});
+addEventListener('hashchange',function(){shut(false)});
+/* the section and page buttons slide sideways on a phone: keep the chosen one in view */
+setInterval(function(){if(location.hash!=='#admin'||window.innerWidth>760)return;[].forEach.call(d.querySelectorAll('#admin-body .adm-nav .acats button.on,#admin-body .adm-nav .atabs button[aria-pressed="true"]'),function(b){var r=b.parentNode;if(r._mcOn===b)return;r._mcOn=b;r.scrollLeft=Math.max(0,b.offsetLeft-r.offsetLeft-12)})},400);
 })();
 </script>
 </body>
