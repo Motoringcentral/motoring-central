@@ -199,8 +199,27 @@ This file has three parts:
   the email to the employer was queued, and the advert taken down again. (e) Dealer invoice logo: the test dealer's
   logo is a public PNG at an https address, which is what the print code needs, and the print window waits for
   images; still worth one look by eye on a real print.
-  STAGE 2 NEXT: CV upload; server checks for mechanic and tyre bookings without a quote, Facebook boosts and the
-  dealer premium allowance. STAGE 3: automatic weekly payouts (behind a switch, off until the owner turns it on) and
+  STAGE 2 DONE 30 Nov (20261130r_cv_upload_direct_bookings_premium_bill.sql APPLIED):
+  (a) CV WITH A JOB APPLICATION: optional PDF or Word, up to 5 MB, private store "job-cvs". A visitor can add a file
+  only under a live advert's id; only the advert's owner and staff can open it, through a link that lasts 5 minutes
+  ("Open their CV" under "Applications to your adverts"); the employer's email says a CV is attached. Tested: 9
+  page cases with stand-ins (/tmp/pw/cv.py) and the database and store rules in rolled-back checks. NOT YET DONE
+  FOR REAL: a real file uploaded from the page. NOT BUILT: deleting old CVs (applications show for 120 days; the
+  files stay until removed by hand). SOLICITOR/PRIVACY: say how long CVs are kept. Anyone can upload a file under a
+  live advert without applying (size and type are limited); watch the store's size.
+  (b) BOOKINGS ADDED STRAIGHT FROM THE PAGE (trigger bookings_a_direct): only a 'Bodywork quote' request can be added
+  that way, with no money fields; every paid booking has to come through the checked functions. This closes
+  "mechanic and tyre bookings made without a quote". (The money columns were already closed to the page by column
+  permissions; the old direct bodywork-quote insert in index.html is dead code, replaced by quote_jobs.)
+  (c) DEALER PREMIUM ADVERTS ON THE BILL: the monthly charge is now worked out on the server as plan price + £5 for
+  each live premium advert over the free allowance (Starter 0, Standard 1, Plus 3, Pro 4, Premier 5; founding
+  dealers at least 5 until two months after the trial), + VAT, counted on the day the payment is taken. Before,
+  the dashboard showed this but the server charged the plan price only. The payment's description and the Payment
+  card box say when extras are included. Checked: Starter 202.80; 2 premium on Starter 214.80; on Plus 358.80;
+  founding Starter 202.80. KNOWN GAPS: a dealer can switch premium off before the payment day; the yearly plan
+  price does not include extras. KEEP THE ALLOWANCES THE SAME in private.dealer_premium_extras and DPLANS.
+  (d) FACEBOOK BOOSTS: nothing on the server to check; they stay hidden until rebuilt with a server payment.
+  STAGE 3: automatic weekly payouts (behind a switch, off until the owner turns it on) and
   the later emails. STAGE 4: vehicle delivery rebuild, dealer feature tests, guided check.
   ON HOLD inside section 4: the guided check's "repair price sent, approved and paid" (the owner is still deciding
   repairs pricing) and the fresh business plan PDF (waits for the funding decision).
