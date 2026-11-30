@@ -9085,14 +9085,14 @@ window.MCpayApi=function(body){return ready.then(function(){return sb.functions.
  var js=null;function stripeJs2(){if(window.Stripe)return Promise.resolve();if(js)return js;js=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://js.stripe.com/v3/';s.onload=function(){res()};s.onerror=function(){js=null;rej(new Error('load'))};document.head.appendChild(s)});return js}
  window.MCdealerBill={invoices:function(){return ready.then(function(){return sb.rpc('my_dealer_invoices')}).then(function(r){return r&&!r.error?r.data:null},function(){return null})},
   /* prints one invoice. It is a VAT invoice only once our VAT number is in Company details; until then, a receipt */
-  printInv:function(who,v){var c=window.MCco?MCco.get():{},E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})},g=function(n){return '£'+(+n).toFixed(2)},isVat=!!c.vat,day=new Date(v.date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/London'});
+  printInv:function(who,v){var c=window.MCco?MCco.get():{},E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})},g=function(n){return '£'+(+n).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})},isVat=!!c.vat,day=new Date(v.date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/London'});
    printWin((isVat?'VAT invoice ':'Receipt ')+v.invoice_no,PCSS,function(){
     var h='<h1>'+(isVat?'VAT invoice':'Receipt')+'</h1><p><b>'+E(c.name||'The Motoring Central Ltd')+'</b>'+(c.office?'<br>'+E(c.office):'')+(c.number?'<br>Company number '+E(c.number):'')+(isVat?'<br>VAT number: '+E(c.vat):'')+'</p>'
      +'<p>'+(isVat?'Invoice':'Receipt')+' number: <b>'+E(v.invoice_no)+'</b><br>Date'+(isVat?' (tax point)':'')+': '+E(day)+'</p>'
      +'<p>To: <b>'+E(who.name||'')+'</b>'+(who.town?'<br>'+E(who.town):'')+(who.email?'<br>'+E(who.email):'')+'</p>';
     if(isVat)h+='<table><thead><tr><th>Description</th><th>Net</th><th>VAT at 20%</th><th>Total</th></tr></thead><tbody><tr><td>'+E(v.what)+'</td><td>'+g(v.net)+'</td><td>'+g(v.vat)+'</td><td>'+g(v.total)+'</td></tr></tbody></table>';
     else h+='<table><thead><tr><th>Description</th><th>Total paid</th></tr></thead><tbody><tr><td>'+E(v.what)+'</td><td>'+g(v.total)+'</td></tr></tbody></table>';
-    h+='<p>Paid by card on '+E(day)+'. Payment reference '+E(v.ref||'')+'.'+(v.period?' '+E(v.period)+'.':'')+'</p>'+(+v.refunded>0?'<p><b>Refunded: '+g(v.refunded)+'</b></p>':'');
+    h+='<p>Paid by card on '+E(day)+'. Payment reference '+E(v.ref||'')+'.'+(v.period&&String(v.period).indexOf(String(v.what))<0&&String(v.what).indexOf(String(v.period))<0?' '+E(v.period)+'.':'')+'</p>'+(+v.refunded>0?'<p><b>Refunded: '+g(v.refunded)+'</b></p>':'');
     if(!isVat)h+='<p class="small">This is a receipt, not a VAT invoice.</p>';
     return h})},
   state:function(){return ready.then(function(){return sb.rpc('dealer_billing_state')}).then(function(r){return r&&!r.error?r.data:null},function(){return null})},
