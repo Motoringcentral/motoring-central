@@ -10716,7 +10716,7 @@ function poAcctCall(body){return ready.then(function(){return sb.functions.invok
 function poAcctPull(){return ready.then(function(){return sb.rpc('my_payout_account')}).then(function(r){if(r&&!r.error)PO.acct=r.data;poDraw(true)},function(){})}
 function poAcctCheck(say){PO.acctBusy=true;poDraw(true);return poAcctCall({action:'status'}).then(function(d){PO.acctBusy=false;if(say){if(d&&d.ready){PO.acctMsg='You are all set: we can now pay you through Stripe.';PO.acctBad=false}else if(d&&d.error){PO.acctMsg='We could not check with Stripe just now. Try again in a minute.';PO.acctBad=true}else{PO.acctMsg='Not finished yet. If you have just sent your details, Stripe can take a few minutes to check them.';PO.acctBad=true}}return poAcctPull()})}
 /* back from Stripe's form: check straight away, then tidy the address */
-(function(){var q=location.search||'';if(!/[?&]payouts=(back|again)/.test(q))return;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+(function(){var q=location.search||'';if(!/[?&]payouts=(back|again)/.test(q))return;try{window.history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
  var n=0,t=setInterval(function(){var u=window.GGuser;if(++n>40){clearInterval(t);return}if(!sb||!poShow(u))return;clearInterval(t);if(window.MCpt&&window.MCpt.on&&window.MCpt.on(u))window.MCpt.go('money','');PO.uid=u.sbid;poAcctCheck(true)},500)})();
 window.MCpoSb=function(){return PO.sb};
 function poLoad(u){if(PO.busy||!sb)return;PO.busy=true;var wk=PO.wk||weeks(1,false)[0];
@@ -10746,7 +10746,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   if(pa==='check'){poAcctCheck(true);return}
   PO.acctBusy=true;poDraw(true);poAcctCall({action:pa==='dash'?'dashboard':'onboard'}).then(function(d){PO.acctBusy=false;
    if(d&&d.url){if(pa==='dash'){var w=window.open(d.url,'_blank','noopener');if(!w)location.href=d.url;poDraw(true)}else location.href=d.url;return}
-   PO.acctMsg=d&&d.error==='not_partner'?'Payouts can be set up once your account is approved.':'We could not open Stripe just now. Check your connection and try again in a minute.';PO.acctBad=true;poDraw(true)});return}
+   PO.acctMsg=d&&d.error==='not_partner'?'Payouts can be set up once your account is approved.':d&&d.error==='owner_setup'?'Payouts through Stripe are not switched on yet. You will still be paid by bank transfer.':'We could not open Stripe just now. Check your connection and try again in a minute.';PO.acctBad=true;poDraw(true)});return}
  var a=t.dataset.posb;if(a==='edit'){PO.sbEdit=true;poDraw(true);return}
  if(a==='save'||a==='end'){var ok=a==='end'||($('po-ok')&&$('po-ok').checked),er=$('po-err');if(!ok){er.textContent='Tick the box to agree.';return}t.disabled=true;
   ready.then(function(){return sb.rpc('set_self_billing',{p_agree:a==='save',p_vat:a==='save'?$('po-vat').value:''})}).then(function(r){t.disabled=false;if(r.error){er.textContent=/bad_vat/.test(r.error.message)?'That VAT number does not look right. It is GB followed by 9 digits.':'Not saved. Check your connection and try again.';return}

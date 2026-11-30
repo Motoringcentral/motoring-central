@@ -121,7 +121,9 @@ This file has three parts:
   Self-billing: 20261130m_self_billing_updates_unpaid.sql APPLIED: when a partner agrees (or withdraws), their unpaid
   payout lines now update, so a partner who agrees after the week was built can be paid. For this test the test
   partner was marked agreed straight in the database.
-  Small thing to tidy: after coming back from Stripe the address keeps "?payouts=back".
+  Tidied 30 Nov: the address no longer keeps "?payouts=back" after Stripe (a local "history" name hid the
+  browser's; now window.history). If Stripe is not switched on for the business, the partner is told "not switched
+  on yet, you will still be paid by bank transfer" instead of "check your connection".
   Tested: 14 database cases rolled back; 17 page cases with stand-ins. NOT YET TESTED FOR REAL: a partner filling in
   Stripe's form, and a real transfer.
   KNOWN LIMITS: (1) the transfer needs money AVAILABLE in our Stripe balance; card payments take days to become
