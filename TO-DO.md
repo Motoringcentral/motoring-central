@@ -206,7 +206,18 @@ This file has three parts:
   and its Book button cannot start a payment there (tested both ways with a stand-in). To bring back as a real
   service it should be built on the real recovery partners and their server prices (like the roadside booking).
   ALSO NOTED: "Book a mobile mechanic to inspect this car" on adverts only goes to the home page.
-  STILL TO DO: the jobs board (move into Supabase, then check the advert fee).
+  (d) JOBS BOARD MOVED INTO THE DATABASE (migration 20261130d_jobs_board.sql APPLIED): tables job_ads and
+  job_applications (closed to direct access), functions jobs_live, job_post (fee 11.99 worked out on the server and
+  taken from the card payment), job_remove, job_apply (emails the employer; limits against spam),
+  my_job_applications, staff_jobs. The jobs page lists real adverts with the preview samples (samples are already
+  left out on the live site), posts and removes through the server, sends real applications, and shows the employer
+  their applications under the form. Admin > Adverts > Job adverts lists every advert with applications and payment
+  reference, and staff can take one down with a reason (partner emailed). 16 database cases rolled back, 21 page
+  cases with stand-ins. NOT yet done for real on the preview: a partner posting and paying, and an application email
+  arriving. Not built: CV upload, editing an advert, a refund when staff take one down (by hand in Card payments if
+  the money was never used; otherwise in Stripe).
+  NOTHING NOW TAKES A CARD PAYMENT ON THE PAGE'S WORD where real payments are on, except the sample flows that are
+  switched off or hidden (mechanics, tyres, delivery).
   THE NOTES BELOW ARE AS FOUND BEFORE THE DECISION:
   - Mechanic ("Book"), tyre and vehicle delivery bookings: the page takes the card payment, then saves only a note
     (kind, service, summary: a customer cannot write a price or "paid" to the database, which is right). So the money
