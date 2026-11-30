@@ -189,6 +189,21 @@ This file has three parts:
   press per partner; "pay everyone" and a fully automatic weekly run are not built. (3) BEFORE GOING LIVE the owner
   must switch Connect on in the LIVE Stripe account and accept that the platform covers partners' negative balances.
   (4) The partner terms and "For partners" wording should say payouts are through Stripe (solicitor).
+- SECTION 4 OF THE OWNER'S LIST ("things still to build or test"): the owner asked on 30 Nov for ALL of it, in stages.
+  STAGE 1 DONE 30 Nov: (a) Admin > Partners > Approved now shows "Payment failed on [date]: [reason]. Their adverts
+  are hidden until it is paid" on a dealer whose payment failed (page test passed). (b) The cookie notice lists every
+  item the site keeps on the device ("Remembering things on this device"); mc-src (which advert or link brought the
+  visitor, 60 days, saved without asking) is listed there: SOLICITOR to say whether it needs consent. (c) Both emails
+  from the day's tests were sent: "Your payout for the week of 9 Nov 2026" and "Refund for your job advert".
+  (d) Application email: a test advert was made in the database, an application sent through job_apply as a visitor,
+  the email to the employer was queued, and the advert taken down again. (e) Dealer invoice logo: the test dealer's
+  logo is a public PNG at an https address, which is what the print code needs, and the print window waits for
+  images; still worth one look by eye on a real print.
+  STAGE 2 NEXT: CV upload; server checks for mechanic and tyre bookings without a quote, Facebook boosts and the
+  dealer premium allowance. STAGE 3: automatic weekly payouts (behind a switch, off until the owner turns it on) and
+  the later emails. STAGE 4: vehicle delivery rebuild, dealer feature tests, guided check.
+  ON HOLD inside section 4: the guided check's "repair price sent, approved and paid" (the owner is still deciding
+  repairs pricing) and the fresh business plan PDF (waits for the funding decision).
 - Vehicle delivery needs rebuilding on the real recovery partners before it is offered again (section E, c).
 - Database security check run 30 Nov after the night's changes: nothing new of concern. The functions visitors can
   call are the intended ones (jobs_live, job_apply and the older public ones); the refund functions are server-only.
