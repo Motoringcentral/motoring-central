@@ -1,0 +1,10 @@
+-- 30 Nov 2026. APPLIED. Vehicle delivery rebuilt on the real recovery partners.
+-- A buyer on a DEALER's advert asks for delivery quotes: the prices come from the "roadside" server function (real
+-- recovery partners, their own rates, real distance), the booking is an ordinary paid Recovery booking, and the dealer
+-- is told. It needs the dealer's premises postcode (dealer_set_postcode, in Set-up > Plan and billing); without one
+-- delivery is not offered on that dealer's adverts. Private sellers' adverts are not covered (their address is private).
+--   dealer_set_postcode(p_pc)          the signed-in dealer saves, or clears, their premises postcode (partners.base_pc)
+--   advert_delivery_from(p_advert)     anyone: the collection postcode, dealer and town for a live dealer advert, or nothing
+--   delivery_note(p_booking, p_advert) the buyer, straight after booking: marks the booking "Vehicle delivery", ties it
+--                                      to the advert and emails the dealer. Once per booking.
+-- (The three functions are exactly as applied; see the database for the bodies.)

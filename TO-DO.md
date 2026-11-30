@@ -233,7 +233,20 @@ This file has three parts:
   (private.queue_saved_alerts, pg_cron "saved-alerts"); partners are emailed each new quote request sent to them
   (trigger quote_job_mail). The weekly payout statement is the new email above. An unsubscribe link for marketing
   emails is NOT built because the site sends no marketing emails; build it with the first one.
-  STAGE 4: vehicle delivery rebuild, dealer feature tests, guided check.
+  STAGE 4, PART 1 DONE 30 Nov: VEHICLE DELIVERY REBUILT ON THE REAL RECOVERY PARTNERS
+  (20261130t_vehicle_delivery.sql APPLIED; no server function changed). On a DEALER's real advert, wherever real card
+  payments are on, "Need it delivered?" now: asks the server for the dealer's premises postcode
+  (advert_delivery_from), gets prices from the "roadside" function (real partners, their own rates, real miles, a
+  day the buyer picks), takes the total (their price + £9.99 booking fee) and books an ordinary paid Recovery
+  booking through "roadside"; delivery_note then marks it "Vehicle delivery", ties it to the advert and emails the
+  dealer. A dealer switches it on by saving a premises postcode in Set-up > Plan and billing > "Delivery to buyers"
+  (dealer_set_postcode; partners.base_pc); with no postcode the buyer is told the dealer has not set delivery up.
+  NOT COVERED: private sellers' adverts (their address is private) and trade listings; sample adverts still show
+  no delivery box where payments are real. Tested: 14 page cases with stand-ins (/tmp/pw/dlvreal.py), the three
+  database functions rolled back, and ONE REAL QUOTE from the live server (Gravesend DA12 to Rochester ME1: three
+  real test partners, £73 to £88, 9 miles). NOT DONE FOR REAL: a dealer saving a postcode on the page, and a buyer
+  paying for and booking a delivery. No test dealer has a postcode yet.
+  STILL TO DO IN STAGE 4: dealer feature tests (need the owner signed in as a dealer), guided check.
   ON HOLD inside section 4: the guided check's "repair price sent, approved and paid" (the owner is still deciding
   repairs pricing) and the fresh business plan PDF (waits for the funding decision).
 - Vehicle delivery needs rebuilding on the real recovery partners before it is offered again (section E, c).
