@@ -6,7 +6,7 @@
    address (preview.motoringcentral.co.uk, Vercel's own addresses, a computer) is the preview, with the sample data, demo
    log-ins, draft notes and "Preview" banner. So pointing motoringcentral.co.uk at this site is the launch: nothing else
    needs changing. On the live site (html class mc-live): anything marked pv-only, the draft notes, the sample cars, vans,
-   partners, reviews and vacancies, and the demo log-ins are gone; the jobs board is hidden until it is ready, and the
+   partners, reviews and vacancies, and the demo log-ins are gone; the jobs board is shown (it has been on the real database since 30 Nov 2026), and the
    RAC breakdown cover page until its Awin tracking link is set below; and Google may list the pages. Staff can see the live version on the preview by adding
    ?live=1 to the address (and ?live=0 to go back). */
 (function(){var h=location.hostname,main=/^(www\.)?motoringcentral\.co\.uk$/.test(h),live=main,k='mc-live';
@@ -19,7 +19,7 @@
     Use the RAC's own banners and wording only: the RAC does not allow its content to be changed. */
  window.MC_RAC={uk:'',eu:'',banner:'',bannerLink:'',bannerAlt:''};
  /* pages that are not ready for the live site */
- window.MC_OFF=live?{jobs:1}:{};if(live&&!window.MC_RAC.uk){window.MC_OFF.breakdown=1;document.documentElement.classList.add('mc-nobd')}
+ window.MC_OFF={};/* the jobs board was switched off here on the live site until 30 Nov 2026 */if(live&&!window.MC_RAC.uk){window.MC_OFF.breakdown=1;document.documentElement.classList.add('mc-nobd')}
  function guard(){var x=(location.hash||'').replace(/^#/,'').split(/[?&\/]/)[0];if(window.MC_OFF[x])location.replace('#drivers')}
  guard();window.addEventListener('hashchange',guard,true)})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -508,7 +508,7 @@ section.why h2{font-size:clamp(1.7rem,5vw,2.4rem)!important;line-height:1.12!imp
 .pg .foot{max-width:760px;margin:0 auto;padding:16px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted);text-align:center}
 .foot-co{display:block;margin-top:6px;font-size:.74rem;line-height:1.45}
 /* the launch switch: preview-only things go on the live site, live-only things show only there */
-html.mc-live .pv-only,html.mc-live .card.draft,html.mc-live .ab-draft,html.mc-live a[href="#jobs"],html.mc-nobd a[href="#breakdown"],html.mc-live li:has(>a[href="#jobs"]),html.mc-nobd li:has(>a[href="#breakdown"]),html.mc-live .jobpromo,html.mc-nobd .bdcover,html.mc-live [data-qa="job"],html.mc-live [data-qa="jobs"]{display:none!important}
+html.mc-live .pv-only,html.mc-live .card.draft,html.mc-live .ab-draft,html.mc-nobd a[href="#breakdown"],html.mc-nobd li:has(>a[href="#breakdown"]),html.mc-nobd .bdcover{display:none!important}
 html:not(.mc-live) .live-only{display:none!important}
 html.mc-live footer.foot-pvonly{display:none!important}
 .pg .foot a{font-weight:400}
@@ -5497,7 +5497,7 @@ else if(appId===j.id)h+='<form class="jb-apply" data-japp="'+j.id+'" novalidate>
 else h+='<div class="jb-row"><button type="button" class="pg-btn" data-japply="'+j.id+'">Apply for this job</button></div>';
 h+='</div>'}
 return h+'</article>'}
-function draw(){var L=filtered();$('jb-list').innerHTML=L.map(card).join('');$('jb-none').hidden=L.length>0;
+function draw(){var L=filtered();$('jb-list').innerHTML=L.map(card).join('');$('jb-none').hidden=L.length>0;if(!$('jb-none').getAttribute('data-t'))$('jb-none').setAttribute('data-t',$('jb-none').textContent);$('jb-none').textContent=LIST.length?$('jb-none').getAttribute('data-t'):'No vacancies are advertised yet. Check back soon. Motor trade businesses in our network can post a vacancy further down this page.';
 $('jb-count').textContent=L.length+(L.length===1?' vacancy':' vacancies')+(L.length<LIST.length?' of '+LIST.length:'')}
 function drawPost(){var b=$('jb-post'),u=me();
 if(!isPartner()){b.innerHTML='<div class="card"><h2>Partners: log in to post</h2><p>Job adverts are for businesses in the Motoring Central network. '+(u&&u.role==='customer'?'You are logged in as a customer. ':'')+'Log in to your partner account, or join the network first.</p><div class="jb-row"><a class="pg-btn" href="#login" style="text-decoration:none">Partner log in</a><a class="pg-btn ghost" href="#network" style="text-decoration:none">Join the network</a></div></div>';return}
@@ -9346,7 +9346,7 @@ function launchCard(force){var me=window.GGuser;if(!me||me.role!=='admin'||!me.s
   +ok(!!window.MC_PAY_ON,'Card payments (Stripe)','Until Stripe is connected, the live site says card payments are not switched on yet, and nothing can be booked or paid for online.')
   +ok(LCH.url==='https://motoringcentral.co.uk','Links in emails go to the main address',LCH.url==null?'Checking…':'Now: '+E(LCH.url||'not set')+'. Claude changes this on launch day, with the Supabase Site URL.')
   +ok(!!(window.MC_RAC&&MC_RAC.uk),'RAC breakdown cover page',window.MC_RAC&&MC_RAC.uk?'The RAC tracking links are in. The page shows on the live site.':'Ready, and hidden on the live site until the RAC approves our Awin application and Claude adds the tracking links.')
-  +ok(false,'Jobs board','Hidden on the live site: it is not yet connected to the real database.')
+  +ok(true,'Jobs board','Shown on the live site (30 Nov 2026). Adverts and applications are kept in the database, the £9.99 + VAT fee is checked against the card payment, and the sample vacancies are left out.')
   +'<p class="note" style="margin:6px 0 0">Also before launch: the solicitor checks the terms and privacy policy, and the test accounts and bookings are removed (Claude has the clean-up ready).</p>';
  var d=document.createElement('div');d.className='card mc-form';d.id='mc-launch';d.innerHTML=h;if(old&&b.contains(old))old.parentNode.replaceChild(d,old);else{var cf=$('mc-coform');if(cf&&b.contains(cf))b.insertBefore(d,cf);else b.appendChild(d)}}
 /* advert approval: every real advert waits for our team (or the automatic checks) before other people see it */

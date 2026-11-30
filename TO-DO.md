@@ -55,8 +55,8 @@ This file has three parts:
   fee, VAT on business top ups, the dealer invoice VAT wording.
 
 ## D. For Claude to build or do (no one else needed)
-- Jobs board: BUILT 30 Nov (see section E, items d and j). It is still hidden on the live site: ask the owner when to
-  show it. Still to try for real on the preview: a partner posting and paying, and an application email arriving.
+- Jobs board: BUILT 30 Nov (see section E, items d and j). SHOWN ON THE LIVE SITE from 30 Nov (owner: "show it now"):
+  the menu links, the partner quick actions and the page guard no longer hide it; an empty board says so. Still to try for real on the preview: a partner posting and paying, and an application email arriving.
 - Fresh business plan PDF once the blanks are filled (job 6).
 - Cookie notice: list the smaller items kept on the device (mc-saved, mc-src, mc-adrev, mc-msg-seen, the tmc- drafts),
   or as the solicitor advises.
@@ -242,7 +242,9 @@ This file has three parts:
   the page, the amount owed goes back through Stripe and the booking is marked refunded. "Mark refunded (done by
   hand)" stays for a booking with no card payment behind it (older test bookings, business bookings paid from a
   balance); the server says so ('no_card_payment') and changes nothing. 7 database cases rolled back, 10 page cases.
-  NOT yet done for real: cancel a test booking and press the button as the owner (needs the owner's sign-in).
+  DONE FOR REAL 30 Nov on the preview as the owner: test lesson 205CFC15 cancelled in Admin (38.00 due), "Refund
+  £38.00 to the card" pressed; page, database (refunded 38.00, booking refunded) and Stripe (refund succeeded, 3800p,
+  booking id in its details) all agree.
   (h) "Book a mobile mechanic to inspect this car / van" on adverts is now a teaser while mobile mechanics are not in
   the launch line-up: "Coming soon: a mobile mechanic to inspect this car before you buy", which opens the coming
   soon box (owner's wish). It turns back into the booking button by itself when 'mobile' is added to MCLAUNCH.LIVE.
