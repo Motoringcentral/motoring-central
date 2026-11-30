@@ -268,6 +268,11 @@ This file has three parts:
 - DONE 29 Nov (chat session): Admin "To do today" now has "Business accounts to check" with a count (new businesses to
   approve plus bank transfers to match; the Money badge counts them too). Migration 20261129a_staff_counts_business
   ALREADY APPLIED. Signed-in customers get a "Business account" link beside "My account" (it was footer only).
+- DONE 30 Nov (evening, phone session): BUSINESS ACCOUNTS CAN NOW BE FOUND (owner: a business customer could not see
+  how to sign up from the customer site; it was only in the footer). "Business accounts" is in the main menu (after
+  For partners) and goes to business.html; Request a demo says under the trade list that a business running vans or
+  cars needs a business account, with the link; the customer "Create your free account" box has the same pointer.
+  Tested on a local copy at phone, tablet and computer widths. NOT built: a demo of the business account itself.
 - DONE 30 Nov (evening, phone session): GETTING AROUND THE PANELS (owner: "navigating through the different panels very
   difficult, not that easy to switch between them"). Admin console: the big title is gone; a bar now stays on screen
   under the site header. Its left button names the page you are on and opens "Go to a page" (every page by section,
