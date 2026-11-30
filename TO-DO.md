@@ -159,6 +159,14 @@ This file has three parts:
   REAL TESTS 30 Nov 12:45 (owner): (4) PASSED: £11.99 refunded on PAY-911FFD05A2, advert shows "Fee refunded".
   (3) PASSED: TEST Second Try Cars saved card 4000 0027 6000 3184 (Stripe's 3-D Secure test box, Complete), pressed
   Pay now, pay_now then pay_confirm 6 seconds apart, PAY-446DB4FC12 paid, adverts back, invoice MC-2026-00003.
+  STRIPE LIVE ACCOUNT (acct ...ZRJO), 30 Nov, done by the owner with guidance: email verified, payments activated,
+  profile reviewed (display name "The Motoring Central", handle motoringcentral), identity verified, and "Confirm
+  your integration choices" done: "You collect payments and pay recipients" (buyers purchase from us, sellers paid
+  out individually, onboarding hosted by Stripe, Express Dashboard, we are responsible for refunds and chargebacks);
+  the owner ticked the responsibilities acknowledgement. NOT DONE ON PURPOSE: "Get your API keys": the live secret
+  key is made on LAUNCH DAY and pasted by the owner straight into Supabase, after the test data clean-up.
+  Still to check in the live account: Set up Connect and Set up payments sections of the Setup guide, the business
+  bank account for payouts, and the live webhook.
   DECIDED 30 Nov: when a YEARLY plan's paid year ends the dealer MOVES TO MONTHLY (as built: £202.80 a month on
   Starter from the saved card, 7-day reminder). The Payment card box now says so plainly for yearly dealers, and
   that they can choose the yearly plan again in the last 30 days of their year.
