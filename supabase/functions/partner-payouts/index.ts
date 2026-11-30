@@ -54,6 +54,19 @@ async function stripe(path: string, method = "GET", body?: Record<string, unknow
   return j;
 }
 
+// Stripe's newer Accounts API (v2): JSON in, JSON out. New platforms must make partner accounts this way.
+const V2 = "2026-11-18.endive";
+async function stripe2(path: string, body: Record<string, unknown>, idem?: string) {
+  const h: Record<string, string> = { Authorization: `Bearer ${SK}`, "Stripe-Version": V2, "Content-Type": "application/json" };
+  if (idem) h["Idempotency-Key"] = idem;
+  let r: Response;
+  try { r = await fetch(`https://api.stripe.com/v2/${path}`, { method: "POST", headers: h, body: JSON.stringify(body) }); }
+  catch (e) { const x: any = new Error("network"); x.network = true; x.cause = e; throw x; }
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) { const e: any = new Error(j?.error?.code || j?.error?.type || "stripe_error"); e.stripe = j?.error || {}; throw e; }
+  return j;
+}
+
 // Ask Stripe about the account and record whether it can be paid.
 async function refresh(partner: string, account: string) {
   const a = await stripe(`accounts/${account}`);
@@ -132,19 +145,29 @@ Deno.serve(async (req) => {
     if (b.action === "onboard") {
       let acct = d.account as string | null;
       if (!acct) {
-        const a = await stripe("accounts", "POST", {
-          country: "GB", email: d.email || undefined,
-          controller: { stripe_dashboard: { type: "express" }, fees: { payer: "application" }, losses: { payments: "application" }, requirement_collection: "stripe" },
-          capabilities: { transfers: { requested: true } },
-          business_profile: { name: d.name || undefined, url: "https://motoringcentral.co.uk", product_description: "Motoring services booked by customers through The Motoring Central" },
-          metadata: { partner_id: uid },
-        }, `partner-acct-${uid}`);
+        // Express page for the partner; we pay Stripe's fees and stand behind the account, as a marketplace does.
+        // Stripe only allows this once the owner has confirmed it in Stripe > Settings > Connect > Platform profile.
+        let a: any;
+        try {
+          a = await stripe2("core/accounts", {
+            contact_email: d.email || undefined, display_name: d.name || undefined, dashboard: "express",
+            identity: { country: "gb" },
+            defaults: { currency: "gbp", responsibilities: { fees_collector: "application", losses_collector: "application" } },
+            configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } } },
+            metadata: { partner_id: uid },
+          }, `partner-acct2-${uid}`);
+        } catch (e) {
+          const c = String((e as any)?.stripe?.code || "");
+          console.error("partner-payouts create", c, String((e as any)?.stripe?.message || ""));
+          if (/liability|requirement_collection|connect_profile|platform_registration|identity_verification|losses_collector|activation_required/.test(c)) return json(req, { error: "owner_setup", code: c });
+          throw e;
+        }
         acct = a.id;
         await admin.rpc("payout_srv_acct_set", { p_partner: uid, p_account: acct, p_submitted: false, p_payouts: false, p_transfers: false, p_bank: null, p_needs: null });
       }
       const o = req.headers.get("origin") || "";
       const base = ORIGINS.includes(o) ? o : ORIGINS[0];
-      const link = await stripe("account_links", "POST", { account: acct, type: "account_onboarding", refresh_url: `${base}/?payouts=again#dashboard`, return_url: `${base}/?payouts=back#dashboard` });
+      const link = await stripe2("core/account_links", { account: acct, use_case: { type: "account_onboarding", account_onboarding: { configurations: ["recipient"], refresh_url: `${base}/?payouts=again#dashboard`, return_url: `${base}/?payouts=back#dashboard` } } });
       return json(req, { url: link.url, test });
     }
     if (b.action === "status") {
@@ -153,7 +176,11 @@ Deno.serve(async (req) => {
     }
     if (b.action === "dashboard") {
       if (!d.account) return json(req, { error: "not_started" });
-      const l = await stripe(`accounts/${d.account}/login_links`, "POST", {});
+      const o = req.headers.get("origin") || "";
+      const base = ORIGINS.includes(o) ? o : ORIGINS[0];
+      let l: any;
+      try { l = await stripe2("core/account_links", { account: d.account, use_case: { type: "account_dashboard", account_dashboard: { configurations: ["recipient"], refresh_url: `${base}/#dashboard`, return_url: `${base}/#dashboard` } } }); }
+      catch (e) { console.error("partner-payouts dashboard v2", String((e as any)?.stripe?.message || e)); l = await stripe(`accounts/${d.account}/login_links`, "POST", {}); }
       return json(req, { url: l.url });
     }
     return json(req, { error: "bad_request" }, 400);

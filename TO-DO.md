@@ -104,6 +104,12 @@ This file has three parts:
   self-billing; confirm on the page; a Stripe Transfer goes from our balance to the partner's Stripe account, the
   line is marked paid with the transfer id and the partner is emailed. A Stripe-paid line cannot be un-paid. A
   partner who is not set up is still paid by bank transfer and "Mark paid".
+  30 Nov, first real try: Stripe REFUSED to make the partner's account. Stripe now makes new platforms use its newer
+  accounts system (Accounts v2), so "partner-payouts" was rewritten for it (v3 deployed). It is still refused with
+  "account_creation_losses_collector_unavailable": the OWNER must first confirm in Stripe > Settings > Connect >
+  Platform profile (sandbox) that the business is a marketplace that pays partners and stands behind their accounts.
+  WAITING FOR THE OWNER to do that; then try "Set up payouts" again as the TEST recovery partner. Not yet proven:
+  the v2 set-up link, reading the account's status, the partner's Stripe page link, a real transfer.
   Tested: 14 database cases rolled back; 17 page cases with stand-ins. NOT YET TESTED FOR REAL: a partner filling in
   Stripe's form, and a real transfer.
   KNOWN LIMITS: (1) the transfer needs money AVAILABLE in our Stripe balance; card payments take days to become
