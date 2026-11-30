@@ -133,6 +133,18 @@ This file has three parts:
   on yet, you will still be paid by bank transfer" instead of "check your connection".
   Tested: 14 database cases rolled back; 17 page cases with stand-ins. NOT YET TESTED FOR REAL: a partner filling in
   Stripe's form, and a real transfer.
+  REAL TESTS 30 Nov (owner typed the cards): declined dealer card 4000 0000 0000 0341 on TEST Second Try Cars: card
+  saved, "Pay now" refused with "The bank declined the card", adverts stayed hidden, two failed payments recorded.
+  Partner job advert: £11.99 PAY-911FFD05A2 taken and the advert went live. STILL TO DO: dealer yearly plan payment.
+  Fixed after that test: a dealer who has cancelled AND has a failed payment was told "adverts stay live until";
+  both places now say the adverts are hidden until the payment is made.
+  JOB ADVERT MINIMUM PAY, 30 Nov (20261130p_job_min_pay.sql APPLIED): an advert cannot be posted or edited with pay
+  below the minimum wage; checked on the page BEFORE the fee is taken and again in the database (pay_too_low).
+  Floor = the lowest rate legal for anyone, £8.00 an hour (rates from 1 April 2026: £12.71 for 21+, £10.85 for 18-20,
+  £8.00 under 18 and apprentices). Per day: £60 full time or apprenticeship, £32 otherwise. Per year: £15,600 full
+  time or apprenticeship. Self-employed is not checked. UPDATE EVERY APRIL in two places: private.job_pay_floor and
+  jobFloor/lowPay in index.html. Not checked: discriminatory wording, unpaid trials, right-to-work wording. The
+  owner's test advert "test driver" (£4 a day) was posted before the rule and is still live.
   PAY EVERYONE, built 30 Nov: with 2 or more partners ready (due, set up with Stripe, self-billing agreed) Weekly
   payouts shows "Pay all N ready partners with Stripe (£total)". It asks first, naming each partner and amount, then
   pays them one after another through the same checked route as the single button. If the balance runs out, or the
