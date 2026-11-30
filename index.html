@@ -5263,7 +5263,7 @@ var PAY={on:false,pk:'',test:true,js:null,stripe:null,els:null,el:null,ref:null,
    that payment in the same step that saves the booking (and falls back to the newest unspent payment if none is sent). */
 window.MCpayRefSet=function(ref){window.MCpayRef=(typeof ref==='string'&&/^PAY-/.test(ref))?ref:null};
 window.MCpayRefTake=function(){var r=window.MCpayRef||null;window.MCpayRef=null;return r};
-window.MCpayErr=function(m){return /payment_|not_paid/.test(String(m||''))?'We could not match your card payment to this booking, so it was not booked. You have not been charged twice. Try again, or contact us and we will sort it out.':''};
+window.MCpayErr=function(m){return /double_booked/.test(String(m||''))?'This vehicle already has that booked, so it was not booked again. If you were charged, the payment is safe: contact us and we will refund it or put it towards another booking.':/payment_|not_paid/.test(String(m||''))?'We could not match your card payment to this booking, so it was not booked. You have not been charged twice. Try again, or contact us and we will sort it out.':''};
 /* what to say about the money when a booking fails after the card was charged */
 window.MCpayKept=function(){return window.MC_PAY_ON?'Your card payment has not been used. Try again and you will not be charged twice for the same booking, or contact us for a refund.':'You have not been charged for it.'};
 window.MCpayState=function(){return {on:PAY.on,test:PAY.test,open:!!cur,ready:!!PAY.els&&!$('py-go').disabled,done:PAY.done,type:PAY.ptype}};
@@ -5335,11 +5335,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&PAY.real&&d
 $('py-3ok').onclick=function(){$('py-3ds').hidden=true;busy(true);setTimeout(function(){ok()},700)};
 $('py-3no').onclick=function(){$('py-3ds').hidden=true;fail('Your bank could not confirm the payment. Try again or use another card.')};
 function amt(sel){var e=document.querySelector(sel);if(!e)return 0;var m=(e.textContent||'').replace(/,/g,'').match(/£\s*([\d.]+)/g);return m?+m[m.length-1].replace(/[£\s]/g,''):0}
+function alertLess(m){var t=document.getElementById('mctoast');if(t){t.textContent=m;t.className='mctoast bad';t.hidden=false;setTimeout(function(){t.hidden=true},9000)}}
 var BK={book:['#tbl tr.t td:last-child','Mechanic, auto electrician or locksmith booking'],mgo:['#mtot','MOT booking'],tgo:['#ttbl tr.t td:last-child','Tyre fitting booking'],vgo:['#vtbl tr.t td:last-child','Valet booking'],rgo:['#rtot','Recovery booking'],ego:['#evc-tot','Mobile EV charging booking'],bgo:['#btbl tr.t td:last-child','Alloy wheel refurbishment']};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;
 if(BK[b.id]){if((b.id==='book'||b.id==='tgo')&&window.MCquotesOnly&&window.MCquotesOnly())return;var u=window.GGuser;if(!u||u.role!=='customer')return;if(PASS[b.id]){delete PASS[b.id];return}
 var a=amt(BK[b.id][0]);if(!(a>0))return;e.preventDefault();e.stopImmediatePropagation();
-window.GGpay({amount:a,desc:BK[b.id][1],sub:b.id==='mgo'&&window.GGmode==='mot'?'Paid to The Motoring Central. This is the official maximum MOT fee for the class, with no extra booking fee. We pay the test centre for your test.':'Paid to The Motoring Central on behalf of your chosen partner. Includes our £9.99 booking fee, of which £1.66 is VAT.',onPaid:function(ref){window.MCpayRefSet(ref);PASS[b.id]=1;b.click()}});return}
+var openPay=function(){window.GGpay({amount:a,desc:BK[b.id][1],sub:b.id==='mgo'&&window.GGmode==='mot'?'Paid to The Motoring Central. This is the official maximum MOT fee for the class, with no extra booking fee. We pay the test centre for your test.':'Paid to The Motoring Central on behalf of your chosen partner. Includes our £9.99 booking fee, of which £1.66 is VAT.',onPaid:function(ref){window.MCpayRefSet(ref);PASS[b.id]=1;b.click()}})};
+/* no double bookings: ask the server before the card is charged (30 Nov 2026) */
+var ck=b.id==='mgo'?(window.GGmode==='mot'?'MOT':''):b.id==='vgo'?'Valet':b.id==='bgo'?'Alloy wheels':'';
+if(ck&&window.MCclash){b.disabled=true;window.MCclash(ck,b.id==='vgo'?'vday':b.id==='bgo'?'baday':'').then(function(msg){b.disabled=false;if(msg){var er=$('tc-'+b.id+'-err');if(er){er.textContent=msg;try{er.scrollIntoView({block:'center'})}catch(x){}}else alertLess(msg);return}openPay()});return}
+openPay();return}
 if(b.dataset.dbook){if(window.MCquotesOnly&&window.MCquotesOnly()){e.preventDefault();e.stopImmediatePropagation();return}var k=b.dataset.dbook,id=k.replace(':','-'),tc=$('dtc-'+id),u2=window.GGuser;if(PASS['d'+k]){delete PASS['d'+k];return}
 if(!tc||!tc.checked)return;if(k.indexOf('trade')!==0&&!(u2&&u2.role==='customer'))return;
 var a2=+(b.textContent.replace(/,/g,'').match(/£([\d.]+)/)||[0,0])[1];if(!(a2>0))return;e.preventDefault();e.stopImmediatePropagation();
@@ -11005,6 +11010,13 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 setInterval(function(){try{pqDraw(false)}catch(e){}},1500);
 
 /* valet and alloy bookings with a real partner: the server works out the price from the partner's rates */
+/* Is this vehicle already booked for this? Answers a sentence to show, or '' to carry on. Never blocks on a fault. */
+window.MCclash=function(kind,dayId){if(!realUser())return Promise.resolve('');var v=window.MCbookingVeh?window.MCbookingVeh():null,reg=v&&v.reg,de=dayId?$(dayId):null,day=de&&/^\d{4}-\d\d-\d\d$/.test(de.value||'')?de.value:null;
+ if(!reg||(kind!=='MOT'&&!day))return Promise.resolve('');
+ var ask=ready.then(function(){return sb.rpc('booking_clash',{p_kind:kind,p_reg:reg,p_day:day})}).then(function(r){var c=r&&!r.error&&r.data;if(!c)return '';
+  var when=new Date(c.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),what=kind==='MOT'?'an MOT':kind==='Valet'?'a valet':'an alloy wheel repair';
+  return (c.reg||reg)+' already has '+what+' booked for '+when+(c.partner?' with '+c.partner:'')+', so it has not been booked again and you have not been charged. To change it, cancel that booking in My account first.'},function(){return ''});
+ return Promise.race([ask,new Promise(function(res){setTimeout(function(){res('')},5000)})])};
 window.MCbookPriced=function(kind,name,opts,text){var id=partnerId(name);if(!realUser()||!id)return;
  ready.then(function(){return sb.rpc('book_priced',{p_kind:kind,p_partner:id,p_opts:opts,p_summary:text,p_vehicle:window.MCbookingVeh?window.MCbookingVeh():null,p_day:/^\d{4}-\d\d-\d\d$/.test(opts.day||'')?opts.day:null,p_ref:window.MCpayRefTake?window.MCpayRefTake():null})}).then(function(r){
   if(r.error)toast((window.MCpayErr&&window.MCpayErr(r.error.message))||(/not_offered/.test(r.error.message)?'That partner does not offer this. Choose another partner.':/partner_unavailable/.test(r.error.message)?'That partner is not taking bookings right now. Choose another.':'Your booking was not saved. Check your connection and try again.'),true)},function(){toast('Your booking was not saved. Check your connection and try again.',true)})};

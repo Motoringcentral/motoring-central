@@ -216,6 +216,12 @@ This file has three parts:
   cases with stand-ins. NOT yet done for real on the preview: a partner posting and paying, and an application email
   arriving. Not built: CV upload, editing an advert, a refund when staff take one down (by hand in Card payments if
   the money was never used; otherwise in Stripe).
+  (e) NO DOUBLE BOOKINGS FOR ORDINARY CUSTOMERS (migration 20261130e_customer_double_booking.sql APPLIED): the same
+  vehicle cannot have a second MOT while one is still to come, or a second valet / alloy repair on the same day.
+  The page asks the server (booking_clash) BEFORE the payment box opens and shows the reason; book_mot and
+  book_priced refuse again ('double_booked') before taking the payment. A fault or no connection never blocks a
+  booking. Business accounts keep their own rule. 11 database checks and 11 page cases; the 32 payment-box cases
+  still pass. Not covered: lessons, recovery and EV (no vehicle/day clash rule), quotes.
   NOTHING NOW TAKES A CARD PAYMENT ON THE PAGE'S WORD where real payments are on, except the sample flows that are
   switched off or hidden (mechanics, tyres, delivery).
   THE NOTES BELOW ARE AS FOUND BEFORE THE DECISION:
