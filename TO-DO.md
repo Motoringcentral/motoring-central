@@ -159,9 +159,9 @@ This file has three parts:
   REAL TESTS 30 Nov 12:45 (owner): (4) PASSED: £11.99 refunded on PAY-911FFD05A2, advert shows "Fee refunded".
   (3) PASSED: TEST Second Try Cars saved card 4000 0027 6000 3184 (Stripe's 3-D Secure test box, Complete), pressed
   Pay now, pay_now then pay_confirm 6 seconds apart, PAY-446DB4FC12 paid, adverts back, invoice MC-2026-00003.
-  OPEN QUESTION FOR THE OWNER: when a YEARLY plan's paid year ends, the site moves the dealer to monthly billing
-  (the page says "next payment of £202.80 is taken automatically on [end of year]"). Renew yearly, go monthly, or
-  ask first?
+  DECIDED 30 Nov: when a YEARLY plan's paid year ends the dealer MOVES TO MONTHLY (as built: £202.80 a month on
+  Starter from the saved card, 7-day reminder). The Payment card box now says so plainly for yearly dealers, and
+  that they can choose the yearly plan again in the last 30 days of their year.
   (5) Job advert wording: before payment the form warns about wording that can exclude people by age, sex, race,
       religion, disability or family, and about unpaid work. A warning only: pressing the button again posts it as
       written (some jobs have a genuine reason; the employer is responsible). The database does not check wording.
