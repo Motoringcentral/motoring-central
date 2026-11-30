@@ -165,8 +165,11 @@ This file has three parts:
   out individually, onboarding hosted by Stripe, Express Dashboard, we are responsible for refunds and chargebacks);
   the owner ticked the responsibilities acknowledgement. NOT DONE ON PURPOSE: "Get your API keys": the live secret
   key is made on LAUNCH DAY and pasted by the owner straight into Supabase, after the test data clean-up.
-  Still to check in the live account: Set up Connect and Set up payments sections of the Setup guide, the business
-  bank account for payouts, and the live webhook.
+  Checked 30 Nov: "Choose your business model" ticked in the live account; a GBP bank account (Monzo, ending 1100)
+  is linked as the default for payouts; GBP is the default settlement currency. The "Set up payments" steps and the
+  two Connect tour steps are not needed (the site has its own checkout). OWNER TO CONFIRM the Monzo account is the
+  COMPANY's business account. LEFT FOR LAUNCH DAY: live API keys into Supabase (owner pastes them), the live
+  webhook, then one small real payment and refund.
   DECIDED 30 Nov: when a YEARLY plan's paid year ends the dealer MOVES TO MONTHLY (as built: £202.80 a month on
   Starter from the saved card, 7-day reminder). The Payment card box now says so plainly for yearly dealers, and
   that they can choose the yearly plan again in the last 30 days of their year.
