@@ -496,6 +496,31 @@ This file has three parts:
 
 # PART 2: THE CURRENT HANDOVER
 
+## HANDOVER FROM THE PHONE SESSION: REF TMC-UPD-20261130-B (30 Nov 2026, 21:15, for the session on the iPad)
+If the owner gives you the reference TMC-UPD-20261130-B, this section is the brief: read it, then carry on. The older
+handover below (TMC-UPD-20261128-A) still holds for the standing rules.
+Start: pull the latest main (c1cb23a or later). Everything is pushed and on the preview. Tell the owner the preview
+link after every update: https://preview.motoringcentral.co.uk
+The owner is on the train back to London (patchy signal, a couple of hours), now on an iPad. He is a novice: plain
+language, one step at a time.
+Done this evening (details in PART 3, the two "DONE 30 Nov (evening, phone session)" notes):
+1. Getting around the panels: Admin console has a bar that stays on screen ("Go to a page" menu + "To do"); partner
+   and dealer dashboard tabs stay on screen; staff menu has Business accounts and Customer site.
+2. Business accounts can be found: main menu, a pointer on Request a demo, a pointer in the customer sign-up box.
+Both tested only on a local copy with the sample accounts (no log-in needed: serve the files to a test browser and use
+window.GGsetUser with a user from GGusers, e.g. admin@demo.com, dealer@demo.com). NOT yet seen signed in on the preview.
+Waiting on the owner:
+- To look at the Admin console and a dashboard on the preview and say if anything is still awkward to get around.
+- Asked, not answered: build a DEMO of the business account (try a sample one before opening), or is the explainer
+  page (business.html) enough for now?
+Next jobs, in the order agreed tonight:
+- Dealer feature tests with the owner signed in as a dealer (PART 1, section D: spreadsheet upload, stock feed,
+  showroom and embed, trade listings, PDI, changing plan), then the dealer yearly plan payment.
+- Partner outreach emails for dealers and MOT stations (drafts for the owner to read; nothing is to be sent).
+On hold: repairs pricing and the repair subscription, until John at Euro Car Parts replies about what ECP can offer.
+If he is slow, launch with the current line-up and build mechanics and garages in the background.
+Not touched tonight: My account (customers) and the inside of business.html.
+
 ## HANDOVER FROM THE PC SESSION: REF TMC-UPD-20261128-A (28 Nov 2026, for the session on the train)
 If the owner gives you the reference TMC-UPD-20261128-A, this section is the brief: read it all, then carry on.
 Everything from the PC session is pushed and live on the preview. Done today (details in the sections below and in
