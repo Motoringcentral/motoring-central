@@ -55,19 +55,28 @@ This file has three parts:
   fee, VAT on business top ups, the dealer invoice VAT wording.
 
 ## D. For Claude to build or do (no one else needed)
-- Jobs board onto the database (job 9). Hidden on the live site until built. The £9.99 advert waits for Stripe.
+- Jobs board: BUILT 30 Nov (see section E, items d and j). It is still hidden on the live site: ask the owner when to
+  show it. Still to try for real on the preview: a partner posting and paying, and an application email arriving.
 - Fresh business plan PDF once the blanks are filled (job 6).
 - Cookie notice: list the smaller items kept on the device (mc-saved, mc-src, mc-adrev, mc-msg-seen, the tmc- drafts),
   or as the solicitor advises.
 - Test the dealer features not yet tested with a dealer account: spreadsheet upload, stock feed, showroom page and
   website embed, trade listings, PDI, changing plan. Tyres partner dashboard not tested. (older note)
-- Driving lessons: buying an intensive course was not run in a test. (older note)
+- Driving lessons: an intensive course and a lesson from a block were both run on the preview on 30 Nov (section E, f).
 - Check by eye: the logo on a printed dealer invoice. (older note)
 - Guided check: paid diagnostic as the fallback everywhere; the repair price sent, approved and paid on the site
   after a diagnostic; more fixed prices. (see "2. Guided check")
 - Customer intro video, next time it is re-made: add "book any time, even when the garage is closed".
 - Emails later: new quote requests near a partner, saved-search and price-drop alerts, weekly payout statement,
-  unsubscribe link for marketing emails. Changing account details (name, phone, email).
+  unsubscribe link for marketing emails. (Changing account details is built: "Your details" in My account.)
+- WAITING FOR THE OWNER'S ANSWER (asked 30 Nov): dealer monthly plans (a saved card charged automatically, which
+  Claude recommends and the trial email already promises, or a "pay this month" button), what happens when a dealer
+  misses a payment (suggested: 7 days' grace with reminders, then adverts hidden); and partner payouts (Stripe Connect,
+  about £2 a partner a month plus 0.25% + 10p a payout, or weekly bank transfer by hand, which Claude recommends for
+  launch). Nothing is built for either until he says.
+- Vehicle delivery needs rebuilding on the real recovery partners before it is offered again (section E, c).
+- Database security check run 30 Nov after the night's changes: nothing new of concern. The functions visitors can
+  call are the intended ones (jobs_live, job_apply and the older public ones); the refund functions are server-only.
 - Smaller ideas: see "3. Smaller ideas, not done yet" and FUTURE PROJECTS.
 - If Vercel storage becomes a problem again: move the six videos out of the publish.
 
