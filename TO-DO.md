@@ -167,8 +167,8 @@ This file has three parts:
   key is made on LAUNCH DAY and pasted by the owner straight into Supabase, after the test data clean-up.
   Checked 30 Nov: "Choose your business model" ticked in the live account; a GBP bank account (Monzo, ending 1100)
   is linked as the default for payouts; GBP is the default settlement currency. The "Set up payments" steps and the
-  two Connect tour steps are not needed (the site has its own checkout). OWNER TO CONFIRM the Monzo account is the
-  COMPANY's business account. LEFT FOR LAUNCH DAY: live API keys into Supabase (owner pastes them), the live
+  two Connect tour steps are not needed (the site has its own checkout). The owner CONFIRMED 30 Nov that the Monzo account is
+  the company's own business account. LEFT FOR LAUNCH DAY: live API keys into Supabase (owner pastes them), the live
   webhook, then one small real payment and refund.
   DECIDED 30 Nov: when a YEARLY plan's paid year ends the dealer MOVES TO MONTHLY (as built: £202.80 a month on
   Starter from the saved card, 7-day reminder). The Payment card box now says so plainly for yearly dealers, and
