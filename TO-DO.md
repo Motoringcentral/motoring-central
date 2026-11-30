@@ -93,7 +93,14 @@ This file has three parts:
   Then "Change card" on the cards-only form saved it as "Visa ending 4242 (expires 12/34)" with no second charge.
   NOT YET TESTED FOR REAL: a declined card (Stripe test card 4000 0000 0000 0341 saves but declines when charged).
   Left in the Stripe sandbox by the attempt: two empty test customers named "(billing test)". Harmless.
-  Not built: a VAT invoice for the monthly fee (ask the accountant), 3-D Secure on "Pay now" (a card whose bank
+  DEALER INVOICES, built 30 Nov (20261130n_dealer_invoices.sql APPLIED): every paid plan payment (monthly, and the
+  yearly plan) gets a number in order, MC-2026-00001, given when the payment is taken (private.dealer_invoices).
+  Dealer: Set-up > Plan and billing > "Your invoices" > Print. It prints "VAT invoice" (net, VAT at 20%, total, our
+  VAT number, tax point) ONLY once the VAT number is in Company details; until then it prints "Receipt" with the
+  total and "This is a receipt, not a VAT invoice". ACCOUNTANT to check the wording, and what to issue when a plan
+  payment is refunded (the invoice just shows "Refunded £x"; no credit note is made). Staff cannot see or reprint a
+  dealer's invoices from Admin yet. Tested: 9 page cases (/tmp/pw/inv.py) and a rolled-back database check.
+  Still not built: 3-D Secure on "Pay now" (a card whose bank
   insists on it is refused with a clear message), a note of the failure on the Admin partner list.
 - PARTNER PAYOUTS THROUGH STRIPE: BUILT 30 Nov (owner chose Stripe, and to absorb Stripe's cost: about £2 a partner
   a month plus 0.25% + 10p a payout, nothing taken from partners). Migration 20261130k_stripe_payouts.sql APPLIED,
@@ -126,6 +133,11 @@ This file has three parts:
   on yet, you will still be paid by bank transfer" instead of "check your connection".
   Tested: 14 database cases rolled back; 17 page cases with stand-ins. NOT YET TESTED FOR REAL: a partner filling in
   Stripe's form, and a real transfer.
+  PAY EVERYONE, built 30 Nov: with 2 or more partners ready (due, set up with Stripe, self-billing agreed) Weekly
+  payouts shows "Pay all N ready partners with Stripe (£total)". It asks first, naming each partner and amount, then
+  pays them one after another through the same checked route as the single button. If the balance runs out, or the
+  connection or sign-in fails, it stops and says who was paid and who was not. On hold, not set up, or not agreed:
+  left out. Tested with stand-ins (17 cases, /tmp/pw/payall.py); not yet pressed for real.
   KNOWN LIMITS: (1) the transfer needs money AVAILABLE in our Stripe balance; card payments take days to become
   available, and in the sandbox the balance is all "pending", so a test transfer will be refused with a clear
   message unless a payment is first made with Stripe's instant-funds test card 4000 0000 0000 0077. (2) Paying is one
@@ -199,7 +211,8 @@ This file has three parts:
   (2) Premium upgrade: PAY-B78FF9869C £14.99 paid and spent on "Premium advert", premium until 13 Dec (14 days).
   Adverts 100044 and 100056 are both test adverts for the same van, still waiting for approval.
   FOUND IN THAT TEST AND FIXED the same night (index.html, business.html; tested with stand-ins, see below):
-  - Stripe Link is on. A returning customer sees a saved card with its own "Confirm" button and a text-message code;
+  - Stripe Link is on, and STAYS ON for one-off payments (owner decided 30 Nov). Dealer card saving stays cards-only.
+    Stripe Link: A returning customer sees a saved card with its own "Confirm" button and a text-message code;
     pressing our Pay button first gave "Please select a payment method". The payment box now says what to do, keeps
     Stripe's own message for a half-typed card, and explains a card form that fails to load or is slow (12 seconds).
     window.MCpayState() shows the box's state for testing. In the sandbox the Link code is any 6 digits (not 000001-3).
