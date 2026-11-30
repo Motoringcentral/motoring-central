@@ -5201,7 +5201,11 @@ if(!a||!c){var s=(town+'|'+pc).toUpperCase(),h=0;for(var i=0;i<s.length;i++)h=(h
 var R=3959,r=Math.PI/180,dl=(c[0]-a[0])*r,dg=(c[1]-a[1])*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a[0]*r)*Math.cos(c[0]*r)*Math.sin(dg/2)*Math.sin(dg/2),d=2*R*Math.asin(Math.sqrt(x));
 return Math.max(5,Math.round(d*1.25))}
 function days(){var o=[],d=new Date();for(var i=1;i<=7;i++){d.setDate(d.getDate()+1);if(d.getDay()===0){i--;continue}o.push(d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))}return o}
-function draw(el){var key=el.getAttribute('data-dlv'),x=veh(key);if(!x){el.innerHTML='';return}var s=ST[key]||(ST[key]={open:false,pc:'',nr:x.nonrun,day:'',q:null,pick:null,done:''});
+/* Delivery is a sample service (sample partners and prices), so it is not offered wherever real card payments are on,
+   or on the live site, until it is built on the real recovery partners. */
+function dOff(){return !!(window.MCquotesOnly&&window.MCquotesOnly())}
+setInterval(function(){if(!dOff())return;[].forEach.call(document.querySelectorAll('.dlv'),function(el){if(el.innerHTML!=='')el.innerHTML=''})},1500);
+function draw(el){var key=el.getAttribute('data-dlv'),x=veh(key);if(!x||dOff()){el.innerHTML='';return}var s=ST[key]||(ST[key]={open:false,pc:'',nr:x.nonrun,day:'',q:null,pick:null,done:''});
 var u=user(),id=key.replace(':','-');
 var h='<div class="dlvbox"><div class="dlvh"><div><b>Need it delivered?</b><small>Book a recovery partner to bring this '+(x.van?'van':'car')+' to you on a transporter.</small></div>'+(s.open?'':'<button type="button" class="dbtn" data-dopen="'+key+'">Get delivery quotes</button>')+'</div>';
 if(s.done){el.innerHTML=h+'<p class="dok" role="status">'+H(s.done)+'</p></div>';return}
@@ -5335,7 +5339,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 if(BK[b.id]){if((b.id==='book'||b.id==='tgo')&&window.MCquotesOnly&&window.MCquotesOnly())return;var u=window.GGuser;if(!u||u.role!=='customer')return;if(PASS[b.id]){delete PASS[b.id];return}
 var a=amt(BK[b.id][0]);if(!(a>0))return;e.preventDefault();e.stopImmediatePropagation();
 window.GGpay({amount:a,desc:BK[b.id][1],sub:b.id==='mgo'&&window.GGmode==='mot'?'Paid to The Motoring Central. This is the official maximum MOT fee for the class, with no extra booking fee. We pay the test centre for your test.':'Paid to The Motoring Central on behalf of your chosen partner. Includes our £9.99 booking fee, of which £1.66 is VAT.',onPaid:function(ref){window.MCpayRefSet(ref);PASS[b.id]=1;b.click()}});return}
-if(b.dataset.dbook){var k=b.dataset.dbook,id=k.replace(':','-'),tc=$('dtc-'+id),u2=window.GGuser;if(PASS['d'+k]){delete PASS['d'+k];return}
+if(b.dataset.dbook){if(window.MCquotesOnly&&window.MCquotesOnly()){e.preventDefault();e.stopImmediatePropagation();return}var k=b.dataset.dbook,id=k.replace(':','-'),tc=$('dtc-'+id),u2=window.GGuser;if(PASS['d'+k]){delete PASS['d'+k];return}
 if(!tc||!tc.checked)return;if(k.indexOf('trade')!==0&&!(u2&&u2.role==='customer'))return;
 var a2=+(b.textContent.replace(/,/g,'').match(/£([\d.]+)/)||[0,0])[1];if(!(a2>0))return;e.preventDefault();e.stopImmediatePropagation();
 window.GGpay({amount:a2,desc:'Vehicle delivery',sub:'Paid to The Motoring Central on behalf of the recovery partner. Includes our £9.99 booking fee, of which £1.66 is VAT.',onPaid:function(){PASS['d'+k]=1;var bb=document.querySelector('[data-dbook="'+k+'"]');if(bb)bb.click()}})}},true);

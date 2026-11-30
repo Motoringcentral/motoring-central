@@ -201,7 +201,12 @@ This file has three parts:
   when payments are off). NOTE: mobile mechanics, garage repairs and tyres are not in the launch line-up
   (MCLAUNCH.LIVE), so customers get "coming soon" for them today; this is ready for when they are switched on.
   No approved mobile mechanic or tyre fitter exists yet, so not tried end to end on the preview.
-  STILL TO DO: vehicle delivery (is reachable today from car adverts), then the jobs board.
+  (c) Vehicle delivery ("Need it delivered?" on car, van and trade adverts) used sample partners and made-up prices
+  and miles, yet took a card payment. It is now not shown wherever real card payments are on, or on the live site,
+  and its Book button cannot start a payment there (tested both ways with a stand-in). To bring back as a real
+  service it should be built on the real recovery partners and their server prices (like the roadside booking).
+  ALSO NOTED: "Book a mobile mechanic to inspect this car" on adverts only goes to the home page.
+  STILL TO DO: the jobs board (move into Supabase, then check the advert fee).
   THE NOTES BELOW ARE AS FOUND BEFORE THE DECISION:
   - Mechanic ("Book"), tyre and vehicle delivery bookings: the page takes the card payment, then saves only a note
     (kind, service, summary: a customer cannot write a price or "paid" to the database, which is right). So the money
