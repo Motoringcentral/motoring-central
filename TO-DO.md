@@ -222,6 +222,12 @@ This file has three parts:
   book_priced refuse again ('double_booked') before taking the payment. A fault or no connection never blocks a
   booking. Business accounts keep their own rule. 11 database checks and 11 page cases; the 32 payment-box cases
   still pass. Not covered: lessons, recovery and EV (no vehicle/day clash rule), quotes.
+  (f) TESTED LIVE ON THE PREVIEW 30 Nov as the Sky test customer, Stripe test mode:
+  - A lesson from a block: My account > "Book next lesson", 1.5 hours on Wed 2 Dec 11:00. No payment box opened,
+    hours went 9 to 7.5, booking 4588EC8A (54.15 of the block's value, partner 47.65, ours 6.50). The instructor's
+    diary then hid 10:00 to 12:30 that day.
+  - An intensive course: "Intensive week, 30 hours" 1,050.00 paid (PAY-BDA1CFC59F, fully used), first lesson 2 hours
+    Fri 4 Dec 09:00, booking C331C5BA, 28 hours left. No payment is left unused.
   NOTHING NOW TAKES A CARD PAYMENT ON THE PAGE'S WORD where real payments are on, except the sample flows that are
   switched off or hidden (mechanics, tyres, delivery).
   THE NOTES BELOW ARE AS FOUND BEFORE THE DECISION:
