@@ -79,7 +79,8 @@ This file has three parts:
   (dl-err) was also the lessons page's, so a dealer's sign-up mistakes were written where they could not be seen;
   the lessons one is now dls-err. OTHER REPEATED IDS TO CHECK ONE DAY (may be harmless, in either/or templates):
   st-err, unl-err, rs-doc1..3, rs-exp1..3, rs-idtype, rs-err, rs-go, pm-ta, pm-err, iv-err, iv-why, mc-rsp, mc-pay.
-  NOT YET SEEN by the owner after these fixes; (2) save a premises
+  SEEN WORKING by the owner 30 Nov 22:08: "Saved. Buyers can now book delivery from your adverts" (TEST Trial
+  Motors Gravesend now has a premises postcode). The buyer's half is next; (2) save a premises
   postcode under "Delivery to buyers", then a buyer books and pays for a delivery; (3) a trade listing over the 5
   free ones, to see the fee charged; (4) post and pay for a job advert, and apply to it with a real CV file.
   Tyres partner dashboard not tested. (older note)
