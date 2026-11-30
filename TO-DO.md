@@ -239,6 +239,9 @@ This file has three parts:
   soon box (owner's wish). It turns back into the booking button by itself when 'mobile' is added to MCLAUNCH.LIVE.
   (i) The date-and-time stamps drawn by dt() (Admin lists, partner pages, My account stamps) are now UK time on any
   device. Reviews now find the partner on 'Mechanic' and 'Tyres' quote bookings.
+  (j) Job adverts can be edited by their owner (migration 20261130g_job_edit.sql APPLIED): "Edit this advert" opens
+  the form filled in, "Save changes" needs no payment and the closing date stays. 4 database cases, 5 more page cases
+  (26 in all for the jobs page).
   NOTHING NOW TAKES A CARD PAYMENT ON THE PAGE'S WORD where real payments are on, except the sample flows that are
   switched off or hidden (mechanics, tyres, delivery).
   THE NOTES BELOW ARE AS FOUND BEFORE THE DECISION:
