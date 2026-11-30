@@ -69,11 +69,29 @@ This file has three parts:
 - Customer intro video, next time it is re-made: add "book any time, even when the garage is closed".
 - Emails later: new quote requests near a partner, saved-search and price-drop alerts, weekly payout statement,
   unsubscribe link for marketing emails. (Changing account details is built: "Your details" in My account.)
-- WAITING FOR THE OWNER'S ANSWER (asked 30 Nov): dealer monthly plans (a saved card charged automatically, which
-  Claude recommends and the trial email already promises, or a "pay this month" button), what happens when a dealer
-  misses a payment (suggested: 7 days' grace with reminders, then adverts hidden); and partner payouts (Stripe Connect,
-  about £2 a partner a month plus 0.25% + 10p a payout, or weekly bank transfer by hand, which Claude recommends for
-  launch). Nothing is built for either until he says.
+- DEALER MONTHLY PLANS: BUILT AND SWITCHED ON 30 Nov, to the owner's rules (no grace; a reminder 7 days before each
+  payment; the card is charged on the day; if it fails the adverts are hidden until it is paid). Migration
+  20261130h_dealer_monthly_billing.sql APPLIED, function "dealer-billing" DEPLOYED v1, switch app_settings
+  "dealer_billing" ON, morning run 06:10 UTC (pg_cron "dealer-billing").
+  How: the dealer saves a card in Set-up > Plan and billing (Stripe's own form; we keep only brand, last 4, expiry in
+  private.dealer_cards). Each morning whoever is due (end of trial, or end of the paid month or year) is charged the
+  plan price + VAT off-session. Paid: paid_until moves on a month, receipt email, and it shows in Admin > Card
+  payments. Failed or no card: partners.pay_failed_at is set, the dealer and the owners are emailed, and the public
+  rule on adverts hides that dealer's adverts (nothing deleted). The dashboard then shows "Payment needed" with
+  "Pay now" / "Change card"; paying clears it and the month runs from that day. A cancelled membership's adverts are
+  also hidden after its end date (this was missing before). The 7-day reminder (the daily 09:20 job) now covers every
+  payment, says which card will be charged, or asks for one.
+  Tested: 14 database cases rolled back; 15 dashboard cases with stand-ins; and the morning run for real on the
+  preview: the two lapsed TEST dealers (no card) were marked failed, emailed, and dropped off the due list.
+  NOT YET TESTED FOR REAL: saving a card on the dashboard and a successful or declined charge (needs a dealer signed
+  in and Stripe's test card typed in; the Stripe tool here cannot attach a test card). To try: sign in as "TEST Trial
+  Motors Gravesend", Set-up > Plan and billing, Add a payment card, test card 4242 4242 4242 4242: it should save,
+  take 202.80 at once (test mode) and bring the adverts back.
+  Left in the Stripe sandbox by the attempt: two empty test customers named "(billing test)". Harmless.
+  Not built: a VAT invoice for the monthly fee (ask the accountant), 3-D Secure on "Pay now" (a card whose bank
+  insists on it is refused with a clear message), a note of the failure on the Admin partner list.
+- WAITING FOR THE OWNER'S ANSWER: partner payouts (Stripe Connect, about £2 a partner a month plus 0.25% + 10p a
+  payout, or weekly bank transfer by hand, which Claude recommends for launch). He will decide next time.
 - Vehicle delivery needs rebuilding on the real recovery partners before it is offered again (section E, c).
 - Database security check run 30 Nov after the night's changes: nothing new of concern. The functions visitors can
   call are the intended ones (jobs_live, job_apply and the older public ones); the refund functions are server-only.
