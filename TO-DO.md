@@ -531,6 +531,50 @@ This file has three parts:
 
 # PART 2: THE CURRENT HANDOVER
 
+## HANDOVER FROM THE IPAD SESSION: REF TMC-UPD-20261130-C (30 Nov 2026, 22:40, for the session on the PC)
+If the owner gives you the reference TMC-UPD-20261130-C, this section is the brief: read it, then carry on. The older
+handovers below still hold for the standing rules. Start: pull the latest main. Everything is pushed and on the
+preview. Tell the owner the preview link after every update: https://preview.motoringcentral.co.uk
+FIRST JOB ON THE PC: DEPLOY THE "roadside" FUNCTION. supabase/functions/roadside/index.ts has the owner's new rule
+written in it (vehicle delivery from a dealer is on a trailer or flatbed only: CARRY list, opt.deliver) but it is NOT
+DEPLOYED. First check the deployed copy matches the repo's apart from that change, and keep its verify_jwt setting.
+Then test on a TEST Trial Motors Gravesend advert (it has premises postcode DA12 1AA), delivering to ME1 1AA: TEST
+Recovery Dartford should now show at its beavertail price (about £92.50), VIMS CARS at £88.00, TEST Two Step Recovery
+not at all (no trucks listed). Until the deploy the page hides every price whose truck is not a trailer or flatbed,
+so only VIMS CARS shows. Detail: PART 1, section D, the "Dealer features" item.
+Done this evening on the iPad (detail in PART 1, sections A and D):
+1. Outreach emails drafted for dealers and MOT stations: Claude document "The Motoring Central: partner outreach
+   emails (drafts)". NOTHING SENT.
+2. Business account selling pitch: pitch/The-Motoring-Central-Business-Accounts.pdf (node business-accounts.js). It
+   has no screenshot of the account yet: add one from the PC (business.html?demo=1 works and is the sample account).
+3. OWNER DECIDED: £0 booking fee on business account jobs ("we will earn on % of jobs"). Database setting, page,
+   sample account and pitch all say so (migration 20261130u ALREADY APPLIED). Seen live in the sample account.
+4. Dealer tests with the owner signed in (TEST Trial Motors Gravesend, Stripe test card): yearly plan paid for real
+   (£1,825.20); delivery postcode saved; a buyer booked and paid for a delivery (booking 44A81C5A, £82.99).
+5. Faults found by those tests and fixed: the plan tile wording for a dealer who has paid a year; "Delivery to
+   buyers" was on the wrong dashboard tab; its postcode box shared an id with the driving lessons page and saved
+   nothing; the dealer join form's error line shared an id with the lessons page, so sign-up mistakes were not shown;
+   the delivery job said "multi-storey car park".
+6. OWNER DECIDED: delivery from a dealer is trailer or flatbed only, never a spectacle lift (see FIRST JOB). The time
+   being saved an hour early when booking from France is not an issue for him.
+7. The old line asking for dealer feature tests was out of date: all were done on 26 Nov. It is corrected.
+Waiting on the owner:
+- Delivery prices: show each one with the £9.99 booking fee already in it? (asked twice, not answered; compulsory
+  fees belong in the first price shown, solicitor to confirm.)
+- The pitch, before it goes to anyone: "starting in London and Kent", £0 to open and £0 a month, and that the company
+  card is offered (business.html's explainer still says the card is "coming soon").
+- Outreach emails: to read them; launch date or "London and Kent first" in them; and to ask the solicitor who may be
+  emailed without asking first (limited companies and sole traders are treated differently).
+- To look at the Admin console and a dashboard on the preview and say if anything is still awkward (from handover B).
+Next jobs:
+- The two dealer tests left, owner signed in: a trade listing over the 5 free ones (is the fee charged?), and a job
+  advert posted and paid for, then applied to with a real CV file.
+- Check the other repeated ids in index.html (listed under "Dealer features" in section D).
+- Not checked in a browser tonight: a full business valet price coming back from the server with a £0 fee (the
+  setting is saved and the server reads 0; the database connection dropped during the end-to-end check).
+On hold: repairs pricing and the repair subscription, until John at Euro Car Parts replies.
+Test bookings left in the system from tonight: delivery 44A81C5A (spectacle lift, made before the new rule).
+
 ## HANDOVER FROM THE PHONE SESSION: REF TMC-UPD-20261130-B (30 Nov 2026, 21:15, for the session on the iPad)
 If the owner gives you the reference TMC-UPD-20261130-B, this section is the brief: read it, then carry on. The older
 handover below (TMC-UPD-20261128-A) still holds for the standing rules.
