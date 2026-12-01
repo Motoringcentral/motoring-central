@@ -551,6 +551,10 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   prices plus the booking fee, with a line-by-line price. Rim size comes from the registration. Out-of-hours call-out
   is used automatically; garages only take bookings in their hours. Sizes nobody near has priced go to fixed quotes.
 - Server: migrations 20261201h and 20261201i (private.tyre_price is the same sum as the page; tested).
+- Exact tyre sizes (20261201j, 20261201k): drivers give the full size (205/55 R16 91V), filled from the reg; the server
+  refuses a new-tyre booking without it. Fitters can price exact sizes (34 common sizes listed, "Add size", or a CSV
+  upload with a template); public.tyre_size_prices. A booking uses the exact-size price, else the rim-size price.
+- Later (option 3): live prices from tyre wholesalers' trade feeds, with the fitter's markup.
 - Still to do: real tyre fitter sign-up test on a phone; the tyre fitter video script (tools/video/NEW-SCRIPTS.md, no. 6)
   needs rewording for instant new-tyre booking.
 
