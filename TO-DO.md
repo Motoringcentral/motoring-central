@@ -542,6 +542,13 @@ CAPTIONS ARE OFF for now (the .vtt files are still in video/). Before putting th
 STILL NO VIDEO for mechanics, garages, auto electricians, valeters, body shops and tyre fitters: OWNER TO DECIDE (one
 video for all of them, or one each). Tools are in tools/video (voice model and fonts need downloading again).
 
+## DONE 1 Dec 2026 (night): test adverts cleared for real dealers (owner's choice)
+- All 7 live adverts made while testing were marked removed (TEST Dealer Dartford, TEST Trial Motors Gravesend, VIMS CARS,
+  and a private-seller Transit). Nothing was erased: each has review_note "Test advert taken down before launch".
+- VIMS CARS (a test account) gave back founding dealer place #1: all 30 founding dealer places are free again.
+- Kept on purpose: the TEST partner accounts (for logging in to test), and the built-in sample cars, vans and partners on
+  the preview address (they are hidden automatically on motoringcentral.co.uk).
+
 ## DONE 1 Dec 2026 (late, cloud session): tyre fitters, mobile and garage, with a full price list
 - Sign-up: fitters choose mobile, at their garage, or both; garage address and the garage on a map; number of vans;
   call-out in working hours and out of hours; working hours and days; fitting, balancing, valve and disposal per tyre;
