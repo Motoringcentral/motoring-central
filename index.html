@@ -7308,7 +7308,11 @@ window.MCjobs=function(u){if(!u||u.role==='customer'||u.role==='admin'||u.role==
   '<div class="jcar">'+(v.reg?'<span class="jplate">'+esc(v.reg)+'</span>':'<span class="jplate">No reg</span>')+esc([v.make,v.model].filter(Boolean).join(' '))+(v.col?', '+esc(v.col):'')+'</div></div><span class="jst '+b.status+'">'+STL[b.status]+'</span></div>'+
   '<div class="jact">'+(ins?'<button type="button" class="jbig ok" data-hubinsp="'+b.t+'">✓ Inspected at '+esc(ins.time)+' · '+(ins.dmg?ins.dmg+' damage marked':'no damage')+' · open again</button>':(b.status==='done'?'':'<button type="button" class="jbig" data-hubinsp="'+b.t+'">📋 Start vehicle inspection</button>'))+
   (canSvc&&(b.kind==='Mechanic'||b.kind==='MOT')&&/service/i.test(String(b.svc||b.text||''))&&!/^MOT/.test(String(b.svc||''))?(SV[j]?'<button type="button" class="jbig ok" data-hubsvc="'+b.t+'">✓ '+esc(SV[j].level)+' service sheet saved at '+esc(SV[j].time)+(SV[j].urg?' · '+SV[j].urg+' urgent':'')+' · open again</button>':(b.status==='done'?'':'<button type="button" class="jbig" data-hubsvc="'+b.t+'">🔧 Start service sheet</button>')):'')+
-  (nx?'<button type="button" class="btn sm" data-hubst="'+b.t+':'+nx[0]+'">'+nx[1]+'</button>':'')+(b.demo?'':'<button type="button" class="btn sm ghost" data-hubchat="'+b.t+'">Message</button>')+'</div></div>'}
+  (nx?'<button type="button" class="btn sm" data-hubst="'+b.t+':'+nx[0]+'">'+nx[1]+'</button>':'')+
+  /* directions to the customer's pin or address, and a call button (1 Dec 2026) */
+  (b.nav&&b.status!=='done'?'<a class="btn sm" href="'+esc(b.nav)+'" target="_blank" rel="noopener">&#128205; Navigate</a>':'')+
+  (b.phone&&b.status!=='done'?'<a class="btn sm ghost" href="tel:'+esc(String(b.phone).replace(/[^\d+]/g,''))+'">Call '+esc(b.phone)+'</a>':'')+
+  (b.demo?'':'<button type="button" class="btn sm ghost" data-hubchat="'+b.t+'">Message</button>')+'</div></div>'}
  var h='<div class="card" id="mc-jobs"><div class="jh"><h2>Your booked jobs</h2><span class="jcount">'+open.length+' to do</span></div><p class="note" style="margin:6px 0 0">Tap <b>Start vehicle inspection</b> when you arrive. The job, customer and car details fill in for you.</p><div class="jl">';
  h+=open.length?open.map(row).join(''):'<div class="jempty">No booked jobs right now. New bookings appear here straight away.</div>';
  h+='</div>';if(fin.length)h+='<details class="jmore"><summary>Completed jobs ('+fin.length+')</summary><div class="jl">'+fin.map(row).join('')+'</div></details>';
