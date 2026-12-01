@@ -17,7 +17,9 @@ pre{white-space:pre-wrap;background:#fff;color:#0B1C35;padding:10px;border-radiu
 <pre id="out">Starting…</pre>
 <script>
 (function(){var out=document.getElementById('out'),L=[],t0=Date.now();
- function log(s){L.push(((Date.now()-t0)/1000).toFixed(1)+'s '+s);out.textContent=info()+'\n\n'+L.slice(-40).join('\n')}
+ function log(s){L.push(((Date.now()-t0)/1000).toFixed(1)+'s '+s);out.textContent=info()+'\n\n'+L.slice(-40).join('\n');if(typeof send==='function')send()}
+ /* the same lines go to our log, so the team can read them without a screenshot */
+ var sentT=null;function send(){clearTimeout(sentT);sentT=setTimeout(function(){try{fetch('https://hctboldpuyztugpwexdy.supabase.co/rest/v1/rpc/log_client_event',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_RbxYYgru3tOZZuwC5w6OcA_4alE1zBf',Authorization:'Bearer sb_publishable_RbxYYgru3tOZZuwC5w6OcA_4alE1zBf'},body:JSON.stringify({p_kind:'video_check',p_page:'/video-check.html',p_ua:navigator.userAgent,p_detail:{lines:L.slice(-40),mp4:document.createElement('video').canPlayType('video/mp4')}})})}catch(e){}},2500)}
  function info(){var v=document.createElement('video');return 'Browser: '+navigator.userAgent+'\nCan play mp4: "'+v.canPlayType('video/mp4')+'"; H.264 High + AAC: "'+v.canPlayType('video/mp4; codecs="avc1.64001F, mp4a.40.2"')+'"\nLow power / data saver hints: '+(navigator.connection?navigator.connection.effectiveType+(navigator.connection.saveData?' saveData':''):'n/a')}
  var ERR={1:'aborted',2:'network',3:'decode',4:'not supported'};
  ['v1','v2'].forEach(function(id){var v=document.getElementById(id);

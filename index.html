@@ -3527,12 +3527,24 @@ $('r-top').addEventListener('click',function(){$('r-apply').scrollIntoView({beha
    "Tap for sound" button. MCwv.from(video) reads the source, poster and captions of the page's original player. */
 window.MCwv=function(host,o){if(!host||!o||!o.src)return null;if(host._wv)return host._wv;
  var w=document.createElement('div');w.className='dvbox';
- w.innerHTML='<video playsinline webkit-playsinline muted autoplay controls preload="auto"'+(o.poster?' poster="'+o.poster+'"':'')+' width="1280" height="720"'+(o.label?' aria-label="'+String(o.label).replace(/"/g,'&quot;')+'"':'')+'><source src="'+o.src+'" type="video/mp4">'+(o.vtt?'<track kind="captions" srclang="en" label="English" src="'+o.vtt+'">':'')+'</video><button type="button" class="dvsound">&#128266; Tap for sound</button>';
- host.appendChild(w);var v=w.querySelector('video'),b=w.querySelector('.dvsound');v.muted=true;v.defaultMuted=true;
- var go=function(){try{var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}};
- b.addEventListener('click',function(){v.muted=false;v.volume=1;if(v.paused||v.ended)go();b.hidden=true});
+ w.innerHTML='<video playsinline webkit-playsinline muted autoplay controls preload="auto"'+(o.poster?' poster="'+o.poster+'"':'')+' src="'+o.src+'" width="1280" height="720"'+(o.label?' aria-label="'+String(o.label).replace(/"/g,'&quot;')+'"':'')+'></video><button type="button" class="dvsound">&#128266; Tap for sound</button>';
+ host.appendChild(w);var v=w.querySelector('video'),b=w.querySelector('.dvsound'),t0=Date.now(),EV=[],sent={};v.muted=true;v.defaultMuted=true;
+ /* what the phone itself reports goes to our log (client_events), so a video that will not play can be put right */
+ var log=function(kind,x){if(sent[kind])return;sent[kind]=1;try{var d={src:v.currentSrc||o.src,rs:v.readyState,ns:v.networkState,err:v.error?v.error.code:null,msg:v.error?String(v.error.message||'').slice(0,200):null,t:Math.round(v.currentTime*10)/10,dur:isFinite(v.duration)?Math.round(v.duration):null,
+   mp4:v.canPlayType('video/mp4'),h264:v.canPlayType('video/mp4; codecs="avc1.64001F, mp4a.40.2"'),ev:EV.slice(-14),secs:Math.round((Date.now()-t0)/1000)};if(x)for(var k in x)d[k]=x[k];
+   if(window.MCdb&&window.MCdb.rpc)window.MCdb.rpc('log_client_event',{p_kind:kind,p_page:location.pathname+location.hash,p_ua:navigator.userAgent,p_detail:d}).catch(function(){})}catch(e){}};
+ ['loadstart','loadedmetadata','loadeddata','canplay','playing','pause','waiting','stalled','suspend','abort','emptied','error'].forEach(function(ev){v.addEventListener(ev,function(){EV.push(ev+'@'+((Date.now()-t0)/1000).toFixed(1))})});
+ v.addEventListener('error',function(){log('video_error')});
+ v.addEventListener('playing',function(){log('video_ok')});
+ var go=function(){try{var pr=v.play();if(pr&&pr.catch)pr.catch(function(e){EV.push('refused:'+(e&&e.name))})}catch(e){}};
+ /* nothing arrived after a few seconds: load the file again, cleanly, and wait for a tap */
+ var retried=false,retry=function(){if(retried)return;retried=true;log('video_stuck');try{v.pause()}catch(e){}v.removeAttribute('autoplay');v.autoplay=false;v.preload='auto';
+  v.src=o.src+(o.src.indexOf('?')>-1?'&':'?')+'r='+Date.now();try{v.load()}catch(e){}b.innerHTML='&#9654; Tap to play';b.setAttribute('data-mode','play');b.hidden=false;
+  setTimeout(function(){if(v.readyState<1)log('video_stuck_retry')},10000)};
+ setTimeout(function(){if(v.readyState<1)retry()},6000);
+ b.addEventListener('click',function(){v.muted=false;v.volume=1;if(v.readyState<1){try{v.load()}catch(e){}}go();b.hidden=true;setTimeout(function(){if(v.readyState<1)log('video_stuck_tap')},8000)});
  v.addEventListener('volumechange',function(){if(!v.muted)b.hidden=true});
- v.addEventListener('play',function(){if(v.muted)b.hidden=false});
+ v.addEventListener('play',function(){if(v.muted&&b.getAttribute('data-mode')!=='play')b.hidden=false});
  setTimeout(go,60);host._wv=v;return v};
 window.MCwv.from=function(v){if(!v)return null;var so=v.querySelector('source'),tr=v.querySelector('track');return {src:(so&&so.getAttribute('src'))||v.getAttribute('src')||'',poster:v.getAttribute('poster')||'',vtt:tr?tr.getAttribute('src'):'',label:v.getAttribute('aria-label')||''}};
 /* step 1 of every partner sign-up takes the name and phone as well (owner, 1 Dec 2026: "take name, phone number, email
