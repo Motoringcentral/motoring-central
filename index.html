@@ -3519,18 +3519,34 @@ fill('r-svcs',['Breakdown recovery','Accident recovery','Vehicle transport','Mot
 function calc(){var a=+$('r-avg').value;$('r-av').textContent='£'+a;$('r-f1').textContent='£'+a.toFixed(2);$('r-f2').textContent='−£'+(a*0.12).toFixed(2);$('r-f3').textContent='£'+(a*0.88).toFixed(2)}
 $('r-avg').addEventListener('input',calc);calc();
 $('r-top').addEventListener('click',function(){$('r-apply').scrollIntoView({behavior:'smooth'});$('rs1-mail').focus({preventScroll:true})});
+/* the welcome video for every partner sign-up (owner, 1 Dec 2026: "the video needs to play once we have collected the
+   partner's email and they have verified it", after it would not play on an iPhone). A fresh player is made when the
+   verified partner reaches the welcome step: it starts by itself with the sound off (phones allow that), with a big
+   "Tap for sound" button. MCwv.from(video) reads the source, poster and captions of the page's original player. */
+window.MCwv=function(host,o){if(!host||!o||!o.src)return null;if(host._wv)return host._wv;
+ var w=document.createElement('div');w.className='dvbox';
+ w.innerHTML='<video playsinline webkit-playsinline muted autoplay controls preload="auto"'+(o.poster?' poster="'+o.poster+'"':'')+' width="1280" height="720"'+(o.label?' aria-label="'+String(o.label).replace(/"/g,'&quot;')+'"':'')+'><source src="'+o.src+'" type="video/mp4">'+(o.vtt?'<track kind="captions" srclang="en" label="English" src="'+o.vtt+'">':'')+'</video><button type="button" class="dvsound">&#128266; Tap for sound</button>';
+ host.appendChild(w);var v=w.querySelector('video'),b=w.querySelector('.dvsound');v.muted=true;v.defaultMuted=true;
+ var go=function(){try{var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}};
+ b.addEventListener('click',function(){v.muted=false;v.volume=1;if(v.paused||v.ended)go();b.hidden=true});
+ v.addEventListener('volumechange',function(){if(!v.muted)b.hidden=true});
+ v.addEventListener('play',function(){if(v.muted)b.hidden=false});
+ setTimeout(go,60);host._wv=v;return v};
+window.MCwv.from=function(v){if(!v)return null;var so=v.querySelector('source'),tr=v.querySelector('track');return {src:(so&&so.getAttribute('src'))||v.getAttribute('src')||'',poster:v.getAttribute('poster')||'',vtt:tr?tr.getAttribute('src'):'',label:v.getAttribute('aria-label')||''}};
 /* two-step sign-up: step 1 makes the account (email and password); step 2, signed in, shows the video and the application */
 function rjStarted(){var u=window.GGuser;return !!(u&&u.sbid&&u.role==='recovery'&&u.status==='started')}
 function rjDraw(){var on=rjStarted(),sent=!$('r-ok').hidden;$('rj-pub').hidden=on||sent;$('rj-in').hidden=!on;$('rj-pubm').hidden=on||sent;$('rj-app').hidden=!(on||sent);if(on&&!$('r-mail').value)$('r-mail').value=window.GGuser.email||'';
  /* arriving signed in from the "confirm your email" link lands on the home page: take them to their application, once */
  if(on){var h0=(location.hash||'').replace('#','');try{if(!sessionStorage.getItem('mc_rj_go')&&(h0===''||h0==='drivers'||h0==='login')){sessionStorage.setItem('mc_rj_go','1');location.hash='recovery'}}catch(e){}}
- if(!on){var v=$('rc-vid');if(v&&!v.paused)v.pause()}}
+ if(on&&!RWV){var ov=$('rc-vid');if(ov){var ro=MCwv.from(ov),bx=ov.closest('.dvbox')||ov,hs=document.createElement('div');bx.parentNode.insertBefore(hs,bx);bx.remove();RWV=MCwv(hs,ro)}}
+ if(!on&&RWV&&!RWV.paused)RWV.pause()}
+var RWV=null;
 setInterval(rjDraw,600);window.addEventListener('hashchange',rjDraw);
 $('r-start').addEventListener('submit',function(e){e.preventDefault();var em=$('rs1-mail').value.trim().toLowerCase(),pw=$('rs1-pass').value,er=$('rs1-err'),bt=this.querySelector('[type=submit]');
  var msg=!/^\S+@\S+\.\S+$/.test(em)?'Enter a valid email address.':pw.length<8?'Create a password of at least 8 characters.':(!window.MCdb||!window.MCdb.partnerStart)?'Sign-up is not available right now. Please try again in a moment.':'';
  er.textContent=msg;if(msg)return;bt.disabled=true;er.textContent='Creating your account. Please wait…';
  window.MCdb.partnerStart(em,pw,'recovery').then(function(r){bt.disabled=false;er.textContent='';
-  if(r.session===false){$('r-start').hidden=true;$('rs1-ok').hidden=false;$('rs1-okp').textContent='We have sent an email to '+em+'. Tap the link in it, then use Partner log in to carry on with your application.';return}
+  if(r.session===false){$('r-start').hidden=true;$('rs1-ok').hidden=false;$('rs1-okp').textContent='We have sent an email to '+em+'. Tap the link in it to confirm your email address: you come straight back here, signed in, to watch how it works (it starts by itself) and send your application. No email? Check your junk folder.';return}
   if(window.GGsetUser)window.GGsetUser(r.user);rjDraw();window.scrollTo({top:0,behavior:'smooth'})},
  function(x){bt.disabled=false;er.textContent=(x&&x.message)||'We could not create your account. Check your connection and try again.'})});
 window.MCDOCN={'in':[['1','ADI badge or trainee licence'],['2','driving instructor insurance certificate'],['3','photo ID']]};
@@ -5740,13 +5756,9 @@ function build(c){var W=$(c.view);if(!W||W.querySelector('.rj-pub'))return false
  if(!hero||!main||!form||!ok||form.parentNode!==main||ok.parentNode!==main)return false;
  var old=el('<div class="rj-old" hidden></div>');while(hero.firstChild)old.appendChild(hero.firstChild);var sw=old.querySelector('a.swl');c._swl=sw?sw.outerHTML:'';
  c._pub=el('<div class="rj-pub"></div>');c._in=el('<div class="rj-in" hidden></div>');hero.appendChild(c._pub);hero.appendChild(c._in);hero.appendChild(old);
- var vid=c.video?$(c.video):null;c._vid=vid;
+ var vid=c.video?$(c.video):null;
  c._in.innerHTML='<h1>Welcome. One more step.</h1><p>'+(vid?'Watch how it works (about '+c.vmins+' minutes), then send us your application below.':'Send us your application below. It takes about five minutes.')+'</p>';
- if(vid){var box=vid.closest('.dvbox')||vid;vid.removeAttribute('autoplay');vid.autoplay=false;vid.preload='metadata';try{vid.pause()}catch(e){}var sn=box.querySelector('.dvsound');if(sn)sn.remove();c._in.appendChild(box);var vsrc=(vid.querySelector('source')||vid).getAttribute('src')||'';
-  c._in.appendChild(el('<p class="note" style="color:#C9D6E8;margin:6px 0 0">Tap the video to play it. Captions are available in the player.'+(vsrc?' Video not playing? <a href="'+vsrc+'" target="_blank" rel="noopener" style="color:#fff">Open it on its own</a>.':'')+'</p>'));
-  /* if this browser cannot play it, say so and point to the link (owner, 1 Dec 2026: "the video does not play") */
-  var vfail=function(){var n=c._in.querySelector('.rj-vfail');if(n)return;c._in.appendChild(el('<p class="note rj-vfail" role="alert" style="color:#FFD166;margin:4px 0 0">This browser could not play the video here. Use the link above to open it, or carry on with your application below.</p>'))};
-  vid.addEventListener('error',vfail,true);var vs=vid.querySelector('source');if(vs)vs.addEventListener('error',vfail)}
+ if(vid||c.role==='mechanic'){if(vid){c._wvo=MCwv.from(vid);var box=vid.closest('.dvbox')||vid;try{vid.pause()}catch(e){}box.remove()}c._wvh=el('<div></div>');c._in.appendChild(c._wvh);c._in.appendChild(el('<p class="note" style="color:#C9D6E8;margin:6px 0 0">It plays by itself with the sound off: tap the yellow button for sound. Captions are in the player.</p>'))}
  c._pubm=el('<div class="rj-pubm"><div class="rjgrid"><div class="rjcol"><h2 class="sec">'+(c.apply||'Apply to join')+'</h2><form class="card rj-start" novalidate>'
   +'<p style="margin:0 0 4px"><b>Step 1 of 2: create your account.</b></p><p class="note" style="margin:0 0 10px">Then you will see exactly how it works and send us your application.</p>'
   +'<div class="two"><div><label class="f" style="margin-top:0">Work email<input type="email" class="rj-mail" autocomplete="email"></label></div><div><label class="f" style="margin-top:0">Create a password (8+ characters)<input type="password" class="rj-pass" autocomplete="new-password"></label></div></div>'
@@ -5764,7 +5776,12 @@ function started(c){var u=window.GGuser;return !!(u&&u.sbid&&u.role===c.role&&u.
 function page(u){if(!u)return 'network';if(u.role==='recovery')return 'recovery';var c=C.filter(function(x){return x.role===u.role})[0];if(!c)return 'network';if(c.vars)return c.vars[u.joinPage]&&u.joinPage!=='all'?u.joinPage:'mechanics';return c.hash}
 window.MCjoinHash=page;
 function draw(){C.forEach(function(c){if(!c._pub)return;var on=started(c),sent=!c._ok.hidden;c._pub.hidden=on||sent;c._in.hidden=!on;c._pubm.hidden=on||sent;c._app.hidden=!(on||sent);
-  if(on){var m=$(c.mail);if(m&&!m.value)m.value=window.GGuser.email||''}else if(c._vid&&!c._vid.paused)c._vid.pause();
+  if(on){var m=$(c.mail);if(m&&!m.value)m.value=window.GGuser.email||'';
+   /* MOT stations join through the mechanics page: their own video */
+   var wo=c._wvo||(c.role==='mechanic'&&window.GGuser.joinPage==='mot-station'?{src:'video/mot-station.mp4?v=3',poster:'video/mot-station-poster.jpg?v=3',vtt:'video/mot-station.vtt',label:'Video: how The Motoring Central works for MOT test stations.'}:null);
+   if(wo&&c._wvh&&!c._wv){if(c.role==='mechanic'){var mv=$('mot-vid');if(mv){var mo=mv.querySelector('video');if(mo)try{mo.pause()}catch(e){}mv.hidden=true}}c._wv=MCwv(c._wvh,wo);var wp=c._in.querySelector('p');if(wp)wp.textContent='Watch how it works (about '+(c.vmins||'2')+' minutes), then send us your application below.'}
+   if(!wo&&c._wvh&&!c._wvh.hidden){c._wvh.hidden=true;var nn=c._wvh.nextSibling;if(nn&&nn.classList&&nn.classList.contains('note'))nn.hidden=true}}
+  else if(c._wv&&!c._wv.paused)c._wv.pause();
   if(c.vars&&c._vk!==vkey(c)&&!on)pitch(c)});
  var u=window.GGuser;if(u&&u.sbid&&u.status==='started'&&u.role!=='recovery'){var h0=(location.hash||'').replace('#','');try{if(!sessionStorage.getItem('mc_rj_go')&&(h0===''||h0==='drivers'||h0==='login')){sessionStorage.setItem('mc_rj_go','1');location.hash=page(u)}}catch(e){}}}
 C.forEach(function(c){try{build(c)}catch(e){}});draw();setInterval(draw,600);window.addEventListener('hashchange',draw);
@@ -5774,7 +5791,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(!f.classList||!
  var msg=!/^\S+@\S+\.\S+$/.test(em)?'Enter a valid email address.':pw.length<8?'Create a password of at least 8 characters.':(!window.MCdb||!window.MCdb.partnerStart)?'Sign-up is not available right now. Please try again in a moment.':'';
  er.textContent=msg;if(msg)return;bt.disabled=true;er.textContent='Creating your account. Please wait…';
  window.MCdb.partnerStart(em,pw,c.role,c.vars?vkey(c):null).then(function(r){bt.disabled=false;er.textContent='';
-  if(r.session===false){f.hidden=true;var o=W.querySelector('.rj-ok');o.hidden=false;o.querySelector('.rj-okp').textContent='We have sent an email to '+em+'. Tap the link in it, then use Partner log in to carry on with your application.';return}
+  if(r.session===false){f.hidden=true;var o=W.querySelector('.rj-ok');o.hidden=false;o.querySelector('.rj-okp').textContent='We have sent an email to '+em+'. Tap the link in it to confirm your email address: you come straight back here, signed in, to watch how it works (it starts by itself) and send your application. No email? Check your junk folder.';return}
   if(window.GGsetUser)window.GGsetUser(r.user);draw();window.scrollTo({top:0,behavior:'smooth'})},
  function(x){bt.disabled=false;er.textContent=(x&&x.message)||'We could not create your account. Check your connection and try again.'})});
 })();
