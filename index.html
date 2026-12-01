@@ -7259,6 +7259,9 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 .jst{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:6px;background:#EEF2F7;color:#0B1C35;white-space:nowrap}
 .jst.onway{background:#FEF3C7}.jst.started{background:#DBEAFE}.jst.done{background:#DCFCE7}
 .jact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+/* the job card is white: outline buttons need dark text (the Message button was invisible, 1 Dec 2026) */
+.jr .btn.ghost,#v-dash .jr .btn.ghost,body .jr .btn.ghost{color:#0B1C35;border:2px solid #0B1C35;background:#fff}#v-dash .jr .btn.ghost:hover{background:#EEF4FA}
+.jr a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .jbig{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;font:800 16px Inter,Arial;padding:14px;border-radius:12px;border:0;background:#FFD43B;color:#0B1C35;cursor:pointer}
 .jbig.ok{background:#DCFCE7;color:#14532D;font-size:14px}
 .jact .btn{flex:1}
