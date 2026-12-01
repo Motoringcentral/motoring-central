@@ -531,6 +531,21 @@ This file has three parts:
 
 # PART 2: THE CURRENT HANDOVER
 
+## DONE 1 Dec 2026 (morning, cloud session): fleet vehicles get a size, a fuel and their own list of services
+Owner's request: "valet size" becomes "vehicle size" and is picked from the registration; a Search button next to the
+registration; ticks per vehicle for the services it can be booked for (e.g. an EV can have EV charging, a diesel van not).
+- business.html: Search button on "Add a vehicle"; the DVLA answer now also fills Vehicle size (van = extra large or
+  van; a car by weight, else engine size; electric with neither = medium) and Fuel. "This vehicle can be booked for":
+  Full valets, Alloy wheel repairs, MOTs, and EV charging (only shown for electric, hybrid or fuel not known; ticked by
+  itself for electric). Bulk add sets the same. Fleet list shows the fuel, the size and "Can book: ...". On Book, a
+  vehicle not set for the chosen service is greyed out and cannot be picked. Tested in the sample account (?demo=1).
+- supabase/migrations/20261201b_business_vehicle_services.sql: ALREADY APPLIED. business_vehicles.fuel and .services
+  (null = every service the account allows, so vehicles added before today are unchanged); biz_vehicle_save saves them;
+  biz_state sends them; biz_book_core refuses a service the vehicle is not set for (vehicle_service_not_allowed), which
+  also covers repeat valets.
+- NOT DONE: EV charging is not yet a service a business account can book (only valets, alloy repairs and MOTs). The
+  tick is saved ready for it. Ask the owner whether to add EV charging (and recovery) to business accounts.
+
 ## UPDATE PUBLISHED: REF TMC-UPD-20261201-A (1 Dec 2026, written in the browser side panel, published 1 Dec)
 The side-panel session could read the repo but was not allowed to push, so this arrives as a patch file
 (TMC-UPD-20261201-A.patch). If it is not on main yet: `git am TMC-UPD-20261201-A.patch`, then do the three steps below.
