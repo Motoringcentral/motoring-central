@@ -3868,7 +3868,9 @@ function quote(x){if(job()==='new'&&!rim())return null;return window.MCtyre.pric
 /* also true for a sample fitter (the preview's examples): no payment is taken for them */
 window.MCtyreQuote=function(){return (job()==='new'&&(!cur||!size()))||!!(cur&&!cur.real)};
 function lst(){var w=at(),pc=$('tpost').value;return FIT.filter(function(x){var xa=x.at||'mobile';if(w==='mobile'?xa==='shop':xa==='mobile')return false;if(x.real&&window.MCnear){var q=window.MCnear.get(x.n,pc,w==='shop'?'site':'mobile');x.mi=q.miles;x.wk=q.week;if(!q.ok)return false}x.q=quote(x);return !!x.q})
- .sort(function(a,b){return (b.ftop||0)-(a.ftop||0)||(b.real||0)-(a.real||0)||a.q.price-b.q.price})}
+ .sort(function(a,b){return (b.ftop||0)-(a.ftop||0)||(b.real||0)-(a.real||0)||a.q.price-b.q.price})
+ /* the preview's sample fitters only show when no real fitter covers the driver */
+ .filter(function(x,i,L){return x.real||!L.some(function(y){return y.real})})}
 function opts(){offers(base());var s=$('tfit'),prev=s.value,L=lst();s.innerHTML='';LAST=L;
  L.forEach(function(x){var o=document.createElement('option');o.value=String(FIT.indexOf(x));o.textContent=x.n+(x.real?(x.fnd?', founding partner':', approved partner'):' (sample)')+(x.mi!=null?', '+x.mi.toFixed(1)+' miles':'')+(at()==='shop'&&x.addr?', '+x.addr:'')+': '+money(x.q.price+BOOKING)+' including booking fee';s.appendChild(o)});
  if(prev&&[].some.call(s.options,function(o){return o.value===prev}))s.value=prev;s.hidden=!L.length;return L}
