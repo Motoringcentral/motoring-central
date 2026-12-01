@@ -6869,7 +6869,7 @@ function taxHtml(v){var t=String(v.tax||'').toLowerCase(),go=' <a href="'+TAXURL
 function checkedHtml(v){if(!v.at)return '';var d=new Date(v.at),today=new Date().toDateString()===d.toDateString();return '<small class="chk">MOT and tax checked with the DVLA '+(today?'today':'on '+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}))+'</small>'}
 function dueHtml(v){if(!v.mot)return '<span class="due">MOT date not known yet</span>';var n=days(v.mot);return '<span class="due'+(n<0?' late':n<=30?' soon':'')+'">'+(n<0?'MOT overdue by '+(-n)+' day'+(n===-1?'':'s'):n<=30?'MOT due in '+n+' day'+(n===1?'':'s'):'MOT in date')+'</span>'}
 var gerr='';
-function garageHtml(){var g=mine();if(!g)return '';var h='<div class="card" id="mc-garage"><h2>My garage</h2><p class="note" style="margin:0 0 6px">Save your vehicles and we will remind you before each MOT and vehicle tax is due. Booking is quicker too, because we already know your car.</p>';
+function garageHtml(){var g=mine();if(!g)return '';var h='<div class="card" id="mc-garage"><h2>My garage</h2><p class="note" style="margin:0 0 6px">Save your vehicles and we will remind you before each MOT and vehicle tax is due. Booking is quicker too, because we already know your car. A vehicle you book with is saved here for you.</p>';
  if(!g.v.length)h+='<p class="note">No vehicles saved yet. Add your registration below.</p>';
  g.v.forEach(function(v,i){h+='<div class="veh"><span class="plate2">'+esc(v.reg)+'</span><div class="vi"><b>'+esc(v.make+' '+v.model)+'</b><small>'+esc([v.year,v.fuel,v.col].filter(Boolean).join(', '))+'</small>'+(v.mot?'<small>'+(v.firstMot?'First MOT due ':'MOT due ')+nice(v.mot)+'</small>':'')+'<span class="dues">'+dueHtml(v)+taxHtml(v)+'</span>'+checkedHtml(v)+'</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" data-gbook="mot:'+i+'">Book MOT</button><button type="button" class="btn ghost" data-gbook="mobile:'+i+'">Book a service</button><button type="button" class="btn ghost" data-gdel="'+i+'" aria-label="Remove '+esc(v.reg)+'">Remove</button></div></div>'});
  h+='<label class="f" for="g-reg" style="display:block;font-weight:700;margin:12px 0 4px">Add a vehicle</label><div class="gadd"><input type="text" id="g-reg" maxlength="8" placeholder="Registration, e.g. LM19 XYZ" autocomplete="off"><button type="button" class="btn" id="g-add">Add vehicle</button></div><p class="gerr" id="g-err" role="alert">'+esc(gerr)+'</p>'
@@ -6902,6 +6902,13 @@ function addVeh2(){var inp=$('g-reg'),raw=String(inp.value||'').toUpperCase().re
  if(g.v.some(function(v){return v.reg.replace(/\s/g,'')===raw})){gerr='That vehicle is already in your garage.';drawGarage();$('g-reg').focus();return}
  if(g.v.length>=6){gerr='You can save up to 6 vehicles.';drawGarage();return}
  var nv={reg:plate(raw),make:o.make||'',model:o.model||'',year:o.year||'',fuel:o.fuel||'',col:o.col||o.colour||'',mot:o.mot};if(o.live)keepFacts(nv,o);g.v.push(nv);gsave();remSave(nv,true);drawGarage();paintCar();fillModels();var b=document.querySelector('#mc-garage .veh:last-of-type .btn');if(b)b.focus()}
+/* a customer who books with a registration: that vehicle is saved to My garage by itself, so its MOT and vehicle tax
+   reminders start without them doing anything (unless they have unticked reminders). Only real DVLA answers are saved. */
+window.MCgarageKeep=function(reg){try{var g=mine(),M=window.MCvrm,bv=!reg&&window.MCbookingVeh?window.MCbookingVeh():null,raw=String(reg||(bv&&bv.reg)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ var has=function(){return g.v.some(function(v){return v.reg.replace(/\s/g,'')===raw})};
+ if(!g||raw.length<5||!M||!M.ready||g.v.length>=6||has())return;
+ M.ready(raw,{basic:true}).then(function(st){if(st!=='live')return;var o=M.lookup(raw);if(!o||!o.live||g.v.length>=6||has())return;
+  var nv={reg:plate(raw),make:o.make||'',model:o.model||'',year:o.year||'',fuel:o.fuel||'',col:o.col||o.colour||'',mot:o.mot};keepFacts(nv,o);g.v.push(nv);gsave();remSave(nv,true);paintCar();fillModels();if($('mc-garage'))drawGarage()},function(){})}catch(e){}};
 function book(mode,v){window.GGgarageReg=v.reg;if(location.hash!=='#drivers')location.hash='drivers';setTimeout(function(){var t=document.querySelector('.qk[data-svc="'+mode+'"]');if(t)t.click()},250)}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#g-add,[data-gdel],[data-gbook],#near-carbook');if(!t)return;var g=mine();if(!g)return;
  if(t.id==='g-add'){addVeh();return}
@@ -9038,7 +9045,7 @@ ready.then(dirLoad).catch(function(){});
 function motBays(p){var i=p.info||{};if(Array.isArray(i.bays))return i.bays.some(function(b){return /MOT/i.test(b)});return (+i.motBays>0)||!!i.motOnly}
 window.MCmotDb={garages:function(){return DIR.filter(function(p){return p.role==='mechanic'&&p.sub==='garage'&&motBays(p)})},
  busy:function(id,from,to){return ready.then(function(){return sb.rpc('garage_busy',{p_partner:id,p_from:from,p_to:to})})},
- book:function(o){return ready.then(function(){return sb.rpc('book_mot',Object.assign({},o,{p_ref:window.MCpayRefTake?window.MCpayRefTake():null}))})},
+ book:function(o){return ready.then(function(){return sb.rpc('book_mot',Object.assign({},o,{p_ref:window.MCpayRefTake?window.MCpayRefTake():null}))}).then(function(r){if(r&&!r.error&&window.MCgarageKeep)window.MCgarageKeep();return r})},
  mine:function(from){return ready.then(function(){return sb.rpc('my_online_diary',{p_from:from})})},
  syncOwn:function(list){return ready.then(function(){return sb.rpc('sync_own_diary',{p_entries:list})})},
  agreed:function(id){return ready.then(function(){return sb.from('partners').select('mot_agreed').eq('id',id).maybeSingle()})},
@@ -11240,6 +11247,7 @@ window.MCclash=function(kind,dayId){if(!realUser())return Promise.resolve('');va
  return Promise.race([ask,new Promise(function(res){setTimeout(function(){res('')},5000)})])};
 window.MCbookPriced=function(kind,name,opts,text){var id=partnerId(name);if(!realUser()||!id)return;
  ready.then(function(){return sb.rpc('book_priced',{p_kind:kind,p_partner:id,p_opts:opts,p_summary:text,p_vehicle:window.MCbookingVeh?window.MCbookingVeh():null,p_day:/^\d{4}-\d\d-\d\d$/.test(opts.day||'')?opts.day:null,p_ref:window.MCpayRefTake?window.MCpayRefTake():null})}).then(function(r){
+  if(r&&!r.error&&window.MCgarageKeep)window.MCgarageKeep();
   if(r.error)toast((window.MCpayErr&&window.MCpayErr(r.error.message))||(/not_offered/.test(r.error.message)?'That partner does not offer this. Choose another partner.':/partner_unavailable/.test(r.error.message)?'That partner is not taking bookings right now. Choose another.':'Your booking was not saved. Check your connection and try again.'),true)},function(){toast('Your booking was not saved. Check your connection and try again.',true)})};
 
 /* ---------- dealer stock book: its own row in the database (settings stop saving above about 30 KB) ---------- */

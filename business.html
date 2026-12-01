@@ -158,6 +158,46 @@ function call(fn,args){if(DEMO)return demoCall(fn,args||{});return sb.rpc(fn,arg
    The bar at the top switches between the four roles and plays the steps that happen elsewhere (a partner
    finishing a job, our team receiving a bank transfer). ---------- */
 var DEMO=/[?&]demo=1(&|$)/.test(location.search),DM=null;
+/* Registration look-up. The DVLA gives the make, colour, MOT due date, vehicle tax due date and whether it is a car or a
+   van; the DVSA MOT record adds the model. Both are free. Used when a vehicle is added to the fleet list, and once a day
+   to keep each vehicle's MOT and tax dates right (the reminder emails are sent from those dates). */
+var VL={},vlast='',VR=0;
+function nreg(r){return String(r||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function dfull(d){if(!d)return '';return new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function vlook(reg){reg=nreg(reg);if(reg.length<2)return Promise.resolve(null);
+ if(DEMO)return new Promise(function(res){setTimeout(function(){res({make:'Ford',model:'Transit Custom',col:'White',mot:addDays(200),tax:'Taxed',taxDue:addDays(120),kind:'Van',grossKg:2800})},300)});
+ if(location.protocol==='file:'||!window.fetch)return Promise.resolve(null);
+ if(VL[reg])return VL[reg];
+ var d=fetch('/api/vrm?reg='+encodeURIComponent(reg)+'&basic=1',{headers:{Accept:'application/json'}}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return r.ok&&j.ok&&j.data?j.data:(r.status===404||r.status===400?{none:true}:null)})},function(){return null});
+ return VL[reg]=d.then(function(a){if(!a){delete VL[reg];return null}if(a.none||a.model)return a;
+  var k=function(x){return String(x||'').toLowerCase().replace(/[^a-z]/g,'').slice(0,4)};
+  return sb.functions.invoke('mot-history',{body:{reg:reg,mode:'vehicle'},region:'eu-west-2'}).then(function(r){var m=r&&r.data&&r.data.ok?r.data.vehicle:null;if(m&&m.model&&k(m.make)===k(a.make))a.model=m.model;return a},function(){return a})})}
+/* MOT class from the DVLA record: a van over 3,000kg is class 7, other vans class 4 goods, cars class 4 */
+function vcls(a){return a.kind==='Van'?(a.grossKg&&a.grossKg>3000&&a.grossKg<=3500?'7':'4-goods'):a.kind==='Car'?'4-car':''}
+function vtax(a){var t=String(a.tax||'').toLowerCase();return t==='sorn'?'SORN (declared off the road).':t==='untaxed'?'Untaxed.':a.taxDue?'Tax due '+dfull(a.taxDue)+'.':''}
+/* fill the "Add a vehicle" form from the look-up. Resolves to the answer (null: could not check, {none}: no such vehicle) */
+function vfill(){var el=$('v-reg'),msg=$('v-look');if(!el||!msg)return Promise.resolve(null);var reg=nreg(el.value);
+ if(reg.length<5){msg.className='note';msg.textContent='';return Promise.resolve(null)}
+ msg.className='note';msg.textContent='Checking with the DVLA…';
+ return vlook(reg).then(function(a){var e2=$('v-reg'),m=$('v-look');if(!e2||!m||nreg(e2.value)!==reg)return a;
+  if(!a){m.textContent='We could not check that registration just now. You can fill in the details yourself, and we will try again later.';return a}
+  vlast=reg;
+  if(a.none){m.className='err';m.textContent='The DVLA has no vehicle with that registration. Check it and try again.';return a}
+  var put=function(id,v){var x=$(id);if(x&&v!=null&&v!=='')x.value=v};
+  put('v-make',a.make);put('v-model',a.model);put('v-col',a.col);put('v-mot',a.mot);
+  if($('v-tax'))$('v-tax').value=a.taxDue||'';
+  var c=vcls(a);if(c)put('v-cls',c);if(a.kind==='Van')put('v-size','3');
+  m.textContent='Found: '+[a.col,a.make,a.model].filter(Boolean).join(' ')+'. '+(a.mot?(a.firstMot?'First MOT due ':a.mot<addDays(0)?'MOT expired ':'MOT due ')+dfull(a.mot)+'. ':'The DVLA holds no MOT date for it. ')+vtax(a)+(a.mot||a.taxDue?' We will email a reminder before each is due.':'');
+  return a},function(){return null})}
+/* once a day: read each fleet vehicle's MOT and tax dates again, and save any that changed (an MOT passed, tax renewed) */
+function refreshFleet(){if(DEMO||VR||!S.st||!S.acct||!S.st.vehicles||!S.st.vehicles.length)return;
+ var K='mc-biz-vchk',T={};try{T=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){T={}}var now=Date.now(),acct=S.acct,st=S.st,ch=0;
+ var todo=st.vehicles.filter(function(v){var t=T[nreg(v.reg)];return !(t&&now-t<20*36e5)}).slice(0,40);if(!todo.length)return;VR=1;
+ var done=function(){VR=0;Object.keys(T).forEach(function(k){if(now-T[k]>7*864e5)delete T[k]});try{localStorage.setItem(K,JSON.stringify(T))}catch(e){}
+  if(ch&&S.acct===acct&&S.st===st&&S.tab==='overview')draw()};
+ todo.reduce(function(p,v){return p.then(function(){var r=nreg(v.reg);return vlook(r).then(function(a){if(!a)return;T[r]=Date.now();if(a.none)return;
+   var m=a.mot||null,t=a.taxDue||null,off=/^(sorn|untaxed)$/i.test(a.tax||''),nm=m&&m!==v.mot_due,nt=(t&&t!==v.tax_due)||(!t&&off&&v.tax_due);if(!nm&&!nt)return;
+   return call('biz_vehicle_facts',{p_account:acct,p_vehicle:v.id,p_mot_due:m,p_tax_due:t,p_tax_clear:!t&&off}).then(function(){if(m)v.mot_due=m;if(t||off)v.tax_due=t;ch++},function(){})})})},Promise.resolve()).then(done,done)}
 if(DEMO){ERR.demo_card='Card payments open Stripe’s secure page in the real account. They are not part of the demo.';
  sb.auth.signOut=function(){location.href='business.html';return Promise.resolve({error:null})};
  Object.defineProperty(sb,'functions',{configurable:true,value:{invoke:function(n,o){var a=o&&o.body&&o.body.action;return Promise.resolve({data:a==='status'?{on:true}:{error:'demo_card'}})}}})}
@@ -271,6 +311,8 @@ function demoDo(fn,a){if(!DM)dInit();var me=dMe(),acct=DM.acct,j;
    opening:sum(function(l){return before(l.at,m0)}),closing:sum(function(l){return before(l.at,m1)}),held_at_end:Math.round(DM.ledger.filter(function(l){return before(l.at,m1)}).reduce(function(x,l){return x+l.held},0)*100)/100,chain_ok:true,
    ledger:DM.ledger.filter(function(l){return inM(l.at)}),
    jobs:DM.jobs.filter(function(j){return (j.status==='booked'||j.status==='cancelled')&&inM(j.created_at)}).slice().reverse().map(function(j){return {ref:j.ref,kind:j.kind,reg:j.reg,day:j.day,partner:j.partner,price:j.price,fee:j.fee,total:j.total,pay:j.pay,status:j.booking_status||j.status,po:j.po,booking:j.booking,by:j.by}})};
+ case 'biz_vehicle_facts':return null;
+ case 'biz_reminders':if(a.p_on!=null){dNeed('admin');DM.rem=!!a.p_on}return DM.rem!==false;
  default:throw new Error('demo_card')}}
 /* the bar at the top of the demo */
 function demoBar(){var b=document.getElementById('demobar');if(!b){b=document.createElement('div');b.id='demobar';var m=document.getElementById('app');m.parentNode.insertBefore(b,m)}
@@ -308,7 +350,7 @@ function start(){
  if(JOIN)return joinIn();
  call('biz_my_accounts').then(function(a){S.accounts=a||[];if(!S.accounts.length){app.innerHTML=applyHtml();return}
   if(!S.accounts.some(function(x){return x.id===S.acct}))S.acct=S.accounts[0].id;load()},function(e){app.innerHTML='<div class="card"><p class="err">'+E(why(e))+'</p></div>'})}
-function load(keepTab){if(!S.acct)return;call('biz_state',{p_account:S.acct}).then(function(st){S.st=st;try{if(!DEMO)localStorage.setItem('mc-biz-acct',S.acct)}catch(e){}if(!keepTab&&!allowed(S.tab))S.tab='overview';draw()},function(e){$('app').innerHTML='<div class="card"><p class="err">'+E(why(e))+'</p><button class="btn ghost" data-act="reload">Try again</button></div>'})}
+function load(keepTab){if(!S.acct)return;call('biz_state',{p_account:S.acct}).then(function(st){S.st=st;try{if(!DEMO)localStorage.setItem('mc-biz-acct',S.acct)}catch(e){}if(!keepTab&&!allowed(S.tab))S.tab='overview';draw();refreshFleet()},function(e){$('app').innerHTML='<div class="card"><p class="err">'+E(why(e))+'</p><button class="btn ghost" data-act="reload">Try again</button></div>'})}
 function rank(r){return {owner:4,admin:3,booker:2,viewer:1}[r]||0}
 function me(){return S.st&&S.st.me.role}
 function allowed(t){var r=rank(me());return ({overview:1,book:2,bookings:1,vehicles:1,repeat:3,money:1,team:3,settings:3,activity:3})[t]<=r}
@@ -361,6 +403,7 @@ function draw(){var st=S.st,a=st.account,r=me(),app=$('app');
  if(a.frozen)h+='<div class="banner r"><b>Bookings are paused.</b> '+E(a.frozen_reason||'')+(r==='owner'?' <button class="btn sm" data-act="unfreeze" type="button">Restart bookings</button>':' Only an owner can restart them.')+'</div>';
  h+=({overview:ovHtml,book:bookHtml,bookings:jobsHtml,vehicles:vehHtml,repeat:repHtml,money:moneyHtml,team:teamHtml,settings:setHtml,activity:actHtml})[S.tab]();
  app.innerHTML=h;
+ if(S.tab==='vehicles'&&$('v-rem'))call('biz_reminders',{p_account:S.acct}).then(function(on){var c=$('v-rem');if(c){c.checked=on!==false;c.disabled=false}},function(){});
  if(S.tab==='money')cardStatus().then(function(on){var c=$('card-box');if(c)c.innerHTML=cardHtml(on)})}
 
 function ovHtml(){var st=S.st,m=st.money,r=me(),a=st.account;
@@ -371,6 +414,8 @@ function ovHtml(){var st=S.st,m=st.money,r=me(),a=st.account;
  if(pend.length&&rank(r)>=3)h+='<div class="banner b" style="margin-top:12px"><b>'+pend.length+' booking'+(pend.length>1?'s':'')+' waiting for your approval.</b> <button class="btn sm" type="button" data-tab="bookings">Review</button></div>';
  var soon=st.vehicles.filter(function(v){return v.mot_due&&v.mot_due<=addDays(30)});
  if(soon.length)h+='<div class="banner a" style="margin-top:12px"><b>MOT due within 30 days:</b> '+soon.map(function(v){return E(v.reg)+' ('+dlong(v.mot_due)+')'}).join(', ')+(allowed('book')?' <button class="btn sm" type="button" data-act="book-mot">Book MOTs</button>':'')+'</div>';
+ var txs=st.vehicles.filter(function(v){return v.tax_due&&v.tax_due<=addDays(30)});
+ if(txs.length)h+='<div class="banner a" style="margin-top:12px"><b>Vehicle tax due within 30 days:</b> '+txs.map(function(v){return E(v.reg)+' ('+dlong(v.tax_due)+')'}).join(', ')+' <a href="https://www.gov.uk/vehicle-tax" target="_blank" rel="noopener">Tax them on GOV.UK</a></div>';
  h+='<div class="card" style="margin-top:14px"><h2>Coming up</h2>';var up=st.jobs.filter(function(j){return (j.status==='booked'&&j.booking_status!=='done'&&j.booking_status!=='cancelled')||j.status==='awaiting_approval'||j.status==='awaiting_card'}).sort(function(x,y){return String(x.day).localeCompare(String(y.day))}).slice(0,8);
  h+=up.length?'<div class="list">'+up.map(jobRow).join('')+'</div>':'<p class="note">Nothing booked yet.'+(allowed('book')&&a.status==='approved'?' <button class="btn sm" type="button" data-tab="book">Book now</button>':'')+'</p>';
  h+='</div>';
@@ -393,16 +438,16 @@ function jobsHtml(){var J=S.st.jobs,f=S.jf||'all';var F={all:function(){return t
 
 /* vehicles */
 function vehHtml(){var V=S.st.vehicles,adm=rank(me())>=3,ed=S.vedit;
- var h='<div class="card"><h2>Fleet list ('+V.length+')</h2>'+(S.st.account.fleet_only?'<p class="note">Only these vehicles can be booked on the account.</p>':'');
+ var h='<div class="card"><h2>Fleet list ('+V.length+')</h2>'+(S.st.account.fleet_only?'<p class="note">Only these vehicles can be booked on the account.</p>':'')+'<p class="note">MOT and vehicle tax dates come from the official DVLA record and are checked again each day the account is used.</p>'+(adm?'<label class="check"><input type="checkbox" id="v-rem" checked disabled><span><b>Email reminders</b>: owners and admins get one email 4 weeks and 1 week before any vehicle’s MOT or vehicle tax is due.</span></label>':'');
  h+=V.length?'<div class="list">'+V.map(function(v){return '<div class="it"><div><b><span class="pill" style="background:var(--yellow);font:800 13px Sora,Inter;letter-spacing:.06em">'+E(v.reg)+'</span> '+E(v.nickname||'')+'</b><small>'+E([v.make,v.model,v.colour].filter(Boolean).join(' '))+' · valet size: '+E(SIZES[v.size])+' · MOT: '+E((MOTC.filter(function(c){return c[0]===v.mot_class})[0]||[0,v.mot_class])[1])+'</small><small>'+(v.mot_due?'MOT due '+E(dlong(v.mot_due))+' · ':'')+(v.tax_due?'Tax due '+E(dlong(v.tax_due))+' · ':'')+(v.driver?'Driver: '+E(v.driver):'')+'</small></div>'+(adm?'<div class="acts"><button class="btn sm ghost" type="button" data-act="vedit" data-id="'+E(v.id)+'">Change</button><button class="btn sm ghost" type="button" data-act="vdel" data-id="'+E(v.id)+'">Remove</button></div>':'')+'</div>'}).join('')+'</div>':'<p class="note">No vehicles yet.</p>';
  h+='</div>';
  if(adm){var v=ed&&V.filter(function(x){return x.id===ed})[0]||{};
-  h+='<div class="card"><h2>'+(v.id?'Change '+E(v.reg):'Add a vehicle')+'</h2><form id="f-veh"><div class="grid"><div><label class="f" for="v-reg">Registration</label><input type="text" id="v-reg" class="vrm" maxlength="10" required value="'+E(v.reg||'')+'"></div><div><label class="f" for="v-nick">Name (optional)</label><input type="text" id="v-nick" maxlength="60" placeholder="e.g. Van 3" value="'+E(v.nickname||'')+'"></div></div>'
+  h+='<div class="card"><h2>'+(v.id?'Change '+E(v.reg):'Add a vehicle')+'</h2><form id="f-veh"><div class="grid"><div><label class="f" for="v-reg">Registration</label><input type="text" id="v-reg" class="vrm" maxlength="10" required value="'+E(v.reg||'')+'"></div><div><label class="f" for="v-nick">Name (optional)</label><input type="text" id="v-nick" maxlength="60" placeholder="e.g. Van 3" value="'+E(v.nickname||'')+'"></div></div><p class="note" id="v-look" aria-live="polite">'+(v.id?'':'Type the registration and we fill in the rest from the DVLA: make, colour, MOT due and tax due.')+'</p>'
   +'<div class="grid3"><div><label class="f" for="v-make">Make</label><input type="text" id="v-make" maxlength="40" value="'+E(v.make||'')+'"></div><div><label class="f" for="v-model">Model</label><input type="text" id="v-model" maxlength="60" value="'+E(v.model||'')+'"></div><div><label class="f" for="v-col">Colour</label><input type="text" id="v-col" maxlength="30" value="'+E(v.colour||'')+'"></div></div>'
   +'<div class="grid"><div><label class="f" for="v-size">Valet size</label><select id="v-size">'+SIZES.map(function(s,i){return '<option value="'+i+'"'+((v.size!=null?v.size:3)===i?' selected':'')+'>'+s+'</option>'}).join('')+'</select></div><div><label class="f" for="v-cls">MOT class</label><select id="v-cls">'+MOTC.map(function(c){return '<option value="'+c[0]+'"'+((v.mot_class||'4-goods')===c[0]?' selected':'')+'>'+c[1]+'</option>'}).join('')+'</select></div></div>'
   +'<div class="grid3"><div><label class="f" for="v-mot">MOT due</label><input type="date" id="v-mot" value="'+E(v.mot_due||'')+'"></div><div><label class="f" for="v-tax">Tax due</label><input type="date" id="v-tax" value="'+E(v.tax_due||'')+'"></div><div><label class="f" for="v-drv">Usual driver</label><input type="text" id="v-drv" maxlength="80" value="'+E(v.driver||'')+'"></div></div>'
   +'<input type="hidden" id="v-id" value="'+E(v.id||'')+'"><p class="err" id="v-err" role="alert"></p><div class="row"><button class="btn" type="submit">'+(v.id?'Save':'Add vehicle')+'</button>'+(v.id?'<button class="btn ghost" type="button" data-act="vcancel">Cancel</button>':'')+'</div></form></div>'
-  +'<div class="card"><h2>Add many at once</h2><p class="note">Paste registrations, one per line (or separated by commas). They are added as extra large or van; change any afterwards.</p><textarea id="v-bulk" placeholder="AB12 CDE&#10;XY65 ZZZ"></textarea><div class="row" style="margin-top:8px"><button class="btn ghost" type="button" data-act="vbulk">Add these</button><span id="v-bulk-msg" class="note"></span></div></div>'}
+  +'<div class="card"><h2>Add many at once</h2><p class="note">Paste registrations, one per line (or separated by commas). Each one is looked up with the DVLA, so its make, MOT due date and tax due date are filled in. They are added as extra large or van; change any afterwards.</p><textarea id="v-bulk" placeholder="AB12 CDE&#10;XY65 ZZZ"></textarea><div class="row" style="margin-top:8px"><button class="btn ghost" type="button" data-act="vbulk">Add these</button><span id="v-bulk-msg" class="note"></span></div></div>'}
  return h}
 
 /* team */
@@ -426,7 +471,7 @@ function setHtml(){var a=S.st.account,r=me();
  +'<p class="err" id="s-err" role="alert"></p><button class="btn" type="submit">Save settings</button></form></div>'}
 
 /* activity */
-var ACT={applied:'Applied for the account',invited:'Invited someone',joined:'Joined the team',member_removed:'Removed from the team',member_changed:'Team role or limit changed',vehicle_added:'Vehicle added',vehicle_changed:'Vehicle changed',vehicle_removed:'Vehicle removed',settings_changed:'Settings changed',booked:'Booked',booking_needs_approval:'Asked for approval',booking_awaiting_card:'Booked, waiting for card payment',booking_approved:'Approved a booking',booking_declined:'Declined a booking',booking_failed:'A booking could not be made',booking_cancelled:'Booking cancelled',request_withdrawn:'Request withdrawn',job_done:'Job done: money taken',paused:'Paused bookings',restarted:'Restarted bookings',auto_frozen:'Bookings paused automatically (unusual activity)',topup_requested:'Top up started',topup_cancelled:'Top up cancelled',topup_credited:'Top up received',card_added:'Company card added',card_removed:'Company card removed',repeat_valet_set:'Repeat valet set up',repeat_valet_stopped:'Repeat valet stopped',staff_approve:'Approved by The Motoring Central',staff_decline:'Declined by The Motoring Central',staff_suspend:'Put on hold by The Motoring Central',staff_reinstate:'Reopened by The Motoring Central',staff_close:'Closed by The Motoring Central',staff_adjustment:'Balance adjusted by The Motoring Central'};
+var ACT={applied:'Applied for the account',invited:'Invited someone',joined:'Joined the team',member_removed:'Removed from the team',member_changed:'Team role or limit changed',vehicle_added:'Vehicle added',vehicle_changed:'Vehicle changed',vehicle_removed:'Vehicle removed',reminders_on:'MOT and tax reminders switched on',reminders_off:'MOT and tax reminders switched off',settings_changed:'Settings changed',booked:'Booked',booking_needs_approval:'Asked for approval',booking_awaiting_card:'Booked, waiting for card payment',booking_approved:'Approved a booking',booking_declined:'Declined a booking',booking_failed:'A booking could not be made',booking_cancelled:'Booking cancelled',request_withdrawn:'Request withdrawn',job_done:'Job done: money taken',paused:'Paused bookings',restarted:'Restarted bookings',auto_frozen:'Bookings paused automatically (unusual activity)',topup_requested:'Top up started',topup_cancelled:'Top up cancelled',topup_credited:'Top up received',card_added:'Company card added',card_removed:'Company card removed',repeat_valet_set:'Repeat valet set up',repeat_valet_stopped:'Repeat valet stopped',staff_approve:'Approved by The Motoring Central',staff_decline:'Declined by The Motoring Central',staff_suspend:'Put on hold by The Motoring Central',staff_reinstate:'Reopened by The Motoring Central',staff_close:'Closed by The Motoring Central',staff_adjustment:'Balance adjusted by The Motoring Central'};
 function actHtml(){var A=S.st.audit||[];return '<div class="card"><h2>Activity</h2><p class="note">Everything done on this account, newest first (last 100).</p>'+(A.length?'<div class="list">'+A.map(function(x){var d=x.detail||{};var bits=['job','reg','kind','email','role','ref','amount','received','total','partner','reason'].filter(function(k){return d[k]!=null&&d[k]!==''}).map(function(k){return k==='amount'||k==='received'||k==='total'?money(d[k]):d[k]});return '<div class="it"><div><b>'+E(ACT[x.action]||x.action)+'</b><small>'+E(bits.join(' · '))+'</small></div><div><small>'+E(dtime(x.at))+'<br>'+E(x.by||'system')+'</small></div></div>'}).join('')+'</div>':'<p class="note">Nothing yet.</p>')+'</div>'}
 
 /* money */
@@ -574,7 +619,9 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
    f.innerHTML='<p class="ok">Nearly there. We have sent you an email: tap the link in it to confirm your address, then log in here.</p>'})}
  if(f.id==='f-apply'){var ea=$('ap-err');ea.textContent='';var k=$('ap-kind').value;
   call('biz_apply',{p:{name:$('ap-nm').value.trim(),kind:k,company_no:k==='company'?$('ap-cno').value:'',vat_no:$('ap-vat').value,billing_email:$('ap-bill').value,phone:$('ap-ph').value,address:$('ap-ad').value,postcode:$('ap-pc').value,fleet_size:$('ap-fleet').value}}).then(function(r){S.acct=r.id;toast('Application sent. We will email you when it is checked.');start()},function(x){ea.textContent=why(x)})}
- if(f.id==='f-veh'){var ev=$('v-err');ev.textContent='';call('biz_vehicle_save',{p_account:S.acct,p:{id:$('v-id').value||null,reg:$('v-reg').value,nickname:$('v-nick').value,make:$('v-make').value,model:$('v-model').value,colour:$('v-col').value,size:+$('v-size').value,mot_class:$('v-cls').value,mot_due:$('v-mot').value,tax_due:$('v-tax').value,driver:$('v-drv').value}}).then(function(){S.vedit=null;toast('Saved.');load(true)},function(x){ev.textContent=why(x)})}
+ if(f.id==='f-veh'){var ev=$('v-err');ev.textContent='';var vsave=function(){call('biz_vehicle_save',{p_account:S.acct,p:{id:$('v-id').value||null,reg:$('v-reg').value,nickname:$('v-nick').value,make:$('v-make').value,model:$('v-model').value,colour:$('v-col').value,size:+$('v-size').value,mot_class:$('v-cls').value,mot_due:$('v-mot').value,tax_due:$('v-tax').value,driver:$('v-drv').value}}).then(function(){S.vedit=null;vlast='';toast('Saved.');load(true)},function(x){ev.textContent=why(x)})};
+  /* not looked up yet (they pressed Enter straight after typing): look it up first. An unknown registration stops once, so a typing mistake is seen */
+  if(!$('v-id').value&&nreg($('v-reg').value).length>=5&&nreg($('v-reg').value)!==vlast)vfill().then(function(a){if(a&&a.none)return;vsave()},vsave);else vsave()}
  if(f.id==='f-inv'){var ei=$('i-err');ei.textContent='';call('biz_invite',{p_account:S.acct,p_email:$('i-em').value,p_role:$('i-role').value,p_limit:$('i-lim').value?+$('i-lim').value:null,p_name:$('i-nm').value}).then(function(){toast('Invitation sent.');load(true)},function(x){ei.textContent=why(x)})}
  if(f.id==='f-set'){var es=$('s-err');es.textContent='';var sv=[].filter.call(document.querySelectorAll('[data-svc]'),function(i){return i.checked}).map(function(i){return i.getAttribute('data-svc')});
   var p={approval_over:$('s-appr').value,monthly_cap:$('s-cap').value,low_balance:$('s-low').value,fleet_only:$('s-fleet').checked,services:sv,phone:$('s-ph').value,vat_no:$('s-vat').value,address:$('s-ad').value,postcode:$('s-pc').value};if(me()==='owner')p.billing_email=$('s-bill').value;
@@ -582,12 +629,15 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
  if(f.id==='f-top'){var et=$('t-err');et.textContent='';var amt=+$('t-amt').value;call('biz_topup_request',{p_account:S.acct,p_amount:Math.round(amt*100)/100}).then(function(r){S.st.bank=r.bank||S.st.bank;load(true);setTimeout(function(){var o=$('t-out');if(o)o.innerHTML=bankHtml(r.ref,r.amount)},400)},function(x){et.textContent=why(x)})}
 });
 document.addEventListener('change',function(e){var t=e.target;
+ if(t.id==='v-reg'&&nreg(t.value)!==vlast)vfill();
+ if(t.id==='v-rem'){call('biz_reminders',{p_account:S.acct,p_on:t.checked}).then(function(on){toast(on?'Reminders are on.':'Reminders are off.')},function(x){t.checked=!t.checked;toast(why(x),true)})}
  if(t.id==='acct-sw'){S.acct=t.value;S.tab='overview';S.book=null;load()}
  if(t.id==='ap-kind'){$('ap-cno-w').hidden=t.value!=='company'}
  if(t.id==='i-role'){$('i-help').textContent=ROLEHELP[t.value]||''}
  if(t.id==='b-where'){bookRead();S.book.where=t.value;draw()}
  if(t.getAttribute&&t.getAttribute('data-role')){var id=t.getAttribute('data-role');call('biz_member_set',{p_account:S.acct,p_member:id,p:{role:t.value}}).then(function(){toast('Role changed.');load(true)},function(x){toast(why(x),true);load(true)})}
 });
+var vtm=0;document.addEventListener('input',function(e){var t=e.target;if(t.id!=='v-reg')return;clearTimeout(vtm);var r=nreg(t.value);if(r.length>=7&&r!==vlast)vtm=setTimeout(vfill,500)});
 document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.ptn')){e.preventDefault();e.target.click()}});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button,[data-ptn],[data-mot]');if(!t)return;var a=t.getAttribute('data-act'),id=t.getAttribute('data-id');
  if(t.hasAttribute('data-tab')){S.tab=t.getAttribute('data-tab');if(S.tab!=='book')S.book=null;draw();window.scrollTo(0,0);return}
@@ -615,7 +665,10 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  if(a==='vcancel'){S.vedit=null;draw();return}
  if(a==='vdel'){if(!confirm('Remove this vehicle from the fleet list? Its past bookings are kept.'))return;call('biz_vehicle_remove',{p_account:S.acct,p_vehicle:id}).then(function(){toast('Removed.');load(true)},function(x){toast(why(x),true)});return}
  if(a==='vbulk'){var regs=$('v-bulk').value.split(/[\n,;]+/).map(function(x){return x.replace(/[^A-Za-z0-9]/g,'').toUpperCase()}).filter(function(x){return /^[A-Z0-9]{2,8}$/.test(x)});regs=regs.filter(function(x,i){return regs.indexOf(x)===i}).slice(0,200);if(!regs.length){$('v-bulk-msg').textContent='No registrations found.';return}
-  t.disabled=true;var okn=0,bad=[];regs.reduce(function(p,rg){return p.then(function(){return call('biz_vehicle_save',{p_account:S.acct,p:{reg:rg,size:3}}).then(function(){okn++},function(x){bad.push(rg+' ('+why(x)+')')})})},Promise.resolve()).then(function(){toast(okn+' added.'+(bad.length?' Not added: '+bad.join(', '):''),!!bad.length);load(true)});return}
+  t.disabled=true;var okn=0,bad=[];regs.reduce(function(p,rg,i){return p.then(function(){var bm=$('v-bulk-msg');if(bm)bm.textContent='Checking '+(i+1)+' of '+regs.length+'…';return vlook(rg).then(function(a){
+   if(a&&a.none){bad.push(rg+' (the DVLA has no vehicle with that registration)');return}var q={reg:rg,size:3};
+   if(a){q.make=a.make||'';q.model=a.model||'';q.colour=a.col||'';q.mot_due=a.mot||'';q.tax_due=a.taxDue||'';var c=vcls(a);if(c)q.mot_class=c}
+   return call('biz_vehicle_save',{p_account:S.acct,p:q}).then(function(){okn++},function(x){bad.push(rg+' ('+why(x)+')')})})})},Promise.resolve()).then(function(){toast(okn+' added.'+(bad.length?' Not added: '+bad.join(', '):''),!!bad.length);load(true)});return}
  if(a==='mlimit'){var v=prompt('Monthly spending limit for this person in £ (leave empty for no limit):','');if(v===null)return;if(v!==''&&!(+v>=1)){toast('Enter an amount of at least £1, or leave it empty.',true);return}call('biz_member_set',{p_account:S.acct,p_member:id,p:{limit:v}}).then(function(){toast('Limit saved.');load(true)},function(x){toast(why(x),true)});return}
  if(a==='mremove'){if(!confirm('Remove this person from the business account?'))return;call('biz_member_set',{p_account:S.acct,p_member:id,p:{remove:true}}).then(function(){toast('Removed.');load(true)},function(x){toast(why(x),true)});return}
  if(a==='leave'){if(!confirm('Leave this business account? You will need a new invitation to come back.'))return;call('biz_member_set',{p_account:S.acct,p_member:id,p:{remove:true}}).then(function(){toast('You have left the account.');S.acct=null;start()},function(x){toast(why(x),true)});return}

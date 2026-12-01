@@ -531,6 +531,28 @@ This file has three parts:
 
 # PART 2: THE CURRENT HANDOVER
 
+## UPDATE WAITING TO BE PUBLISHED: REF TMC-UPD-20261201-A (1 Dec 2026, written in the browser side panel)
+The side-panel session could read the repo but was not allowed to push, so this arrives as a patch file
+(TMC-UPD-20261201-A.patch). If it is not on main yet: `git am TMC-UPD-20261201-A.patch`, then do the three steps below.
+What it does (owner's request: "make the vrm look up use the dvsa/dvla look up which picks up mot due date and tax
+reminder straight away", for business accounts and for any customer):
+- business.html, Fleet list: typing a registration looks it up (free): /api/vrm?basic=1 (DVLA: make, colour, MOT due,
+  tax due, car or van, weight) and the mot-history function (DVSA: model). It fills the form, picks the MOT class, and
+  "Add many at once" does the same for each registration. Once a day per browser the dates are read again and saved
+  with the new biz_vehicle_facts call. Overview shows vehicle tax due within 30 days. Fleet list has an "Email
+  reminders" switch for owners and admins (biz_reminders).
+- index.html: a logged-in customer who books (book_mot, book_priced) has that vehicle saved to My garage by itself
+  (window.MCgarageKeep), so the existing MOT and tax reminder emails start without them adding it. Unticking the
+  reminder box in My garage still stops them.
+- supabase/migrations/20261201a_business_mot_tax_reminders.sql: NOT APPLIED YET. Reminder-sent dates on
+  business_vehicles, fleet_reminders on business_accounts, biz_vehicle_facts, biz_reminders, the daily email
+  private.queue_biz_due_reminders (one email per account to owners and admins, 4 weeks and 1 week before), added to
+  the 'mot-reminders' cron job.
+STEPS: 1) apply migration 20261201a and mark it applied here; 2) push; 3) on the preview, log in to a business account,
+add a vehicle by registration and check the make, MOT due and tax due fill in, then tell the owner the preview link.
+Until the migration is applied the page still works: the look-up fills the form, but the daily refresh and the switch
+do nothing.
+
 ## HANDOVER FROM THE IPAD SESSION: REF TMC-UPD-20261130-C (30 Nov 2026, 22:40, for the session on the PC)
 If the owner gives you the reference TMC-UPD-20261130-C, this section is the brief: read it, then carry on. The older
 handovers below still hold for the standing rules. Start: pull the latest main. Everything is pushed and on the
