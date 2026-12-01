@@ -3904,7 +3904,7 @@ $('tgo').addEventListener('click',function(){var er=$('tyr-err');
  er.textContent='';
  var what=job()==='punc'?'puncture repair':job()==='own'?qty()+' of your own tyres fitted':qty()+' x '+tname()+' '+($('trf').checked?'run-flat ':'')+'tyre'+(qty()>1?'s':'')+', size '+size()+', fitted';
  var txt='Booked: '+what+' with '+cur.n+(at()==='shop'?' at their garage'+(cur.addr?' ('+cur.addr+')':''):' at your address')+', '+$('tday').selectedOptions[0].textContent+', '+$('tslot').selectedOptions[0].textContent+'. Total '+money(total)+'.';
- if(!cur.real){$('tdone').textContent=cur.n+' is a sample fitter, shown so you can see how booking works. Nothing has been booked or charged. Choose an approved partner to book for real.';$('tdone').hidden=false;return}
+ if(!cur.real){$('tdone').hidden=true;er.textContent=cur.n+' is a sample fitter, shown so you can see how booking works. Nothing has been booked or charged. Choose an approved partner to book for real.';return}
  $('tdone').textContent=txt;$('tdone').hidden=false;
  if(cur.real&&window.MCbookPriced){window.MCbookPriced('Tyres',cur.n,{job:job(),tier:job()==='new'?tier():undefined,rim:job()==='new'?String(rim()):undefined,size:job()==='new'?size():undefined,qty:qty(),rf:job()==='new'&&$('trf').checked,where:at(),post:$('tpost').value.trim().toUpperCase(),day:$('tday').value,slot:$('tslot').value,loc:at()==='mobile'&&window.MCpin?MCpin.get('tyre'):null},txt);if(window.GGrecBooking)window.GGrecBooking({kind:'Tyres',text:txt,t:Date.now(),tc:true,dbDone:true})}})
 })();</script>
