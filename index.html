@@ -1434,16 +1434,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </div>
 
 <div class="card" id="tyr" hidden>
-<h2>Mobile tyre fitting</h2>
-<p style="margin:0;color:var(--muted)">A fitter comes to you with the tyres on the van.</p>
+<h2>Tyre fitting</h2>
+<p style="margin:0;color:var(--muted)">A fitter comes to you, or you go to their garage. New tyres, puncture repairs and fitting tyres you already have are booked straight away, at the fitter's own prices. If no fitter near you has priced your size yet, you can ask for fixed quotes instead.</p>
 <p id="tsize" style="font-weight:700;margin:12px 0 0"></p>
-<label class="f2" for="tfit">Choose your fitter</label>
-<select id="tfit"></select>
 <label class="f2" for="tkind">What do you need?</label>
-<select id="tkind"><option value="new">New tyres</option><option value="punc">Puncture repair</option></select>
-<div id="tnew"><div class="two"><div><label class="f2" for="tqty">How many</label><select id="tqty"><option>1</option><option>2</option><option selected>4</option></select></div><div><label class="f2" for="ttier">Which tyres?</label><select id="ttier"><option value="0">Budget</option><option value="1" selected>Mid-range</option><option value="2">Premium</option></select></div></div><p class="sample" style="margin:6px 0 0">Budget: the lowest price. Mid-range: well-known makes, the choice most people make. Premium: the top makes, with the best grip in the wet and the longest life. Your fitter brings the right size for your car.</p></div>
-<table id="ttbl" style="margin-top:12px"></table>
-<div class="two" style="margin-top:8px"><div><label class="f2" for="tday">Day</label><select id="tday"></select></div><div><label class="f2" for="tslot">Arrival time</label><select id="tslot"><option>8am to 11am</option><option selected>11am to 2pm</option><option>2pm to 5pm</option><option>5pm to 8pm</option></select></div></div>
+<select id="tkind"><option value="new">New tyres, fitted</option><option value="punc">Puncture repair</option><option value="own">Fit tyres I already have</option></select>
+<div id="tbook"><label class="f2" for="twhere">Where?</label><select id="twhere"><option value="mobile">Come to me</option><option value="shop">At the fitter's garage</option></select>
+<div id="tqw" hidden><label class="f2" for="tqty2">How many tyres?</label><select id="tqty2"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<label class="f2" for="tfit">Choose your fitter</label>
+<select id="tfit"></select><p class="sample" id="tfit-none" hidden style="margin:6px 0 0">No tyre fitter covers that postcode for this yet. Ask for quotes instead: choose New tyres, or try the other place.</p></div>
+<div id="tnew"><div class="two"><div><label class="f2" for="tqty">How many</label><select id="tqty"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div><div><label class="f2" for="ttier">Which tyres?</label><select id="ttier"><option value="0">Budget</option><option value="1" selected>Mid-range</option><option value="2">Premium</option></select></div></div><div class="two"><div><label class="f2" for="trim">Wheel (rim) size</label><select id="trim"><option value="14">14 inch</option><option value="15">15 inch</option><option value="16" selected>16 inch</option><option value="17">17 inch</option><option value="18">18 inch</option><option value="19">19 inch</option><option value="20">20 inch</option><option value="21">21 inch</option><option value="22">22 inch</option><option value="23">23 inch</option><option value="24">24 inch</option></select></div><div><label class="chk" style="margin-top:30px"><input type="checkbox" id="trf"><span>Run-flat tyres</span></label></div></div><p class="sample" style="margin:6px 0 0">Your rim size is the number after the R on your tyre, e.g. 205/55 R<b>16</b>. Budget: the lowest price. Mid-range: well-known makes, the choice most people make. Premium: the top makes, with the best grip in the wet and the longest life. Your fitter brings the right size for your car.</p></div>
+<table id="ttbl" style="margin-top:12px"></table><p class="note" id="tlwn" hidden style="margin:4px 0 0"></p>
+<div class="two" style="margin-top:8px"><div><label class="f2" for="tday">Day</label><select id="tday"></select></div><div><label class="f2" for="tslot">Arrival time</label><select id="tslot"></select></div></div>
 <label class="f2" for="tpost">Postcode where the car is</label>
 <input type="text" id="tpost" class="mp" maxlength="9" placeholder="e.g. LS1 4AP" style="width:100%">
 <p class="err" id="tyr-err" role="alert"></p>
@@ -2079,8 +2081,8 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec'],LA
 </main></div>
 <div id="v-tyre" hidden>
 <section class="hero"><div class="in">
-<h1>Mobile tyre fitters: fill your diary.</h1>
-<p>Join our network. Get tyre fitting and puncture jobs booked straight to your van.</p>
+<h1>Tyre fitters: fill your diary.</h1>
+<p>Mobile, at your own garage, or both. Get tyre fitting and puncture jobs booked and paid, and quote requests for new tyres.</p>
 <button class="cta" id="t-top" type="button">Apply to join</button>
 <br><a class="swl" href="#drivers">Need tyres fitted? Book as a driver &rarr;</a>
 <img class="heroimg" src="img/tyre.webp" alt="A Motoring Central mobile tyre fitter changing a tyre at the roadside next to a fitting van" width="1400" height="788" loading="lazy"></div></section>
@@ -2114,8 +2116,9 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec'],LA
 <label class="f" for="t-mail">Email</label><input type="email" id="t-mail" autocomplete="email">
 <label class="f" for="t-pass">Create a password (8+ characters)</label><input type="password" id="t-pass" autocomplete="new-password">
 <div class="two"><div><label class="f" for="t-post">Base postcode</label><input type="text" id="t-post" autocomplete="postal-code"></div><div><label class="f" for="t-rad">How far will you travel for jobs?</label><select id="t-rad"><option>10 miles</option><option selected>20 miles</option><option>30 miles</option><option>50 miles</option></select></div></div>
+<div class="two"><div><label class="f" for="t-where">Where do you fit tyres?</label><select id="t-where"><option value="mobile">Mobile: I go to the driver</option><option value="shop">At my garage</option><option value="both">Both</option></select></div><div id="t-addr-w" hidden><label class="f" for="t-addr">Your garage address (drivers who book at your garage see it)</label><input type="text" id="t-addr" maxlength="200" autocomplete="street-address" placeholder="e.g. Unit 4, Tyre Way, Dartford DA1 1DR"></div></div>
 <div class="two"><div><label class="f" for="t-vans">Fitting vans</label><select id="t-vans"><option selected>1</option><option>2 to 3</option><option>4+</option></select></div><div><label class="f" for="t-supply">Tyre supply</label><select id="t-supply"><option>Stock on my van</option><option selected>I order from a wholesaler</option><option>Both</option></select></div></div>
-<fieldset><legend>Your rates</legend><div class="two"><div><label class="f" for="t-fit" style="margin-top:0">Fitting and balancing per tyre (£)</label><input type="number" id="t-fit" min="1" step="0.5" value="12"></div><div><label class="f" for="t-punc" style="margin-top:0">Puncture repair (£)</label><input type="number" id="t-punc" min="1" step="0.5" value="30"></div></div><p class="note" id="t-ex"></p></fieldset>
+<fieldset><legend>Your rates</legend><div class="two"><div><label class="f" for="t-fit" style="margin-top:0">Fitting and balancing per tyre, for tyres the driver already has (£)</label><input type="number" id="t-fit" min="1" step="0.5" value="12"></div><div><label class="f" for="t-punc" style="margin-top:0">Puncture repair (£)</label><input type="number" id="t-punc" min="1" step="0.5" value="30"></div></div><p class="note" id="t-ex"></p></fieldset>
 <fieldset><legend>Your equipment</legend><div class="checks" id="t-equip"></div></fieldset>
 <fieldset><legend>Jobs you can do</legend><div class="checks" id="t-svcs"></div></fieldset>
 <fieldset><legend>Required: proof of trading</legend><p class="note" style="margin:0 0 6px">Upload both documents. They must be valid and in date.</p><label class="up">Trade insurance certificate<input type="file" id="t-doc1" accept="image/*,.pdf"></label><label class="f" for="t-exp1" style="margin-top:8px">Trade insurance expiry date</label><input type="date" id="t-exp1"><label class="up" style="margin-top:12px">Public liability insurance certificate<input type="file" id="t-doc2" accept="image/*,.pdf"></label><label class="f" for="t-exp2" style="margin-top:8px">Public liability expiry date</label><input type="date" id="t-exp2"></fieldset>
@@ -3707,6 +3710,54 @@ $('bs-ref').textContent='Thanks '+n.split(' ')[0]+'. Your reference is BS-'+(Mat
 $('bs-form').hidden=true;$('bs-ok').hidden=false;$('bs-ok').scrollIntoView({behavior:'smooth',block:'start'})});
 })();</script>
 
+<script>
+/* Tyre fitters' prices (owner, 1 Dec 2026): mobile, garage or both; a call-out for mobile jobs in working hours and
+   another out of hours; budget / mid-range / premium tyre prices for each rim size 14 to 24 inch; per-tyre fitting,
+   balancing, valve and old-tyre disposal; puncture repair; a run-flat surcharge; locking wheel nut removal (on the day,
+   only if needed). MCtyre.html(prefix,rates) draws the form, MCtyre.read(prefix) reads it, MCtyre.price(rates,job)
+   works out the fitter's price: the same sum as public.book_priced on the server. */
+window.MCtyre=(function(){
+ var SIZES=[14,15,16,17,18,19,20,21,22,23,24],TIERS=[['b','Budget'],['m','Mid-range'],['p','Premium']];
+ var SLOTS=[['08:00','8am to 10am'],['10:00','10am to 12pm'],['12:00','12pm to 2pm'],['14:00','2pm to 4pm'],['16:00','4pm to 6pm'],['18:00','6pm to 8pm'],['20:00','8pm to 10pm']];
+ var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function v(x){return x==null||x===''?'':String(x)}
+ function num(id,label,val,note){return '<div><label class="f" for="'+id+'" style="margin-top:0">'+label+'</label><input type="number" id="'+id+'" min="0" step="0.5" inputmode="decimal" value="'+E(v(val))+'">'+(note?'<small class="note">'+note+'</small>':'')+'</div>'}
+ function html(px,r){r=r||{};var tp=r.tp||{},hd=Array.isArray(r.hdays)?r.hdays:[1,2,3,4,5,6];
+  var h='<p class="note" style="margin:0 0 8px">Prices are your own, in pounds, including any VAT you charge. Customers see them, with our booking fee added, before they book.</p>'
+   +'<h3 style="margin:10px 0 4px;font-size:1rem">Call-out for mobile jobs</h3><div class="two">'+num(px+'-cout','In your working hours (£)',r.callout==null?20:r.callout)+num(px+'-cooh','Out of hours (£)',r.ooh,'Leave blank if you do not work out of hours.')+'</div>'
+   +'<h3 style="margin:12px 0 4px;font-size:1rem">Your working hours</h3><div class="two"><div><label class="f" for="'+px+'-hfrom" style="margin-top:0">From</label><input type="time" id="'+px+'-hfrom" value="'+E(r.hfrom||'08:00')+'" step="1800"></div><div><label class="f" for="'+px+'-hto" style="margin-top:0">To</label><input type="time" id="'+px+'-hto" value="'+E(r.hto||'18:00')+'" step="1800"></div></div>'
+   +'<div class="checks" id="'+px+'-hdays" style="margin-top:6px">'+DAYS.map(function(d,i){return '<label class="chk"><input type="checkbox" value="'+i+'"'+(hd.indexOf(i)>-1?' checked':'')+'><span>'+d+'</span></label>'}).join('')+'</div><p class="note" style="margin:4px 0 0">Mobile jobs outside these hours use your out-of-hours call-out. Garage bookings are only taken in these hours.</p>'
+   +'<h3 style="margin:12px 0 4px;font-size:1rem">Per tyre</h3><div class="two">'+num(px+'-fit','Fitting (£ per tyre)',r.fit==null?12:r.fit)+num(px+'-bal','Balancing (£ per tyre)',r.bal==null?5:r.bal)+'</div><div class="two">'+num(px+'-valve','New valve (£ per tyre)',r.valve==null?3:r.valve)+num(px+'-disp','Old tyre disposal (£ per tyre)',r.disp==null?3:r.disp)+'</div>'
+   +'<h3 style="margin:12px 0 4px;font-size:1rem">Other jobs</h3><div class="two">'+num(px+'-punc','Puncture repair (£)',r.punc==null?25:r.punc)+num(px+'-rf','Run-flat tyres: extra per tyre (£)',r.rf,'Blank if you do not fit run-flats.')+'</div><div class="two">'+num(px+'-lwn','Locking wheel nut removal (£)',r.lwn,'Only charged on the day if the key is missing, with the customer’s OK.')+'<div></div></div>'
+   +'<h3 style="margin:12px 0 4px;font-size:1rem">Tyre prices (£ per tyre, tyre only)</h3><p class="note" style="margin:0 0 6px">Leave a box blank for sizes you do not supply. Drivers whose size you have not priced can still ask you for a quote.</p>'
+   +'<div style="overflow-x:auto"><table class="tgrid" style="border-collapse:collapse;min-width:330px"><tr><th style="text-align:left;padding:4px">Rim</th>'+TIERS.map(function(t){return '<th style="padding:4px">'+t[1]+'</th>'}).join('')+'</tr>'
+   +SIZES.map(function(z){return '<tr><td style="padding:3px 4px;font-weight:700">'+z+'&Prime;</td>'+TIERS.map(function(t){var x=tp[t[0]]&&tp[t[0]][z];return '<td style="padding:3px"><input type="number" min="0" step="0.5" inputmode="decimal" aria-label="'+t[1]+' '+z+' inch, pounds" data-tp="'+px+':'+t[0]+':'+z+'" value="'+E(v(x))+'" style="width:84px"></td>'}).join('')+'</tr>'}).join('')+'</table></div><p class="note" id="'+px+'-ex" style="margin:6px 0 0"></p>';
+  return h}
+ function read(px){var g=function(id){var x=document.getElementById(px+'-'+id);if(!x||x.value==='')return null;var n=Math.round(Math.max(0,+x.value)*100)/100;return isFinite(n)?n:null};
+  var r={callout:g('cout')||0,ooh:g('cooh'),fit:g('fit')||0,bal:g('bal')||0,valve:g('valve')||0,disp:g('disp')||0,punc:g('punc'),rf:g('rf'),lwn:g('lwn'),
+   hfrom:(document.getElementById(px+'-hfrom')||{}).value||'08:00',hto:(document.getElementById(px+'-hto')||{}).value||'18:00',
+   hdays:[].filter.call(document.querySelectorAll('#'+px+'-hdays input'),function(i){return i.checked}).map(function(i){return +i.value}),tp:{}};
+  [].forEach.call(document.querySelectorAll('[data-tp^="'+px+':"]'),function(i){if(i.value==='')return;var k=i.getAttribute('data-tp').split(':'),n=Math.round(Math.max(0,+i.value)*100)/100;if(!(n>0))return;(r.tp[k[1]]=r.tp[k[1]]||{})[k[2]]=n});
+  return r}
+ function hm(s){var a=String(s||'').split(':');return (+a[0])*60+(+a[1]||0)}
+ /* true when that day and start time is inside the fitter's working hours */
+ function inHours(r,day,start){var hd=Array.isArray(r.hdays)&&r.hdays.length?r.hdays:[1,2,3,4,5,6],dw=new Date(day+'T12:00:00').getDay(),t=hm(start);return hd.indexOf(dw)>-1&&t>=hm(r.hfrom||'08:00')&&t<hm(r.hto||'18:00')}
+ /* the fitter's price for a job: {lines:[[label,amount],...], price} or null when they do not offer it */
+ function price(r,o){r=r||{};var n=Math.max(1,Math.min(5,+o.qty||1)),L=[],add=function(l,a){a=Math.round(a*100)/100;if(a>0)L.push([l,a])},per=function(k){return +r[k]||0};
+  if(o.job==='new'){var u=r.tp&&r.tp[o.tier]&&+r.tp[o.tier][o.rim];if(!(u>0))return null;add(n+' x '+({b:'budget',m:'mid-range',p:'premium'})[o.tier]+' tyre'+(n>1?'s':'')+' ('+o.rim+' inch)',u*n);
+   if(o.rf){if(!(+r.rf>0))return null;add('Run-flat, '+n+' x',+r.rf*n)}}
+  if(o.job==='new'||o.job==='own'){add('Fitting, '+n+' x',per('fit')*n);add('Balancing, '+n+' x',per('bal')*n);add('New valves, '+n+' x',per('valve')*n);add('Old tyre disposal, '+n+' x',per('disp')*n)}
+  else if(o.job==='punc'){if(!(+r.punc>0))return null;add('Puncture repair',+r.punc)}else return null;
+  var ins=o.day&&o.slot?inHours(r,o.day,o.slot):true;
+  if(o.where==='shop'){if(!ins)return null}
+  else{if(ins)add('Call-out',+r.callout||0);else{if(!(+r.ooh>0))return null;add('Out-of-hours call-out',+r.ooh)}}
+  var t=L.reduce(function(a,x){return a+x[1]},0);return t>0?{lines:L,price:Math.round(t*100)/100,ooh:!ins}:null}
+ function rim(s){var m=String(s||'').match(/R\s?(\d{2})/i);return m?+m[1]:null}
+ return {SIZES:SIZES,TIERS:TIERS,SLOTS:SLOTS,html:html,read:read,price:price,rim:rim,inHours:inHours}})();
+/* the sign-up form's "Your rates" for tyre fitters */
+(function(){var f=document.getElementById('t-fit'),fs=f&&f.closest('fieldset');if(fs)fs.innerHTML='<legend>Your prices</legend>'+window.MCtyre.html('t',{});})();
+</script>
 <script>(function(){
 function $(i){return document.getElementById(i)}
 function fill(id,list){list.forEach(function(s){var l=document.createElement('label');l.className='chk';l.innerHTML='<input type="checkbox" value="'+s+'"><span>'+s+'</span>';$(id).appendChild(l)})}
@@ -3715,6 +3766,9 @@ fill('t-svcs',['New tyre fitting','Puncture repair','Emergency flat tyre','Wheel
 function calc(){var a=+$('t-avg').value;$('t-av').textContent='£'+a;$('t-f1').textContent='£'+a.toFixed(2);$('t-f2').textContent='−£'+(a*0.12).toFixed(2);$('t-f3').textContent='£'+(a*0.88).toFixed(2)}
 $('t-avg').addEventListener('input',calc);calc();
 $('t-top').addEventListener('click',function(){$('t-apply').scrollIntoView({behavior:'smooth'});$('t-co').focus({preventScroll:true})});
+$('t-where').addEventListener('change',function(){$('t-addr-w').hidden=this.value==='mobile'});
+/* the garage on a map: drivers who book at the garage get directions to the exact spot */
+(function pin(){if(!window.MCpin){document.addEventListener('DOMContentLoaded',pin);return}MCpin.attach('tbase','t-post',{who:'driver',show:function(){return $('t-where').value!=='mobile'}});var w=document.querySelector('[data-pinw="tbase"]'),aw=$('t-addr-w');if(w&&aw){aw.parentNode.insertAdjacentElement('afterend',w);var b=w.querySelector('p.note');if(b)b.innerHTML='<b>Your garage on the map (optional).</b> Drivers who book at your garage get directions straight to it. Type your base postcode first.'}})();
 $('t-form').addEventListener('submit',function(e){
 e.preventDefault();
 var co=$('t-co').value.trim(),n=$('t-name').value.trim(),t=$('t-tel').value.replace(/\D/g,''),m=$('t-mail').value.trim(),p=$('t-post').value.replace(/\s/g,'');
@@ -3724,7 +3778,11 @@ else if(!n)msg='Enter a contact name.';
 else if(t.length<7)msg='Enter a mobile number.';
 else if(!/^\S+@\S+\.\S+$/.test(m))msg='Enter a valid email address.';
 else if(p.length<5)msg='Enter your base postcode.';
-else if(!(+$('t-fit').value>0)||!(+$('t-punc').value>0))msg='Enter your fitting and puncture prices.';
+else if($('t-where').value!=='mobile'&&$('t-addr').value.trim().length<8)msg='Enter your garage address, so drivers who book at your garage can find you.';
+else if(!(+$('t-fit').value>0))msg='Enter your fitting price per tyre.';
+else if(!(+$('t-punc').value>0))msg='Enter your puncture repair price.';
+else if(!document.querySelector('#t-hdays input:checked'))msg='Tick the days you work.';
+else if($('t-where').value!=='shop'&&!(+$('t-cout').value>=0))msg='Enter your call-out charge (0 if you do not charge one).';
 else if(!$('t-equip').querySelector('input:checked'))msg='Tick the equipment you have.';
 else if(!$('t-svcs').querySelector('input:checked'))msg='Tick at least one job you can do.';
 else if(!$('t-ins').checked)msg='Please confirm your insurance.';
@@ -3737,28 +3795,59 @@ $('t-form').hidden=true;$('t-ok').hidden=false;$('t-ok').scrollIntoView({behavio
 function $(i){return document.getElementById(i)}
 function money(n){return '£'+n.toFixed(2)}
 function row(a,b,c){return '<tr><td>'+a+'<small>'+b+'</small></td><td>'+money(c)+'</td></tr>'}
-var car=null,BOOKING=9.99,total=0;
-var FIT=[{n:'Quick Roll Mobile',f:12,p:30},{n:'Wheelwise Fitting',f:10,p:25},{n:'Premier Tyre Van',f:16,p:35}];window.MCdir.reg('fit',FIT);
-var fsel=$('tfit');FIT.forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=x.n+': '+money(x.f)+' per tyre fitted, puncture '+money(x.p);fsel.appendChild(o)});fsel.addEventListener('change',function(){draw()});
-var days=$('tday');for(var n=1;n<=7;n++){var x=new Date();x.setDate(x.getDate()+n);if(x.getDay()===0)continue;var o=document.createElement('option');o.textContent=x.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'});days.appendChild(o)}
-function draw(){
-var punc=$('tkind').value==='punc';$('tnew').hidden=punc;
-var q=+$('tqty').value,tier=+$('ttier').value,rows='',sub=0,ft=FIT[+$('tfit').value];
-if(punc){sub=ft.p;rows=row('Puncture repair',ft.n+' repairs it at your door',ft.p)}
-else{var u=Math.round([48,72,110][tier]*(car?car.size:1.15)),a=u*q,f=ft.f*q,v=3.5*q;sub=a+f+v;
-rows=row(q+' x tyre'+(car?' ('+car.tyre+')':''),['Budget','Mid-range','Premium'][tier]+' range, '+money(u)+' each',a)+row('Mobile fitting and balancing',ft.n+', '+money(ft.f)+' per tyre',f)+row('Valves and old tyre disposal',money(3.5)+' per tyre',v)}
-total=sub+BOOKING;
-$('ttbl').innerHTML=rows+row('Booking fee','Includes £1.66 VAT',BOOKING)+'<tr class="t"><td>Total</td><td>'+money(total)+'</td></tr>'}
-function tqo(){var q=!!(window.MCquotesOnly&&window.MCquotesOnly());[['tfit',1],['ttbl',0],['tday',2],['tc-tgo',3]].forEach(function(x){var e=$(x[0]);if(!e)return;var box=x[1]===2?e.closest('.two'):x[1]===3?e.closest('.tc'):e;if(box)box.hidden=q;if(x[1]===1){var lb=document.querySelector('label[for="tfit"]');if(lb)lb.hidden=q}});
- [].forEach.call(document.querySelectorAll('#tnew .sample'),function(e){e.hidden=q});var pl=document.querySelector('label[for="tpost"]');if(pl)pl.hidden=q;$('tpost').hidden=q;$('tgo').textContent=q?'Get fixed quotes from tyre fitters':'Book tyre fitter';return q}
-window.GGtyr=function(on,c){car=c;$('tyr').hidden=!on;if(on){tqo();$('tsize').textContent='Your tyre size: '+(c?c.tyre:'')+' (from your reg)';$('tdone').hidden=true;draw();$('tyr').scrollIntoView({behavior:'smooth',block:'nearest'})}};
-['tkind','tqty','ttier'].forEach(function(id){$(id).addEventListener('change',draw)});
-$('tgo').addEventListener('click',function(){
-if(tqo()){var punc=$('tkind').value==='punc',n=punc?'Puncture repair':$('tqty').value+' x '+['budget','mid-range','premium'][+$('ttier').value]+' tyre'+($('tqty').value==='1'?'':'s')+(car&&car.tyre?' ('+car.tyre+')':'')+', fitted';if(window.MCaeReq)window.MCaeReq.show({n:n,d:''},car,'', 'tyres');return}
-var p=$('tpost').value.replace(/\s/g,'');
-if(p.length<5){$('tyr-err').textContent='Enter the postcode where the car is.';return}
-$('tyr-err').textContent='';
-$('tdone').textContent='Booked: '+FIT[+$('tfit').value].n+', '+$('tday').value+', '+$('tslot').value+'. Total '+money(total)+'.';$('tdone').hidden=false})
+var car=null,BOOKING=9.99,total=0,cur=null,LAST=[];
+/* Tyre fitting (1 Dec 2026): real fitters, mobile or at their garage, each with their own full price list (MCtyre):
+   new tyres (budget / mid-range / premium, per rim size), fitting, balancing, valves, disposal, puncture repair,
+   run-flats, and a call-out in or out of their working hours. Everything is booked and paid straight away at the
+   fitter's prices plus our booking fee. New tyres in a size no fitter near the driver has priced go to fixed quotes. */
+var FIT=[{n:'Quick Roll Mobile',at:'mobile',r:{callout:15,ooh:40,fit:12,bal:5,valve:3,disp:3,punc:30,rf:12,tp:{b:{15:45,16:55,17:65,18:75},m:{15:62,16:72,17:85,18:99,19:119},p:{16:105,17:125,18:145,19:169}}}},
+ {n:'Wheelwise Fitting',at:'both',addr:'12 Station Road, Leeds (sample)',r:{callout:10,ooh:35,fit:10,bal:5,valve:2.5,disp:2.5,punc:25,tp:{b:{14:39,15:42,16:52,17:60},m:{14:55,15:59,16:69,17:82,18:95},p:{16:99,17:119,18:139}}}},
+ {n:'Premier Tyre Van',at:'mobile',r:{callout:20,ooh:50,fit:15,bal:6,valve:3,disp:3.5,punc:35,rf:15,tp:{m:{17:89,18:105,19:125,20:145},p:{17:135,18:155,19:179,20:199,21:229,22:259}}}}];window.MCdir.reg('fit',FIT);
+function job(){return $('tkind').value}
+function at(){return $('twhere').value}
+function tier(){return ['b','m','p'][+$('ttier').value]||'m'}
+function rim(){return +$('trim').value||16}
+function qty(){return job()==='new'?+$('tqty').value||1:job()==='own'?+$('tqty2').value||1:1}
+function rOf(x){return x.r||{fit:+x.f||0,punc:+x.p||0,callout:0}}
+function quote(x){return window.MCtyre.price(rOf(x),{job:job(),tier:tier(),rim:rim(),qty:qty(),rf:job()==='new'&&$('trf').checked,where:at(),day:$('tday').value,slot:$('tslot').value})}
+/* new tyres in a size nobody near has priced: ask for quotes instead */
+window.MCtyreQuote=function(){return job()==='new'&&!cur};
+function lst(){var w=at(),pc=$('tpost').value;return FIT.filter(function(x){var xa=x.at||'mobile';if(w==='mobile'?xa==='shop':xa==='mobile')return false;if(x.real&&window.MCnear){var q=window.MCnear.get(x.n,pc,w==='shop'?'site':'mobile');x.mi=q.miles;x.wk=q.week;if(!q.ok)return false}x.q=quote(x);return !!x.q})
+ .sort(function(a,b){return (b.ftop||0)-(a.ftop||0)||(b.real||0)-(a.real||0)||a.q.price-b.q.price})}
+function opts(){var s=$('tfit'),prev=s.value,L=lst();s.innerHTML='';LAST=L;
+ L.forEach(function(x){var o=document.createElement('option');o.value=String(FIT.indexOf(x));o.textContent=x.n+(x.real?(x.fnd?', founding partner':', approved partner'):'')+(x.mi!=null?', '+x.mi.toFixed(1)+' miles':'')+(at()==='shop'&&x.addr?', '+x.addr:'')+': '+money(x.q.price+BOOKING)+' including booking fee';s.appendChild(o)});
+ if(prev&&[].some.call(s.options,function(o){return o.value===prev}))s.value=prev;s.hidden=!L.length;return L}
+var days=$('tday');for(var n=1;n<=14;n++){var x=new Date();x.setDate(x.getDate()+n);var o=document.createElement('option');o.value=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');o.textContent=x.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});days.appendChild(o)}
+window.MCtyre.SLOTS.forEach(function(z){var o=document.createElement('option');o.value=z[0];o.textContent=z[1];if(z[0]==='10:00')o.selected=true;$('tslot').appendChild(o)});
+function show(id,on){var e=$(id);if(e)e.hidden=!on}
+function tname(){return ['budget','mid-range','premium'][+$('ttier').value]}
+function draw(){var nw=job()==='new';show('tnew',nw);show('tqw',job()==='own');
+ var pl=document.querySelector('label[for="tpost"]');if(pl)pl.textContent=at()==='shop'?'Your postcode (to find fitters near you)':'Postcode where the car is';
+ var sl=document.querySelector('label[for="tslot"]');if(sl)sl.textContent=at()==='shop'?'Time':'Arrival time';
+ opts();cur=$('tfit').value===''?null:FIT[+$('tfit').value]||null;if(cur&&LAST.indexOf(cur)<0)cur=null;
+ var none=$('tfit-none');none.hidden=!!cur;
+ none.textContent=nw?'No fitter near you has priced '+tname()+' '+rim()+' inch'+($('trf').checked?' run-flat':'')+' tyres for that day and time yet. Try another day, time or place, or ask fitters for fixed quotes.':'No tyre fitter covers that postcode for this at that day and time yet. Try another day, time or place.';
+ var tc=$('tc-tgo');if(tc&&tc.closest('.tc'))tc.closest('.tc').hidden=!cur;
+ $('tgo').textContent=cur?'Book tyre fitter':nw?'Get fixed quotes from tyre fitters':'Book tyre fitter';
+ if(!cur){$('ttbl').innerHTML='';show('tlwn',false);total=0;return}
+ var where=at()==='shop'?'at their garage':'at your door',rows=cur.q.lines.map(function(l,i){return row(l[0],/call-out/i.test(l[0])?(cur.q.ooh?'Outside their working hours':'Coming to you'):i===0?cur.n+', '+where:'',l[1])}).join('');
+ total=Math.round((cur.q.price+BOOKING)*100)/100;
+ $('ttbl').innerHTML=rows+row('Booking fee','Includes £1.66 VAT',BOOKING)+'<tr class="t"><td>Total</td><td>'+money(total)+'</td></tr>';
+ var lw=+rOf(cur).lwn||0;$('tlwn').textContent=lw>0?'Locking wheel nuts: have your key ready. If it is missing, removal is '+money(lw)+', only with your OK on the day.':'';show('tlwn',lw>0)}
+window.GGtyr=function(on,c){car=c;$('tyr').hidden=!on;if(on){var rr=c&&window.MCtyre.rim(c.tyre);if(rr&&rr>=14&&rr<=24)$('trim').value=String(rr);$('tsize').textContent=c&&c.tyre?'Your tyre size: '+c.tyre+' (from your reg)':'';$('tdone').hidden=true;draw();$('tyr').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+['tkind','tqty','ttier','trim','trf','twhere','tqty2','tfit','tday','tslot'].forEach(function(id){$(id).addEventListener('change',draw)});$('tpost').addEventListener('input',function(){draw()});
+document.addEventListener('mc-near',function(){try{if(!$('tyr').hidden)draw()}catch(e){}});
+(function pin(){if(!window.MCpin){document.addEventListener('DOMContentLoaded',pin);return}MCpin.attach('tyre','tpost',{who:'tyre fitter',show:function(){return at()==='mobile'}})})();
+$('tgo').addEventListener('click',function(){var er=$('tyr-err');
+ var p=$('tpost').value.replace(/\s/g,'');
+ if(p.length<5){er.textContent=at()==='shop'?'Enter your postcode to find fitters near you.':'Enter the postcode where the car is.';return}
+ if(!cur&&job()==='new'){er.textContent='';var nq=$('tqty').value+' x '+tname()+' '+($('trf').checked?'run-flat ':'')+'tyre'+($('tqty').value==='1'?'':'s')+(car&&car.tyre?' ('+car.tyre+')':' ('+rim()+' inch)')+', fitted';if(window.MCaeReq)window.MCaeReq.show({n:nq,d:''},car,'','tyres');return}
+ if(!cur){er.textContent='No tyre fitter covers that postcode for this at that day and time yet. Try another day, time or place.';return}
+ er.textContent='';
+ var what=job()==='punc'?'puncture repair':job()==='own'?qty()+' of your own tyres fitted':qty()+' x '+tname()+' '+rim()+' inch '+($('trf').checked?'run-flat ':'')+'tyre'+(qty()>1?'s':'')+' fitted';
+ var txt='Booked: '+what+' with '+cur.n+(at()==='shop'?' at their garage'+(cur.addr?' ('+cur.addr+')':''):' at your address')+', '+$('tday').selectedOptions[0].textContent+', '+$('tslot').selectedOptions[0].textContent+'. Total '+money(total)+'.';
+ $('tdone').textContent=txt;$('tdone').hidden=false;
+ if(cur.real&&window.MCbookPriced){window.MCbookPriced('Tyres',cur.n,{job:job(),tier:job()==='new'?tier():undefined,rim:job()==='new'?String(rim()):undefined,qty:qty(),rf:job()==='new'&&$('trf').checked,where:at(),post:$('tpost').value.trim().toUpperCase(),day:$('tday').value,slot:$('tslot').value,loc:at()==='mobile'&&window.MCpin?MCpin.get('tyre'):null},txt);if(window.GGrecBooking)window.GGrecBooking({kind:'Tyres',text:txt,t:Date.now(),tc:true,dbDone:true})}})
 })();</script>
 
 <script>(function(){
@@ -4333,7 +4422,7 @@ var FORMS=[
 {form:'r-form',ok:'r-ok',err:'r-err',pass:'r-pass',mail:'r-mail',role:'recovery',p:'r',get:function(){return{name:$('r-co').value.trim(),phone:$('r-tel').value.trim(),town:$('r-post').value.trim(),post:$('r-post').value.trim().toUpperCase(),radius:RSRAD($('r-rad').value),fleet:$('r-fleet').value,avail:$('r-avail').value,types:RSCHK('r-types'),svcs:RSCHK('r-svcs'),rates:{call:+$('r-call').value,mile:+$('r-mile').value}}}},
 {form:'ev-form',ok:'ev-ok',err:'ev-err',pass:'ev-pass',mail:'ev-mail',role:'evcharge',p:'ev',get:function(){return{name:$('ev-co').value.trim(),phone:$('ev-tel').value.trim(),town:$('ev-post').value.trim(),post:$('ev-post').value.trim().toUpperCase(),radius:RSRAD($('ev-rad').value),fleet:$('ev-fleet').value,avail:$('ev-avail').value,kit:RSCHK('ev-types'),plugs:RSCHK('ev-plugs').map(function(x){return x.replace(/ \(with adapter\)/,'')}),svcs:RSCHK('ev-svcs'),rates:{call:+$('ev-call').value,mile:+$('ev-mile').value,kwh:+$('ev-kwh').value}}}},
 {form:'bs-form',ok:'bs-ok',err:'bs-err',pass:'bs-pass',mail:'bs-mail',role:'body',p:'bs',get:function(){var k=document.querySelector('input[name=bs-kind]:checked').value,ap=document.querySelector('input[name=bs-appr]:checked').value==='yes',b=$('bs-dobody').checked,a=$('bs-doalloy').checked;return{name:$('bs-co').value.trim(),phone:$('bs-tel').value.trim(),town:$('bs-post').value.trim(),radius:parseInt($('bs-rad').value,10)||10,sub:({mobile:'mobile',shop:'workshop',both:'mobile and workshop'}[k])+(b&&a?', bodywork and alloys':b?', bodywork':', alloys')+(ap?', insurance approved':''),approved:ap,insurers:ap?$('bs-insurers').value.trim():'',rates:{hour:b?+$('bs-hour').value:0,wheel:a?+$('bs-wheel').value:0,dcut:a&&k!=='mobile'?+$('bs-dcut').value:0,col:a?+$('bs-col').value||0:0,kerb:a?+$('bs-kerb').value||0:0}}}},
-{form:'t-form',ok:'t-ok',err:'t-err',pass:'t-pass',mail:'t-mail',role:'tyres',p:'t',get:function(){return{name:$('t-co').value.trim(),phone:$('t-tel').value.trim(),town:$('t-post').value.trim(),rates:{fit:+$('t-fit').value,punc:+$('t-punc').value}}}},
+{form:'t-form',ok:'t-ok',err:'t-err',pass:'t-pass',mail:'t-mail',role:'tyres',p:'t',get:function(){return{tyreAt:$('t-where').value,siteAddr:$('t-where').value!=='mobile'?$('t-addr').value.trim():undefined,name:$('t-co').value.trim(),phone:$('t-tel').value.trim(),town:$('t-post').value.trim(),vans:$('t-vans').value,supply:$('t-supply').value,siteLoc:$('t-where').value!=='mobile'&&window.MCpin?MCpin.get('tbase')||undefined:undefined,rates:window.MCtyre.read('t')}}},
 {form:'va-form',ok:'va-ok',err:'va-err',pass:'va-pass',mail:'va-mail',role:'valet',p:'va',get:function(){var vm=[].map.call(document.querySelectorAll('#va-modes input:checked'),function(x){return x.value}),mo=vm.some(function(x){return /^Mobile/.test(x)}),pr=vm.some(function(x){return /premises/.test(x)});return{sub:mo&&pr?'mobile and own premises':pr?'own premises':'mobile',name:$('va-co').value.trim(),phone:$('va-tel').value.trim(),town:$('va-post').value.trim(),radius:parseInt($('va-rad').value,10)||10,rates:{p:[0,1,2,3].map(function(k){return +$('va-p'+k).value})}}}},
 {form:'in-form',ok:'in-ok',err:'in-err',pass:'in-pass',mail:'in-mail',role:'instructor',p:'in',docNames:['ADI badge','Instructor insurance'],get:function(){var tr=[];if($('in-tm').checked)tr.push('manual');if($('in-ta').checked)tr.push('auto');var G=window.MCinGeo||{},bl=[];[[10,'in-b10'],[20,'in-b20']].forEach(function(x){var v=+$(x[1]).value;if(v>=0)bl.push({h:x[0],pct:Math.min(50,v||0)})});
  return{name:$('in-co').value.trim(),contact:$('in-name').value.trim(),phone:$('in-tel').value.trim(),town:$('in-post').value.trim().toUpperCase(),post:$('in-post').value.trim().toUpperCase(),radius:+$('in-rad').value||10,rates:{manual:tr.indexOf('manual')>-1?+$('in-rm').value||0:0,auto:tr.indexOf('auto')>-1?+$('in-ra').value||0:0},
@@ -4387,7 +4476,7 @@ if(u.role==='mechanic')f='<div class="rg"'+(u.motOnly?' hidden':'')+'>'+num('dr-
 if(u.role==='recovery')f='<div class="rg">'+num('dr-call','Call-out fee (£)',r.call)+num('dr-mile','Price per mile (£)',r.mile,0.1)+'</div>';
 if(u.role==='evcharge')f='<div class="rg">'+num('dr-call','Fixed charge per call-out (£)',r.call)+num('dr-kwh','Price per kWh of charge (£)',r.kwh==null?0:r.kwh,0.01)+num('dr-mile','Extra per mile outside your area (£)',r.mile,0.1)+'</div><p class="note" style="margin:8px 0 0">The customer chooses how many kWh they want when they book. They pay your call-out, plus your price for each kWh, plus your price per mile for any miles outside your area.</p>';
 if(u.role==='body')f='<div class="rg">'+num('dr-hour','Body labour per hour (£)',r.hour||0)+num('dr-wheel','Standard refurb per wheel (£)',r.wheel||0)+num('dr-dcut','Diamond cut per wheel (£)',r.dcut||0)+num('dr-col','Colour change per wheel (£)',r.col||0)+num('dr-kerb','Kerb damage repair per wheel (£)',r.kerb||0)+'</div><p class="note" style="margin:8px 0 0">Bodywork is quoted job by job from the customer\'s photos. Leave a rate at 0 for work you do not offer.</p>';
-if(u.role==='tyres')f='<div class="rg">'+num('dr-fit','Fitting per tyre (£)',r.fit,0.5)+num('dr-punc','Puncture repair (£)',r.punc,0.5)+'</div>';
+if(u.role==='tyres')f='<label class="f" for="dr-tat">Where you fit tyres</label><select id="dr-tat">'+[['mobile','Mobile: I go to the driver'],['shop','At my garage'],['both','Both']].map(function(o){return '<option value="'+o[0]+'"'+((u.tyreAt||'mobile')===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><label class="f" for="dr-taddr">Garage address (shown to drivers who book at your garage)</label><input type="text" id="dr-taddr" maxlength="200" value="'+esc(u.siteAddr||'')+'"><div style="margin-top:12px">'+window.MCtyre.html('dr',r)+'</div><p class="note" style="margin:8px 0 0">Drivers book new tyres straight away in the sizes you have priced. For sizes you have not, they can ask you for a fixed quote, which you send from Quote requests.</p>';
 if(u.role==='valet')f='<div class="rg">'+num('dr-p0','Small (£)',r.p[0])+num('dr-p1','Medium (£)',r.p[1])+num('dr-p2','Large (£)',r.p[2])+num('dr-p3','Extra large or van (£)',r.p[3])+'</div>';
 return '<div class="card"><h2>Your rates</h2>'+f+'<div style="margin-top:12px"><button class="btn sm" id="dr-save" type="button">Save rates</button> <span class="note" id="dr-msg" role="status"></span></div></div>'}
 function makeJobs(u){if(u&&u.sbid)return [];var r=u.rates||{};
@@ -4534,7 +4623,7 @@ var sv=$('dr-save');if(sv)sv.onclick=function(){var r=u.rates;
 function v(id){return +$(id).value}
 if(u.role==='mechanic'){r.hour=v('dr-hour');if($('dm-list')&&window.MCMOT){r.motc=window.MCMOT.read('dm');var c4=r.motc['4-car'];r.mot=c4!=null?c4:(Object.keys(r.motc).length?r.motc[Object.keys(r.motc)[0]]:null)}}
 if(u.role==='recovery'||u.role==='evcharge'){r.call=v('dr-call');r.mile=v('dr-mile');if(u.role==='evcharge')r.kwh=Math.max(0,Math.min(10,v('dr-kwh')||0))}
-if(u.role==='tyres'){r.fit=v('dr-fit');r.punc=v('dr-punc')}
+if(u.role==='tyres'){Object.assign(r,window.MCtyre.read('dr'));var ta=$('dr-tat');if(ta){u.tyreAt=ta.value;u.siteAddr=($('dr-taddr').value||'').trim().slice(0,200)}}
 if(u.role==='body'){r.hour=v('dr-hour');r.wheel=v('dr-wheel');r.dcut=v('dr-dcut');r.col=v('dr-col');r.kerb=v('dr-kerb')}
 if(u.role==='valet'){r.p=[0,1,2,3].map(function(k){return v('dr-p'+k)})}
 u.jobs=null;$('dr-msg').textContent='Saved. In the live site customers see your new rates straight away.';var msg=$('dr-msg').textContent;window.GGdash();$('dr-msg').textContent=msg};
@@ -5490,7 +5579,7 @@ function amt(sel){var e=document.querySelector(sel);if(!e)return 0;var m=(e.text
 function alertLess(m){var t=document.getElementById('mctoast');if(t){t.textContent=m;t.className='mctoast bad';t.hidden=false;setTimeout(function(){t.hidden=true},9000)}}
 var BK={book:['#tbl tr.t td:last-child','Mechanic, auto electrician or locksmith booking'],mgo:['#mtot','MOT booking'],tgo:['#ttbl tr.t td:last-child','Tyre fitting booking'],vgo:['#vtbl tr.t td:last-child','Valet booking'],rgo:['#rtot','Recovery booking'],ego:['#evc-tot','Mobile EV charging booking'],bgo:['#btbl tr.t td:last-child','Alloy wheel refurbishment']};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;
-if(BK[b.id]){if((b.id==='book'||b.id==='tgo')&&window.MCquotesOnly&&window.MCquotesOnly())return;var u=window.GGuser;if(!u||u.role!=='customer')return;if(PASS[b.id]){delete PASS[b.id];return}
+if(BK[b.id]){if((b.id==='book'&&window.MCquotesOnly&&window.MCquotesOnly())||(b.id==='tgo'&&window.MCtyreQuote&&window.MCtyreQuote()))return;var u=window.GGuser;if(!u||u.role!=='customer')return;if(PASS[b.id]){delete PASS[b.id];return}
 var a=amt(BK[b.id][0]);if(!(a>0))return;e.preventDefault();e.stopImmediatePropagation();
 var openPay=function(){window.GGpay({amount:a,desc:BK[b.id][1],sub:b.id==='mgo'&&window.GGmode==='mot'?'Paid to The Motoring Central. This is the official maximum MOT fee for the class, with no extra booking fee. We pay the test centre for your test.':'Paid to The Motoring Central on behalf of your chosen partner. Includes our £9.99 booking fee, of which £1.66 is VAT.',onPaid:function(ref){window.MCpayRefSet(ref);PASS[b.id]=1;b.click()}})};
 /* no double bookings: ask the server before the card is charged (30 Nov 2026) */
@@ -5766,8 +5855,8 @@ var C=[
    'auto-electrician':{h1:'Auto electricians and locksmiths: more jobs, paid up front.',sub:'Electrical faults, starting and charging, keys and fobs. Mobile or at your workshop.',pts:['<b>You set the price.</b> Quote each job from the customer’s description. They see your price, not ours.',UP,FEE,WK,'<b>Work when you want.</b> Mobile, workshop or both.',LEADS]},
    'mot-station':{h1:'MOT test stations: fill your bays. Free to join.',sub:'Drivers book and pay online, any time, straight into your free live diary.',pts:['<b>£49.85 paid to you for every car MOT.</b> The official fee, less a flat £5 booking fee.','<b>No monthly fee, no commission, no contract.</b> Free to join.','<b>Booked and paid online, 24/7,</b> even when you are closed.','<b>A free live diary.</b> Online MOTs drop straight into your bays.','<b>Your hours, your classes.</b> You choose the days, times and MOT classes you test.',WK],free:'Free to join. No monthly fee.'}}},
  {view:'v-tyre',role:'tyres',hash:'tyres',form:'t-form',ok:'t-ok',mail:'t-mail',pass:'t-pass',calc:/^Where the money goes/,
-  h1:'Mobile tyre fitters: a full diary, paid up front.',sub:'Fitting and puncture repair jobs near you, booked and paid before you set off.',
-  pts:['<b>You set your own prices.</b> Your fitting price, your puncture repair price. Customers see them before they book.',UP,FEE,WK,'<b>Work when you want.</b> Open or close your diary whenever you like.',LEADS]},
+  h1:'Tyre fitters: a full diary, paid up front.',sub:'Mobile, at your own garage, or both. Puncture repairs and fitting booked and paid before the job, and quote requests for new tyres.',
+  pts:['<b>You set your own prices.</b> Fitting per tyre and puncture repair. Customers see them before they book.','<b>New tyres are quoted.</b> Drivers send the size from their registration, and you send your fixed price.',UP,FEE,WK,'<b>Mobile, at your garage, or both.</b> Open or close your diary whenever you like.']},
  {view:'v-valet',role:'valet',hash:'valets',form:'va-form',ok:'va-ok',mail:'va-mail',pass:'va-pass',calc:/^Where the money goes/,
   h1:'Valeters: a full diary of full valets, paid up front.',sub:'Customers book your full valet online. Mobile, at your premises, or both.',
   pts:['<b>You set your own prices</b> for each size of car. Customers see them before they book.',UP,FEE,WK,'<b>Work when you want.</b> Mobile, at your own premises, or both.',LEADS]},
@@ -9147,7 +9236,7 @@ function dirApply(){var L=(window.MCdir&&window.MCdir.L)||{};DIR.forEach(functio
   function add(k,o){var a=L[k];if(!a||a.some(function(x){return low(x.n)===low(n)}))return;o.n=n;o.real=1;o.fnd=fnd;o.ftop=ftop;a.push(o)}
   if(p.role==='mechanic'&&p.sub==='mobile')add('mech',{i:ini(n),r:+R.hour||45,rt:'New'});
   if(p.role==='mechanic'&&p.sub==='autoelec')add('ae',{i:ini(n),r:+R.hour||50,rt:'New'});
-  if(p.role==='tyres')add('fit',{f:+R.fit||12,p:+R.punc||30});
+  if(p.role==='tyres')add('fit',{f:+R.fit||12,p:+R.punc||30,r:R,at:fi.tyreAt||'mobile',addr:fi.siteAddr||'',loc:fi.siteLoc||null});
   if(p.role==='valet'&&Array.isArray(R.p)&&R.p.length>=4){var vs=low(p.sub||''),vp=R.p.map(Number);if(!vs||/mobile/.test(vs))add('mob',{p:vp});if(/premises|centre/.test(vs))add('vsite',{p:vp})}
   if(p.role==='body'){var bs=low(p.sub||''),bmo=/^mobile/.test(bs)&&!/workshop/.test(bs),bbo=/mobile and workshop/.test(bs),bin=/insurance approved/.test(bs);
    if(/bodywork/.test(bs)&&+R.hour>0)add('rep',{mob:bmo?1:0,both:bbo?1:0,ins:bin?1:0,from:null,acc:bin?'Insurance approved repairer':bmo?'Mobile body repairer':bbo?'Independent body repairer':'Body shop'});
@@ -10825,8 +10914,8 @@ setInterval(function(){try{fndJoin()}catch(e){}},1500);
 var AR={uid:null,me:undefined,town:'',at:0,dirty:false};
 function arU(){var u=window.GGuser;return u&&u.sbid&&/^(mechanic|valet|body|tyres)$/.test(u.role)?u:null}
 window.MCareaMe=function(){var u=arU();return u&&AR.uid===u.sbid?AR.me:undefined};
-function arMobile(u){var s=String(u.sub||'').toLowerCase();return u.role==='valet'?s!=='own premises':u.role==='body'?/mobile/.test(s):u.role==='tyres'?true:u.sub==='mobile'||(u.sub==='autoelec'&&u.aeWhere!=='Workshop only')}
-function arSite(u){var s=String(u.sub||'').toLowerCase();return u.role==='valet'?/premises/.test(s):u.role==='body'?/workshop/.test(s):u.role==='tyres'?false:u.sub==='garage'||(u.sub==='autoelec'&&u.aeWhere!=='Mobile only')}
+function arMobile(u){var s=String(u.sub||'').toLowerCase();return u.role==='valet'?s!=='own premises':u.role==='body'?/mobile/.test(s):u.role==='tyres'?(u.tyreAt||'mobile')!=='shop':u.sub==='mobile'||(u.sub==='autoelec'&&u.aeWhere!=='Workshop only')}
+function arSite(u){var s=String(u.sub||'').toLowerCase();return u.role==='valet'?/premises/.test(s):u.role==='body'?/workshop/.test(s):u.role==='tyres'?(u.tyreAt||'mobile')!=='mobile':u.sub==='garage'||(u.sub==='autoelec'&&u.aeWhere!=='Mobile only')}
 function arHours(u){return u.role==='valet'||u.role==='body'||u.role==='tyres'}
 function arPull(){var u=arU();if(!u)return;AR.at=Date.now();sb.from('partners').select('details,town').eq('id',u.sbid).maybeSingle().then(function(r){if(r.error||!r.data)return;var d=r.data.details||{};AR.me=d.area&&d.area.lat!=null?d.area:null;AR.town=r.data.town||'';arDraw(!AR.dirty)})}
 ['input','change'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target;if(t&&t.closest&&t.closest('#mc-area'))AR.dirty=true})});

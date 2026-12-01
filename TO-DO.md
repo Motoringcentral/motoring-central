@@ -542,6 +542,18 @@ CAPTIONS ARE OFF for now (the .vtt files are still in video/). Before putting th
 STILL NO VIDEO for mechanics, garages, auto electricians, valeters, body shops and tyre fitters: OWNER TO DECIDE (one
 video for all of them, or one each). Tools are in tools/video (voice model and fonts need downloading again).
 
+## DONE 1 Dec 2026 (late, cloud session): tyre fitters, mobile and garage, with a full price list
+- Sign-up: fitters choose mobile, at their garage, or both; garage address and the garage on a map; number of vans;
+  call-out in working hours and out of hours; working hours and days; fitting, balancing, valve and disposal per tyre;
+  puncture repair; run-flat extra; locking wheel nut removal; budget / mid-range / premium tyre prices for 14 to 24 inch.
+- The same price list is in the partner dashboard (Set-up, rates).
+- Drivers: new tyres, puncture repair or fitting their own tyres are booked and paid straight away at the fitter's
+  prices plus the booking fee, with a line-by-line price. Rim size comes from the registration. Out-of-hours call-out
+  is used automatically; garages only take bookings in their hours. Sizes nobody near has priced go to fixed quotes.
+- Server: migrations 20261201h and 20261201i (private.tyre_price is the same sum as the page; tested).
+- Still to do: real tyre fitter sign-up test on a phone; the tyre fitter video script (tools/video/NEW-SCRIPTS.md, no. 6)
+  needs rewording for instant new-tyre booking.
+
 ## DONE 1 Dec 2026 (evening, cloud session): partner sign-up and driving instructors
 Owner, after the instructor video would not play on his iPhone: "the video needs to play once we have collected the
 partner's email and they have verified it; the same for every partner"; "take name, phone number, email and password to
