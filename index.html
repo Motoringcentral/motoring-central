@@ -5912,7 +5912,7 @@ function draw(){C.forEach(function(c){if(!c._pub)return;var on=started(c),sent=!
 C.forEach(function(c){try{build(c)}catch(e){}});draw();setInterval(draw,600);window.addEventListener('hashchange',draw);
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.rj-top');if(!t)return;var W=t.closest('[id^="v-"]'),f=W&&W.querySelector('.rj-start');if(!f)return;f.closest('.rjcol').scrollIntoView({behavior:'smooth'});var m=f.querySelector('.rj-mail');if(m)m.focus({preventScroll:true})});
 document.addEventListener('submit',function(e){var f=e.target;if(!f.classList||!f.classList.contains('rj-start'))return;e.preventDefault();var W=f.closest('[id^="v-"]'),c=C.filter(function(x){return W&&x.view===W.id})[0];if(!c)return;
- var em=f.querySelector('.rj-mail').value.trim().toLowerCase(),pw=f.querySelector('.rj-pass').value,er=f.querySelector('.rj-err'),bt=f.querySelector('[type=submit]'),nm=f.querySelector('.rj-name').value.trim(),tl=f.querySelector('.rj-tel').value.trim();
+ var em=f.querySelector('.rj-mail').value.trim().toLowerCase().replace(/[\s.,;:]+$/,''),pw=f.querySelector('.rj-pass').value,er=f.querySelector('.rj-err'),bt=f.querySelector('[type=submit]'),nm=f.querySelector('.rj-name').value.trim(),tl=f.querySelector('.rj-tel').value.trim();
  var msg=MCwho(nm,tl)||(!/^\S+@\S+\.\S+$/.test(em)?'Enter a valid email address.':pw.length<8?'Create a password of at least 8 characters.':(!window.MCdb||!window.MCdb.partnerStart)?'Sign-up is not available right now. Please try again in a moment.':'');
  er.textContent=msg;if(msg)return;bt.disabled=true;er.textContent='Creating your account. Please wait…';
  window.MCdb.partnerStart(em,pw,c.role,c.vars?vkey(c):null,{name:nm,phone:tl}).then(function(r){bt.disabled=false;er.textContent='';
@@ -9028,6 +9028,10 @@ function demoJoin(){var h=(location.hash||'').replace('#',''),key=DJH[h]||'',vie
  var a=pub.querySelector('.rjfree')||pub.querySelector('.cta')||pub.lastElementChild;a.parentNode.insertBefore(el,a.nextSibling)}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-demoask]');if(!t)return;e.preventDefault();location.hash='demo-'+t.getAttribute('data-demoask');window.scrollTo(0,0)});
 setInterval(function(){try{demoJoin()}catch(e){}},1200);
+/* a stray dot or space at the end of an email ("name@firm.co.uk.") is removed before it is sent */
+function tidyMail(x){return String(x||'').trim().toLowerCase().replace(/[\s.,;:]+$/,'').replace(/^[\s.,;:]+/,'')}
+/* and in every email box, as soon as the person moves on from it */
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.tagName==='INPUT'&&(t.type==='email'||/mail/i.test(t.id+' '+t.className+' '+(t.name||'')))&&t.type!=='checkbox'){var v=t.value.trim().replace(/[\s.,;:]+$/,'');if(v!==t.value)t.value=v}},true);
 var AUTHMSG={invalid_credentials:'Email or password not recognised.',
  email_not_confirmed:'Please tap the link in the email we sent you, then log in.',
  user_already_exists:'That email already has an account. Log in instead.',
@@ -9040,7 +9044,7 @@ var AUTHMSG={invalid_credentials:'Email or password not recognised.',
  signup_disabled:'New accounts are switched off at the moment.',
  x_partner:'This is a partner or dealer account. Close this box and use Partner log in instead.',
  x_not_partner:'This is not a partner or dealer account. Use Customer log in instead.',x_staff:'This is a staff account. Use Staff sign in: we have opened it for you.'};
-function fail(e){var m=(e&&AUTHMSG[e.code])||'';if(!m&&e&&/fetch|network|offline/i.test(String(e.message||'')))m='We could not reach our system. Check your connection and try again.';return new Error(m||'Something went wrong. Please try again.')}
+function fail(e){var m=(e&&AUTHMSG[e.code])||'';if(!m&&e&&e.code==='validation_failed'&&/email/i.test(String(e.message||'')))m='That email address does not look right. Check it for a typing mistake, for example a dot or space at the end.';if(!m&&e&&/fetch|network|offline/i.test(String(e.message||'')))m='We could not reach our system. Check your connection and try again.';return new Error(m||'Something went wrong. Please try again.')}
 function ms(s){var t=Date.parse(s);return isFinite(t)?t:Date.now()}
 /* build the site's own customer object from the database */
 function load(au){return Promise.all([
@@ -9054,7 +9058,7 @@ function load(au){return Promise.all([
   u.bookings=(r[1].data||[]).map(function(b){var o={kind:b.kind,text:b.summary,t:ms(b.made_at),tc:true,dbid:b.id,dbst:b.status};if(b.service)o.svc=b.service;if(b.vehicle)o.veh=b.vehicle;return o});
   u.enquiries=(r[2].data||[]).map(function(q){return{text:q.message,about:q.about,t:ms(q.made_at)}});
   cur=u;return u})}
-function signUp(d,pw){return ready.then(function(){return sb.auth.signUp({email:d.email,password:pw,options:{emailRedirectTo:location.origin+'/',data:{name:d.name,phone:d.phone,postcode:d.post,news:!!d.news}}})}).then(function(r){
+function signUp(d,pw){d.email=tidyMail(d.email);return ready.then(function(){return sb.auth.signUp({email:d.email,password:pw,options:{emailRedirectTo:location.origin+'/',data:{name:d.name,phone:d.phone,postcode:d.post,news:!!d.news}}})}).then(function(r){
   if(r.error)throw r.error;var au=r.data&&r.data.user;
   if(au&&au.identities&&!au.identities.length)throw{code:'user_already_exists'};
   if(r.data.session&&au)return load(au).then(function(u){return{user:u}});
@@ -9063,7 +9067,7 @@ function signUp(d,pw){return ready.then(function(){return sb.auth.signUp({email:
    its code). Tell them, and show a "Staff sign in" link in the header, so the way to Admin is never a puzzle. */
 function markStaff(u,id,say){if(!u||!id)return;sb.from('staff').select('level').eq('user_id',id).maybeSingle().then(function(s){if(!s||s.error||window.GGuser!==u||u.role!=='customer')return;if(!s.data){if(u.staff){u.staff=false;if(window.GGauthChrome)window.GGauthChrome()}return}
   u.staff=true;if(window.GGauthChrome)window.GGauthChrome();if(say)toast('You are logged in as a customer. For the Admin console, use “Staff sign in” at the top of the page.')},function(){})}
-function signIn(em,pw){return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
+function signIn(em,pw){em=tidyMail(em);return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
   if(r.error)throw r.error;var id=r.data.user.id;return load(r.data.user).then(function(u){setTimeout(function(){markStaff(u,id,true)},600);return u})}).catch(function(e){throw fail(e)})}
 /* ---------- partners, dealers and staff ---------- */
 var BUCKET='partner-docs',cur=null,sigs={};
@@ -9092,7 +9096,7 @@ function putDoc(uid,slot,file,meta){var path=uid+'/'+slot+'-'+Date.now()+ext(fil
  var row={name:meta.name,id_type:meta.idtype||null,file_name:String(meta.file||file.name||'').slice(0,200),path:path,mime:file.type||'',size:file.size||0,expires:meta.exp||null};
  return up().catch(function(){return up()}).then(function(){row.uploaded_at=new Date().toISOString();return sb.from('partner_documents').update(row).eq('partner_id',uid).eq('slot',slot).select('id')}).then(function(r){
   if(r.error)throw r.error;if(r.data&&r.data.length)return;delete row.uploaded_at;row.slot=slot;return sb.from('partner_documents').insert(row).then(function(x){if(x.error)throw x.error})}).then(function(){meta.path=path;meta.slot=slot})}
-function partnerSignUp(d,pw,files){var det=slim(d)||{};try{if(JSON.stringify(det).length>6000)det={}}catch(e){det={}}
+function partnerSignUp(d,pw,files){d.email=tidyMail(d.email);var det=slim(d)||{};try{if(JSON.stringify(det).length>6000)det={}}catch(e){det={}}
  var rates=slim(d.rates)||{};
  return ready.then(function(){return sb.auth.signUp({email:d.email,password:pw,options:{emailRedirectTo:location.origin+'/',data:{kind:'partner',role:d.role,src:window.MCsrc?window.MCsrc():'',sub:d.sub||null,name:d.name||'',phone:d.phone||'',town:d.town||'',website:d.website||null,plan:d.plan!=null&&d.plan!==''?String(d.plan):'payg',rates:rates,details:det}}})}).then(function(r){
   if(r.error)throw r.error;var au=r.data&&r.data.user;if(!au)throw{};
@@ -9102,7 +9106,7 @@ function partnerSignUp(d,pw,files){var det=slim(d)||{};try{if(JSON.stringify(det
   cur=d;var bad=false;
   return files.reduce(function(p,f,i){return p.then(function(){return f?putDoc(au.id,i+1,f,d.docs[i]).catch(function(){bad=true}):null})},Promise.resolve()).then(function(){return{id:au.id,session:true,docsFailed:bad}})}).catch(function(e){throw fail(e)})}
 /* two-step sign-up: register (status 'started'), then send the application */
-function partnerStart(em,pw,role,pg,who){who=who||{};return ready.then(function(){return sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+'/',data:{kind:'partner',role:role,stage:'started',src:window.MCsrc?window.MCsrc():'',name:String(who.name||'').slice(0,160),phone:String(who.phone||'').slice(0,30),town:'',details:pg?{joinPage:String(pg).slice(0,30)}:{}}}})}).then(function(r){
+function partnerStart(em,pw,role,pg,who){em=tidyMail(em);who=who||{};return ready.then(function(){return sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+'/',data:{kind:'partner',role:role,stage:'started',src:window.MCsrc?window.MCsrc():'',name:String(who.name||'').slice(0,160),phone:String(who.phone||'').slice(0,30),town:'',details:pg?{joinPage:String(pg).slice(0,30)}:{}}}})}).then(function(r){
   if(r.error)throw r.error;var au=r.data&&r.data.user;if(!au)throw{};if(au.identities&&!au.identities.length)throw{code:'user_already_exists'};
   if(!r.data.session)return{session:false};
   return loadPartner(au).then(function(u){if(!u)throw{};cur=u;return{session:true,user:u}})}).catch(function(e){throw fail(e)})}
@@ -9111,11 +9115,11 @@ function partnerApply(d,files){var u=window.GGuser,det=slim(d)||{};try{if(JSON.s
   if(r.error)throw r.error;d.sbid=u.sbid;sigs[u.sbid]=sigOf(d);cur=d;var bad=false;
   if(/^(mechanic|valet|body|tyres)$/.test(u.role||d.role||''))try{dlGeo(d.town).then(function(g){if(g)sb.rpc('set_work_area',{p:{post:g.pc,lat:g.lat,lng:g.lng,radius:+d.radius||10,week:[null,['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['08:00','18:00']]}})})}catch(e){}
   return files.reduce(function(p,f,i){return p.then(function(){return f?putDoc(u.sbid,i+1,f,d.docs[i]).catch(function(){bad=true}):null})},Promise.resolve()).then(function(){return{id:u.sbid,session:true,docsFailed:bad}})}).catch(function(e){throw fail(e)})}
-function partnerSignIn(em,pw){return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
+function partnerSignIn(em,pw){em=tidyMail(em);return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
   if(r.error)throw r.error;var au=r.data.user;return loadPartner(au).then(function(u){if(u){cur=u;return u}
    return sb.from('staff').select('level').eq('user_id',au.id).maybeSingle().then(function(s){return !!(s&&s.data)},function(){return false}).then(function(isStaff){sb.auth.signOut().catch(function(){});
     if(isStaff){setTimeout(function(){location.hash='staff';var m=document.getElementById('st-mail');if(m&&!m.value)m.value=em;toast('This is a staff account. Sign in here with your password and code.')},50);throw{code:'x_staff'}}throw{code:'x_not_partner'}})})}).catch(function(e){throw fail(e)})}
-function staffSignIn(em,pw){return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
+function staffSignIn(em,pw){em=tidyMail(em);return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
   if(r.error)throw r.error;var au=r.data.user;
   return sb.from('staff').select('level,name').eq('user_id',au.id).maybeSingle().then(function(s){
    if(s.error||!s.data){sb.auth.signOut().catch(function(){});throw{code:'invalid_credentials'}}
