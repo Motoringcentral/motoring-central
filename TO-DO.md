@@ -531,6 +531,18 @@ This file has three parts:
 
 # PART 2: THE CURRENT HANDOVER
 
+## OWNER DECIDED 1 Dec 2026: every price shown to a customer includes the booking fee
+Owner: "all booking fee needs to be included in price shown to customer". Done on index.html: valeter list
+(£88.99 including booking fee), alloy repairers (price for the wheels chosen, fee in), bodywork "from" prices, garage
+list prices, the "from" teasers before a registration is checked, service tiles (fromPrice), recovery / EV charging
+partner list, dealer vehicle delivery list, quotes in My account, and every payment sheet ("Total £X, including our
+£9.99 booking fee"). Breakdown tables keep the booking fee line, adding up to the total shown. Terms (sections 1 and
+7) and the FAQ now say the fee is included in every price. Fixed on the way: the mechanic price table added £3, not
+£9.99, to its total (that path is off while the site runs repairs as quotes). Database (migration 20261201e, ALREADY
+APPLIED): an accepted quote's summary leads with "Total £X, including our £9.99 booking fee". Left as they are:
+hourly labour rates and per-tyre fitting rates (rates, not prices for a booking), MOT (no fee), lessons (no fee),
+business accounts (fee £0). Solicitor to confirm the wording.
+
 ## DONE 1 Dec 2026 (cloud session): pin the exact spot on a map for every booking; partners get Navigate
 Owner: "let the location pick a map, so when our partners are coming over they get to use the location to navigate.
 Make that a feature for the whole site". Same idea as the recovery pin (A), now everywhere a partner comes to the customer.
@@ -648,8 +660,7 @@ Done this evening on the iPad (detail in PART 1, sections A and D):
    being saved an hour early when booking from France is not an issue for him.
 7. The old line asking for dealer feature tests was out of date: all were done on 26 Nov. It is corrected.
 Waiting on the owner:
-- Delivery prices: show each one with the £9.99 booking fee already in it? (asked twice, not answered; compulsory
-  fees belong in the first price shown, solicitor to confirm.)
+- Delivery prices with the booking fee in them: OWNER DECIDED 1 Dec, yes, for every price on the site (done).
 - The pitch, before it goes to anyone: "starting in London and Kent", £0 to open and £0 a month, and that the company
   card is offered (business.html's explainer still says the card is "coming soon").
 - Outreach emails: to read them; launch date or "London and Kent first" in them; and to ask the solicitor who may be
