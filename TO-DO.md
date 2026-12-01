@@ -531,7 +531,7 @@ This file has three parts:
 
 # PART 2: THE CURRENT HANDOVER
 
-## UPDATE WAITING TO BE PUBLISHED: REF TMC-UPD-20261201-A (1 Dec 2026, written in the browser side panel)
+## UPDATE PUBLISHED: REF TMC-UPD-20261201-A (1 Dec 2026, written in the browser side panel, published 1 Dec)
 The side-panel session could read the repo but was not allowed to push, so this arrives as a patch file
 (TMC-UPD-20261201-A.patch). If it is not on main yet: `git am TMC-UPD-20261201-A.patch`, then do the three steps below.
 What it does (owner's request: "make the vrm look up use the dvsa/dvla look up which picks up mot due date and tax
@@ -544,7 +544,8 @@ reminder straight away", for business accounts and for any customer):
 - index.html: a logged-in customer who books (book_mot, book_priced) has that vehicle saved to My garage by itself
   (window.MCgarageKeep), so the existing MOT and tax reminder emails start without them adding it. Unticking the
   reminder box in My garage still stops them.
-- supabase/migrations/20261201a_business_mot_tax_reminders.sql: NOT APPLIED YET. Reminder-sent dates on
+- supabase/migrations/20261201a_business_mot_tax_reminders.sql: ALREADY APPLIED (1 Dec 2026; cron job 'mot-reminders'
+  checked afterwards and now runs private.queue_biz_due_reminders() too). Reminder-sent dates on
   business_vehicles, fleet_reminders on business_accounts, biz_vehicle_facts, biz_reminders, the daily email
   private.queue_biz_due_reminders (one email per account to owners and admins, 4 weeks and 1 week before), added to
   the 'mot-reminders' cron job.
