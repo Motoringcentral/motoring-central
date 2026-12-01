@@ -554,6 +554,12 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
 - Exact tyre sizes (20261201j, 20261201k): drivers give the full size (205/55 R16 91V), filled from the reg; the server
   refuses a new-tyre booking without it. Fitters can price exact sizes (34 common sizes listed, "Add size", or a CSV
   upload with a template); public.tyre_size_prices. A booking uses the exact-size price, else the rim-size price.
+- TESTED 1 Dec (evening): a real booking by the owner (paid, on the fitter's dashboard); and on the live database with a
+  temporary fitter and driver (rolled back): exact-size price, puncture at the garage (address and pin on the booking),
+  own tyres out of hours, garage closed at 8pm refused, quote for an unpriced size sent and accepted, job steps and the
+  emails (booking confirmed, new job with directions, on the way, completed), fitter can move the job on. Same steps on
+  screen, plus the dashboard exact-size prices load and save.
+- Not yet: business accounts get tyre quotes only (no instant prices); the tyre video script needs rewording.
 - Later (option 3): live prices from tyre wholesalers' trade feeds, with the fitter's markup.
 - Still to do: real tyre fitter sign-up test on a phone; the tyre fitter video script (tools/video/NEW-SCRIPTS.md, no. 6)
   needs rewording for instant new-tyre booking.

@@ -3869,8 +3869,9 @@ function quote(x){if(job()==='new'&&!rim())return null;return window.MCtyre.pric
 window.MCtyreQuote=function(){return (job()==='new'&&(!cur||!size()))||!!(cur&&!cur.real)};
 function lst(){var w=at(),pc=$('tpost').value;return FIT.filter(function(x){var xa=x.at||'mobile';if(w==='mobile'?xa==='shop':xa==='mobile')return false;if(x.real&&window.MCnear){var q=window.MCnear.get(x.n,pc,w==='shop'?'site':'mobile');x.mi=q.miles;x.wk=q.week;if(!q.ok)return false}x.q=quote(x);return !!x.q})
  .sort(function(a,b){return (b.ftop||0)-(a.ftop||0)||(b.real||0)-(a.real||0)||a.q.price-b.q.price})
- /* the preview's sample fitters only show when no real fitter covers the driver */
- .filter(function(x,i,L){return x.real||!L.some(function(y){return y.real})})}
+ /* the preview's sample fitters only show while no real fitter has joined at all: once one has, a driver whose size
+    or area no real fitter covers is offered fixed quotes instead (a sample would block that) */
+ .filter(function(x){return x.real||!FIT.some(function(y){return y.real})})}
 function opts(){offers(base());var s=$('tfit'),prev=s.value,L=lst();s.innerHTML='';LAST=L;
  L.forEach(function(x){var o=document.createElement('option');o.value=String(FIT.indexOf(x));o.textContent=x.n+(x.real?(x.fnd?', founding partner':', approved partner'):' (sample)')+(x.mi!=null?', '+x.mi.toFixed(1)+' miles':'')+(at()==='shop'&&x.addr?', '+x.addr:'')+': '+money(x.q.price+BOOKING)+' including booking fee';s.appendChild(o)});
  if(prev&&[].some.call(s.options,function(o){return o.value===prev}))s.value=prev;s.hidden=!L.length;return L}
@@ -3893,6 +3894,8 @@ function draw(){var nw=job()==='new';show('tnew',nw);show('tqw',job()==='own');
  var lw=+rOf(cur).lwn||0;$('tlwn').textContent=lw>0?'Locking wheel nuts: have your key ready. If it is missing, removal is '+money(lw)+', only with your OK on the day.':'';show('tlwn',lw>0)}
 window.GGtyr=function(on,c){car=c;$('tyr').hidden=!on;if(on){var z=c&&sizeFrom(c.tyre);if(z){var setv=function(id,v){var e=$(id);if([].some.call(e.options||[],function(o){return o.value===v}))e.value=v};setv('twid',z.w);setv('tpro',z.p);setv('trim',z.r);$('tls').value=z.ls}$('tsize').textContent=c&&c.tyre?'We found this tyre size from your registration: '+c.tyre+'. Check it below.':'';$('tdone').hidden=true;draw();$('tyr').scrollIntoView({behavior:'smooth',block:'nearest'})}};
 ['tkind','tqty','ttier','twid','tpro','trim','trf','twhere','tqty2','tfit','tday','tslot'].forEach(function(id){$(id).addEventListener('change',draw)});$('tpost').addEventListener('input',function(){draw()});$('tls').addEventListener('input',function(){draw()});
+/* a size changed by hand: the load and speed rating from the registration may not fit it any more */
+['twid','tpro','trim'].forEach(function(id){$(id).addEventListener('change',function(e){if(e.isTrusted||e.detail!=='reg'){$('tls').value='';draw()}})});
 document.addEventListener('mc-near',function(){try{if(!$('tyr').hidden)draw()}catch(e){}});
 (function pin(){if(!window.MCpin){document.addEventListener('DOMContentLoaded',pin);return}MCpin.attach('tyre','tpost',{who:'tyre fitter',show:function(){return at()==='mobile'}})})();
 $('tgo').addEventListener('click',function(){var er=$('tyr-err');
