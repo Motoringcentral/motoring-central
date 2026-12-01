@@ -1795,6 +1795,7 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec'],LA
 <div class="rjcol"><h2 class="sec" id="r-apply">Apply to join</h2>
 <form class="card" id="r-start" novalidate>
 <p style="margin:0 0 4px"><b>Step 1 of 2: create your account.</b></p><p class="note" style="margin:0 0 10px">Then you will see exactly how it works and send us your application.</p>
+<div class="two"><div><label class="f" for="rs1-name" style="margin-top:0">Your name</label><input type="text" id="rs1-name" autocomplete="name" maxlength="120"></div><div><label class="f" for="rs1-tel" style="margin-top:0">Phone number</label><input type="tel" id="rs1-tel" autocomplete="tel" maxlength="20" placeholder="07123 456789"></div></div>
 <div class="two"><div><label class="f" for="rs1-mail" style="margin-top:0">Work email</label><input type="email" id="rs1-mail" autocomplete="email"></div><div><label class="f" for="rs1-pass" style="margin-top:0">Create a password (8+ characters)</label><input type="password" id="rs1-pass" autocomplete="new-password"></div></div>
 <p class="err" id="rs1-err" role="alert"></p>
 <button class="btn" type="submit">Create my account and continue</button>
@@ -3533,19 +3534,26 @@ window.MCwv=function(host,o){if(!host||!o||!o.src)return null;if(host._wv)return
  v.addEventListener('play',function(){if(v.muted)b.hidden=false});
  setTimeout(go,60);host._wv=v;return v};
 window.MCwv.from=function(v){if(!v)return null;var so=v.querySelector('source'),tr=v.querySelector('track');return {src:(so&&so.getAttribute('src'))||v.getAttribute('src')||'',poster:v.getAttribute('poster')||'',vtt:tr?tr.getAttribute('src'):'',label:v.getAttribute('aria-label')||''}};
+/* step 1 of every partner sign-up takes the name and phone as well (owner, 1 Dec 2026: "take name, phone number, email
+   and password to start with, then all these will be auto populated on other forms"), so someone who stops part-way
+   can still be contacted. MCwho checks them; MCprefill puts them into the application form. */
+window.MCwho=function(name,tel){name=String(name||'').trim();tel=String(tel||'').trim();var dg=tel.replace(/[^0-9]/g,'');
+ if(name.length<2)return 'Enter your name.';if(!/^(\+?44|0)/.test(tel.replace(/[\s()-]/g,''))||dg.length<10||dg.length>13)return 'Enter a UK phone number, for example 07123 456789.';return ''};
+window.MCprefill=function(mailId){var u=window.GGuser;if(!u)return;var pre=String(mailId||'').replace(/mail$/,''),f=function(id,v){var x=document.getElementById(id);if(x&&!x.value&&v)x.value=v};
+ f(pre+'mail',u.email);f(pre+'name',u.name);f(pre+'tel',u.phone)};
 /* two-step sign-up: step 1 makes the account (email and password); step 2, signed in, shows the video and the application */
 function rjStarted(){var u=window.GGuser;return !!(u&&u.sbid&&u.role==='recovery'&&u.status==='started')}
-function rjDraw(){var on=rjStarted(),sent=!$('r-ok').hidden;$('rj-pub').hidden=on||sent;$('rj-in').hidden=!on;$('rj-pubm').hidden=on||sent;$('rj-app').hidden=!(on||sent);if(on&&!$('r-mail').value)$('r-mail').value=window.GGuser.email||'';
+function rjDraw(){var on=rjStarted(),sent=!$('r-ok').hidden;$('rj-pub').hidden=on||sent;$('rj-in').hidden=!on;$('rj-pubm').hidden=on||sent;$('rj-app').hidden=!(on||sent);if(on)MCprefill('r-mail');
  /* arriving signed in from the "confirm your email" link lands on the home page: take them to their application, once */
  if(on){var h0=(location.hash||'').replace('#','');try{if(!sessionStorage.getItem('mc_rj_go')&&(h0===''||h0==='drivers'||h0==='login')){sessionStorage.setItem('mc_rj_go','1');location.hash='recovery'}}catch(e){}}
  if(on&&!RWV){var ov=$('rc-vid');if(ov){var ro=MCwv.from(ov),bx=ov.closest('.dvbox')||ov,hs=document.createElement('div');bx.parentNode.insertBefore(hs,bx);bx.remove();RWV=MCwv(hs,ro)}}
  if(!on&&RWV&&!RWV.paused)RWV.pause()}
 var RWV=null;
 setInterval(rjDraw,600);window.addEventListener('hashchange',rjDraw);
-$('r-start').addEventListener('submit',function(e){e.preventDefault();var em=$('rs1-mail').value.trim().toLowerCase(),pw=$('rs1-pass').value,er=$('rs1-err'),bt=this.querySelector('[type=submit]');
- var msg=!/^\S+@\S+\.\S+$/.test(em)?'Enter a valid email address.':pw.length<8?'Create a password of at least 8 characters.':(!window.MCdb||!window.MCdb.partnerStart)?'Sign-up is not available right now. Please try again in a moment.':'';
+$('r-start').addEventListener('submit',function(e){e.preventDefault();var em=$('rs1-mail').value.trim().toLowerCase(),pw=$('rs1-pass').value,er=$('rs1-err'),bt=this.querySelector('[type=submit]'),nm=$('rs1-name').value.trim(),tl=$('rs1-tel').value.trim();
+ var msg=MCwho(nm,tl)||(!/^\S+@\S+\.\S+$/.test(em)?'Enter a valid email address.':pw.length<8?'Create a password of at least 8 characters.':(!window.MCdb||!window.MCdb.partnerStart)?'Sign-up is not available right now. Please try again in a moment.':'');
  er.textContent=msg;if(msg)return;bt.disabled=true;er.textContent='Creating your account. Please wait…';
- window.MCdb.partnerStart(em,pw,'recovery').then(function(r){bt.disabled=false;er.textContent='';
+ window.MCdb.partnerStart(em,pw,'recovery',null,{name:nm,phone:tl}).then(function(r){bt.disabled=false;er.textContent='';
   if(r.session===false){$('r-start').hidden=true;$('rs1-ok').hidden=false;$('rs1-okp').textContent='We have sent an email to '+em+'. Tap the link in it to confirm your email address: you come straight back here, signed in, to watch how it works (it starts by itself) and send your application. No email? Check your junk folder.';return}
   if(window.GGsetUser)window.GGsetUser(r.user);rjDraw();window.scrollTo({top:0,behavior:'smooth'})},
  function(x){bt.disabled=false;er.textContent=(x&&x.message)||'We could not create your account. Check your connection and try again.'})});
@@ -4611,7 +4619,7 @@ if(adm.tab==='home'){var TD=[['pending','Partner applications to check','Check t
   +'<div class="card"><h2>Every page, in one place</h2><p class="note" style="margin:0 0 10px">Not sure where something lives? It is all listed here. Or type a word in “Find a page” at the top.</p><div class="adm-map">'+CATS.filter(function(c){return c[0]!=='home'}).map(function(c){return '<div><h3>'+c[1]+'</h3>'+c[2].map(function(t){return '<button type="button" data-tab="'+t+'">'+(t==='biz'?'Check and approve businesses, bank transfers':t==='staff'?'Staff, company details, launch day':TABN[t])+'</button>'}).join('')+'</div>'}).join('')+'</div></div>'}
 if(adm.tab==='pending')s+=pend.length?pend.map(appCard).join(''):'<div class="card">No applications are waiting.</div>';
 if(adm.tab==='approved'){s+='<div class="card"><h2>Approved partners</h2>';appr.forEach(function(u){var soon=(u.docs||[]).some(function(d){return dleft(d.exp)<=30});s+=simpleRow(u,(soon?'<button class="btn sm ghost" type="button" data-remind="'+esc(u.email)+'">Send renewal reminder</button>':'')+'<button class="btn sm ghost" type="button" data-susp="'+esc(u.email)+'">Suspend</button><button class="btn sm ghost" type="button" data-view="'+esc(u.email)+':0">View documents</button>')+motAgreedBox(u)});if(!appr.length)s+='<p class="note">None yet.</p>';s+='</div>'}
-if(adm.tab==='started'){s+='<div class="card"><h2>Started, not finished</h2><p class="note" style="margin:0 0 8px">These businesses registered with an email and a password but have not sent their application yet. We email them one reminder after a day. A call or a personal email often gets them over the line.</p>';strt.forEach(function(u){s+='<div style="border-top:1px solid var(--line);padding:10px 0"><b>'+esc(u.email)+'</b><br><span class="note">'+esc(ROLES[u.role]||u.role)+' · registered '+(u.joined?new Date(u.joined).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(u.source?' · came from '+esc(u.source):'')+'</span> <a class="btn sm ghost" href="mailto:'+esc(u.email)+'?subject='+encodeURIComponent('Your application to join The Motoring Central')+'">Email them</a></div>'});if(!strt.length)s+='<p class="note">Nobody is part-way through right now.</p>';s+='</div>'}
+if(adm.tab==='started'){s+='<div class="card"><h2>Started, not finished</h2><p class="note" style="margin:0 0 8px">These businesses registered (name, phone, email and password) but have not sent their application yet. We email them one reminder after a day. A call or a personal email often gets them over the line.</p>';strt.forEach(function(u){var tl=String(u.phone||'').replace(/[^0-9+]/g,'');s+='<div style="border-top:1px solid var(--line);padding:10px 0"><b>'+esc(u.name||u.email)+'</b>'+(u.name?' · '+esc(u.email):'')+(u.phone?' · <a href="tel:'+esc(tl)+'">'+esc(u.phone)+'</a>':'')+'<br><span class="note">'+esc(ROLES[u.role]||u.role)+' · registered '+(u.joined?new Date(u.joined).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(u.source?' · came from '+esc(u.source):'')+'</span> <a class="btn sm ghost" href="mailto:'+esc(u.email)+'?subject='+encodeURIComponent('Your application to join The Motoring Central')+'">Email them</a>'+(u.phone?' <a class="btn sm ghost" href="tel:'+esc(tl)+'">Call them</a>':'')+'</div>'});if(!strt.length)s+='<p class="note">Nobody is part-way through right now.</p>';s+='</div>'}
 if(adm.tab==='declined'){s+='<div class="card"><h2>Declined or suspended</h2>';rej.forEach(function(u){s+=simpleRow(u,u.status==='suspended'?'<button class="btn sm" type="button" data-reinst="'+esc(u.email)+'">Reinstate</button>':'')});if(!rej.length)s+='<p class="note">None.</p>';s+='</div>'}
 if((adm.tab==='cust'||adm.tab==='stats'||adm.tab==='prep'||adm.tab==='rev')&&window.MCadminTab)s+='<div id="mc-atab">'+window.MCadminTab(adm.tab)+'</div>';
 if(adm.tab==='fb')s+=fbFeedHtml();
@@ -5761,6 +5769,7 @@ function build(c){var W=$(c.view);if(!W||W.querySelector('.rj-pub'))return false
  if(vid||c.role==='mechanic'){if(vid){c._wvo=MCwv.from(vid);var box=vid.closest('.dvbox')||vid;try{vid.pause()}catch(e){}box.remove()}c._wvh=el('<div></div>');c._in.appendChild(c._wvh);c._in.appendChild(el('<p class="note" style="color:#C9D6E8;margin:6px 0 0">It plays by itself with the sound off: tap the yellow button for sound. Captions are in the player.</p>'))}
  c._pubm=el('<div class="rj-pubm"><div class="rjgrid"><div class="rjcol"><h2 class="sec">'+(c.apply||'Apply to join')+'</h2><form class="card rj-start" novalidate>'
   +'<p style="margin:0 0 4px"><b>Step 1 of 2: create your account.</b></p><p class="note" style="margin:0 0 10px">Then you will see exactly how it works and send us your application.</p>'
+  +'<div class="two"><div><label class="f" style="margin-top:0">Your name<input type="text" class="rj-name" autocomplete="name" maxlength="120"></label></div><div><label class="f" style="margin-top:0">Phone number<input type="tel" class="rj-tel" autocomplete="tel" maxlength="20" placeholder="07123 456789"></label></div></div>'
   +'<div class="two"><div><label class="f" style="margin-top:0">Work email<input type="email" class="rj-mail" autocomplete="email"></label></div><div><label class="f" style="margin-top:0">Create a password (8+ characters)<input type="password" class="rj-pass" autocomplete="new-password"></label></div></div>'
   +'<p class="err rj-err" role="alert"></p><button class="btn" type="submit">Create my account and continue</button>'
   +'<div class="rjnext"><b>What happens next</b><ol><li>Create your account</li><li>'+(vid?'Watch how it works ('+c.vmins+' minutes)':'See exactly how it works')+'</li><li>Send your application with your insurance and photo ID</li><li>We check your documents, and you are live</li></ol></div>'
@@ -5776,7 +5785,7 @@ function started(c){var u=window.GGuser;return !!(u&&u.sbid&&u.role===c.role&&u.
 function page(u){if(!u)return 'network';if(u.role==='recovery')return 'recovery';var c=C.filter(function(x){return x.role===u.role})[0];if(!c)return 'network';if(c.vars)return c.vars[u.joinPage]&&u.joinPage!=='all'?u.joinPage:'mechanics';return c.hash}
 window.MCjoinHash=page;
 function draw(){C.forEach(function(c){if(!c._pub)return;var on=started(c),sent=!c._ok.hidden;c._pub.hidden=on||sent;c._in.hidden=!on;c._pubm.hidden=on||sent;c._app.hidden=!(on||sent);
-  if(on){var m=$(c.mail);if(m&&!m.value)m.value=window.GGuser.email||'';
+  if(on){MCprefill(c.mail);
    /* MOT stations join through the mechanics page: their own video */
    var wo=c._wvo||(c.role==='mechanic'&&window.GGuser.joinPage==='mot-station'?{src:'video/mot-station.mp4?v=3',poster:'video/mot-station-poster.jpg?v=3',vtt:'video/mot-station.vtt',label:'Video: how The Motoring Central works for MOT test stations.'}:null);
    if(wo&&c._wvh&&!c._wv){if(c.role==='mechanic'){var mv=$('mot-vid');if(mv){var mo=mv.querySelector('video');if(mo)try{mo.pause()}catch(e){}mv.hidden=true}}c._wv=MCwv(c._wvh,wo);var wp=c._in.querySelector('p');if(wp)wp.textContent='Watch how it works (about '+(c.vmins||'2')+' minutes), then send us your application below.'}
@@ -5787,10 +5796,10 @@ function draw(){C.forEach(function(c){if(!c._pub)return;var on=started(c),sent=!
 C.forEach(function(c){try{build(c)}catch(e){}});draw();setInterval(draw,600);window.addEventListener('hashchange',draw);
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.rj-top');if(!t)return;var W=t.closest('[id^="v-"]'),f=W&&W.querySelector('.rj-start');if(!f)return;f.closest('.rjcol').scrollIntoView({behavior:'smooth'});var m=f.querySelector('.rj-mail');if(m)m.focus({preventScroll:true})});
 document.addEventListener('submit',function(e){var f=e.target;if(!f.classList||!f.classList.contains('rj-start'))return;e.preventDefault();var W=f.closest('[id^="v-"]'),c=C.filter(function(x){return W&&x.view===W.id})[0];if(!c)return;
- var em=f.querySelector('.rj-mail').value.trim().toLowerCase(),pw=f.querySelector('.rj-pass').value,er=f.querySelector('.rj-err'),bt=f.querySelector('[type=submit]');
- var msg=!/^\S+@\S+\.\S+$/.test(em)?'Enter a valid email address.':pw.length<8?'Create a password of at least 8 characters.':(!window.MCdb||!window.MCdb.partnerStart)?'Sign-up is not available right now. Please try again in a moment.':'';
+ var em=f.querySelector('.rj-mail').value.trim().toLowerCase(),pw=f.querySelector('.rj-pass').value,er=f.querySelector('.rj-err'),bt=f.querySelector('[type=submit]'),nm=f.querySelector('.rj-name').value.trim(),tl=f.querySelector('.rj-tel').value.trim();
+ var msg=MCwho(nm,tl)||(!/^\S+@\S+\.\S+$/.test(em)?'Enter a valid email address.':pw.length<8?'Create a password of at least 8 characters.':(!window.MCdb||!window.MCdb.partnerStart)?'Sign-up is not available right now. Please try again in a moment.':'');
  er.textContent=msg;if(msg)return;bt.disabled=true;er.textContent='Creating your account. Please wait…';
- window.MCdb.partnerStart(em,pw,c.role,c.vars?vkey(c):null).then(function(r){bt.disabled=false;er.textContent='';
+ window.MCdb.partnerStart(em,pw,c.role,c.vars?vkey(c):null,{name:nm,phone:tl}).then(function(r){bt.disabled=false;er.textContent='';
   if(r.session===false){f.hidden=true;var o=W.querySelector('.rj-ok');o.hidden=false;o.querySelector('.rj-okp').textContent='We have sent an email to '+em+'. Tap the link in it to confirm your email address: you come straight back here, signed in, to watch how it works (it starts by itself) and send your application. No email? Check your junk folder.';return}
   if(window.GGsetUser)window.GGsetUser(r.user);draw();window.scrollTo({top:0,behavior:'smooth'})},
  function(x){bt.disabled=false;er.textContent=(x&&x.message)||'We could not create your account. Check your connection and try again.'})});
@@ -8977,7 +8986,7 @@ function partnerSignUp(d,pw,files){var det=slim(d)||{};try{if(JSON.stringify(det
   cur=d;var bad=false;
   return files.reduce(function(p,f,i){return p.then(function(){return f?putDoc(au.id,i+1,f,d.docs[i]).catch(function(){bad=true}):null})},Promise.resolve()).then(function(){return{id:au.id,session:true,docsFailed:bad}})}).catch(function(e){throw fail(e)})}
 /* two-step sign-up: register (status 'started'), then send the application */
-function partnerStart(em,pw,role,pg){return ready.then(function(){return sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+'/',data:{kind:'partner',role:role,stage:'started',src:window.MCsrc?window.MCsrc():'',name:'',phone:'',town:'',details:pg?{joinPage:String(pg).slice(0,30)}:{}}}})}).then(function(r){
+function partnerStart(em,pw,role,pg,who){who=who||{};return ready.then(function(){return sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+'/',data:{kind:'partner',role:role,stage:'started',src:window.MCsrc?window.MCsrc():'',name:String(who.name||'').slice(0,160),phone:String(who.phone||'').slice(0,30),town:'',details:pg?{joinPage:String(pg).slice(0,30)}:{}}}})}).then(function(r){
   if(r.error)throw r.error;var au=r.data&&r.data.user;if(!au)throw{};if(au.identities&&!au.identities.length)throw{code:'user_already_exists'};
   if(!r.data.session)return{session:false};
   return loadPartner(au).then(function(u){if(!u)throw{};cur=u;return{session:true,user:u}})}).catch(function(e){throw fail(e)})}
