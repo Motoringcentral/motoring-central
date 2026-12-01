@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Video check</title>
+<style>body{font:16px/1.45 system-ui,-apple-system,sans-serif;margin:0;padding:16px;background:#0B1C35;color:#fff}h1{font-size:1.2rem;margin:0 0 8px}
+video{width:100%;max-width:640px;background:#000;border-radius:10px;display:block;margin:8px 0}button{font:inherit;font-weight:700;padding:12px 18px;border-radius:999px;border:0;background:#FFD43B;color:#0B1C35;margin:4px 6px 4px 0}
+pre{white-space:pre-wrap;background:#fff;color:#0B1C35;padding:10px;border-radius:8px;font-size:13px}a{color:#FFD43B}</style></head>
+<body>
+<h1>Video check (for The Motoring Central team)</h1>
+<p>Tap <b>Play test 1</b>, then <b>Play test 2</b>. Then take a screenshot of this whole page and send it to us.</p>
+<p><b>Test 1:</b> the instructors video, as on the sign-up page.</p>
+<video id="v1" playsinline controls preload="metadata" poster="video/instructors-poster.jpg?v=2"><source src="video/instructors.mp4?v=2" type="video/mp4"></video>
+<button type="button" id="b1">Play test 1</button>
+<p><b>Test 2:</b> the same file, set directly.</p>
+<video id="v2" playsinline controls preload="none" src="video/instructors.mp4"></video>
+<button type="button" id="b2">Play test 2</button>
+<p>Or open the file on its own: <a href="video/instructors.mp4" target="_blank" rel="noopener">instructors.mp4</a></p>
+<pre id="out">Starting…</pre>
+<script>
+(function(){var out=document.getElementById('out'),L=[],t0=Date.now();
+ function log(s){L.push(((Date.now()-t0)/1000).toFixed(1)+'s '+s);out.textContent=info()+'\n\n'+L.slice(-40).join('\n')}
+ function info(){var v=document.createElement('video');return 'Browser: '+navigator.userAgent+'\nCan play mp4: "'+v.canPlayType('video/mp4')+'"; H.264 High + AAC: "'+v.canPlayType('video/mp4; codecs="avc1.64001F, mp4a.40.2"')+'"\nLow power / data saver hints: '+(navigator.connection?navigator.connection.effectiveType+(navigator.connection.saveData?' saveData':''):'n/a')}
+ var ERR={1:'aborted',2:'network',3:'decode',4:'not supported'};
+ ['v1','v2'].forEach(function(id){var v=document.getElementById(id);
+  ['loadstart','loadedmetadata','loadeddata','canplay','playing','pause','waiting','stalled','suspend','ended'].forEach(function(ev){v.addEventListener(ev,function(){log(id+' '+ev+' (ready '+v.readyState+', network '+v.networkState+', time '+v.currentTime.toFixed(1)+')')})});
+  v.addEventListener('error',function(){log(id+' ERROR '+(v.error?v.error.code+' '+(ERR[v.error.code]||'')+' '+(v.error.message||''):'(no detail)'))});
+  var s=v.querySelector('source');if(s)s.addEventListener('error',function(){log(id+' SOURCE ERROR (the file could not be loaded)')});
+  document.getElementById(id==='v1'?'b1':'b2').addEventListener('click',function(){log(id+' play tapped');try{var p=v.play();if(p&&p.then)p.then(function(){log(id+' play() OK')},function(e){log(id+' play() REFUSED: '+e.name+' '+e.message)})}catch(e){log(id+' play() threw: '+e.message)}})});
+ log('page ready')})();
+</script>
+</body></html>
