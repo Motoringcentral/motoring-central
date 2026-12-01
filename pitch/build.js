@@ -115,7 +115,7 @@ const PDI={h:'The pre-delivery inspection: your record of every handover',
  why:'If a buyer comes back weeks later about a scratch, a missing key or a fault you told them about, you have a signed record of the vehicle\'s condition and what was handed over on the day. It also shows the buyer you prepared the car properly.',
  extra:'Taking a part exchange, or collecting a vehicle? Use the <b>vehicle inspection report</b> in the same way to record its condition before you accept it.',sample:'sale'};
 module.exports={qr,LOGO,head,foot,doc,shot,tick,platform,protect,INSP,PDI};
-if(require.main===module)(async()=>{const b=await chromium.launch();const NAMES=[['mot-station','MOT-Stations'],['car-van-dealers','Car-and-Van-Dealers'],['recovery','Recovery-Companies'],['ev-charging','EV-Charging-Companies']];const bodies=[];
+if(require.main===module)(async()=>{const b=await chromium.launch();const NAMES=[['mot-station','MOT-Stations'],['car-van-dealers','Car-and-Van-Dealers'],['recovery','Recovery-Companies'],['ev-charging','EV-Charging-Companies'],['tyres','Mobile-Tyre-Fitters']];const bodies=[];
  async function make(html,out,shots){const p=await b.newPage();await p.setContent(html,{waitUntil:'load'});await p.waitForTimeout(400);
   const over=await p.evaluate(()=>[...document.querySelectorAll('.page')].map((pg,i)=>{const ft=pg.querySelector('.ft');const last=[...pg.children].filter(c=>c!==ft).pop();return 'p'+(i+1)+':'+Math.round(ft.getBoundingClientRect().top-last.getBoundingClientRect().bottom)+'/'+(pg.scrollHeight-pg.clientHeight)}));
   console.log(out,'(gap/overflow)',over.join(' '));await p.pdf({path:out,format:'A4',printBackground:true,preferCSSPageSize:true});

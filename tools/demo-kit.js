@@ -17,7 +17,7 @@
    node tools/demo-kit.js check <file>   only checks a file: that it splits and joins back exactly, and that the kit for
                                          each single trade is valid JavaScript on its own. */
 const fs = require('fs'); const path = require('path'); const vm = require('vm');
-const TRADES = ['valet', 'body', 'autoelec', 'mot', 'instructor', 'recovery', 'evcharge', 'dealer'];
+const TRADES = ['valet', 'body', 'autoelec', 'mot', 'instructor', 'recovery', 'evcharge', 'dealer', 'tyres'];
 
 /* A trade's part is its "MAKE.<trade>=function(){" line and the indented lines under it. Everything else is shared. */
 function split(text) {
