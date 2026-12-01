@@ -1,4 +1,4 @@
-// one template for the two roadside trades
+// one template for the mobile trades (recovery, EV charging, mobile tyre fitters)
 module.exports=function(K,o){const T=7,F='A proposal for '+o.aud+' · The Motoring Central',tag='For '+o.aud;
 const li=a=>'<ul class="tick" style="margin:1.5mm 0 0;font-size:9.6pt">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 const gbp=n=>'£'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
@@ -36,6 +36,7 @@ const pS=`<section class="page see">${K.head(tag)}
  <p>${o.seeP}</p>
  ${K.shot(o.seeImg,o.seeCap,o.seeW)}
  <div class="two"><div class="card"><h3>What you are looking at</h3>${K.tick(o.seeA)}</div><div class="card"><h3>What you can do from it</h3>${K.tick(o.seeB)}</div></div>
+ ${o.see2||''}
  ${K.foot(F,4,T)}</section>`;
 const pG=K.protect(tag,F,5,T,K.INSP(o.before));
 const pP=K.platform(tag,F,6,T,{loop:o.loop});
@@ -54,5 +55,5 @@ const p4=`<section class="page t3 t4">${K.head(tag)}
  <div class="contact"><div><h2>Join the network</h2><p>Scan the code or go to <b>preview.motoringcentral.co.uk</b> and choose For partners, then ${o.pick}.</p>
  <p>Call <b>020 4542 3325</b> &nbsp;·&nbsp; WhatsApp <b>07364 144974</b></p><p>Monday to Friday 8am to 6pm, Saturday 9am to 1pm</p><p>Email <b>partners@motoringcentral.co.uk</b></p></div><div class="qr">${K.qr(o.url)}</div></div>
  <div class="sign"><div>Your contact at The Motoring Central</div><div>Date</div></div>
- ${K.foot('Prices and terms are correct at 22 November 2026 and may change. Our fee is plus VAT.',7,T)}</section>`;
+ ${K.foot('Prices and terms are correct at '+(o.date||'22 November 2026')+' and may change. Our fee is plus VAT.',7,T)}</section>`;
 return K.doc('The Motoring Central: for '+o.aud,[p1,p2,p3,pS,pG,pP,p4])};
