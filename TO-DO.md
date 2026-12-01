@@ -662,8 +662,8 @@ Next jobs:
   rs-exp*, rs-idtype, rs-err, rs-go, pm-ta, pm-err, iv-err, iv-why, mc-rsp; mc-pay is a staff card and a partner card,
   never on one screen) except st-err: the staff login form's error line (always on the page) and the dealer stock
   form's. The stock form's is now stk-err, so its messages can never land in the hidden staff line.
-- Not checked in a browser tonight: a full business valet price coming back from the server with a £0 fee (the
-  setting is saved and the server reads 0; the database connection dropped during the end-to-end check).
+- CHECKED 1 Dec: a business valet price from the server comes back with a £0 fee (TEST Valeting Dartford, extra
+  large: price £149.00, fee £0.00, total £149.00).
 On hold: repairs pricing and the repair subscription, until John at Euro Car Parts replies.
 Test bookings left in the system from tonight: delivery 44A81C5A (spectacle lift, made before the new rule).
 
