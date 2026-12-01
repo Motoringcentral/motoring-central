@@ -3769,6 +3769,7 @@ var x=cur();if(!x){$('vtbl').innerHTML='<tr><td>No valeter covers this postcode 
 $('vtbl').innerHTML=row('Full valet',x.n+', '+NAMES[i]+' vehicle, '+(g?'at their premises':'at your door'),price)+row('Booking fee','Includes £1.66 VAT',BOOKING)+'<tr class="t"><td>Total</td><td>'+money(total)+'</td></tr>'}
 window.GGval=function(on,c){$('val').hidden=!on;if(on){if(c&&c.vsize!==undefined)$('vsz').value=String(c.vsize);$('vdone').hidden=true;draw();$('val').scrollIntoView({behavior:'smooth',block:'nearest'})}};
 ['vsz','vwhere','vsite'].forEach(function(id){$(id).addEventListener('change',draw)});
+(function pin(){if(!window.MCpin){document.addEventListener('DOMContentLoaded',pin);return}MCpin.attach('valet','vpost',{who:'valeter',show:function(){return $('vwhere').value!=='garage'}})})();
 $('vpost').addEventListener('input',function(){draw()});$('vday').addEventListener('change',function(){vslots(cur())});
 document.addEventListener('mc-near',function(){try{if(!$('val').hidden)draw()}catch(e){}});
 $('vgo').addEventListener('click',function(){
@@ -3777,7 +3778,7 @@ if(p.length<5){$('val-err').textContent=g?'Enter your postcode to see garages ne
 $('val-err').textContent='';
 var where=cur().n+(g?' (their premises)':' at your address');
 $('vdone').textContent='Booked: full valet ('+NAMES[+$('vsz').value]+'), '+where+', '+$('vday').selectedOptions[0].textContent+' at '+$('vslot').value+'. Total '+money(total)+'.';$('vdone').hidden=false;
-var cx=cur();if(cx&&cx.real&&window.MCbookPriced){var tx=$('vdone').textContent;window.MCbookPriced('Valet',cx.n,{size:+$('vsz').value,where:g?'shop':'mobile',post:p,day:$('vday').value,slot:$('vslot').value},tx);if(window.GGrecBooking)window.GGrecBooking({kind:'Valet',text:tx,t:Date.now(),tc:true,dbDone:true})}})
+var cx=cur();if(cx&&cx.real&&window.MCbookPriced){var tx=$('vdone').textContent;window.MCbookPriced('Valet',cx.n,{size:+$('vsz').value,where:g?'shop':'mobile',post:p,day:$('vday').value,slot:$('vslot').value,loc:g||!window.MCpin?null:MCpin.get('valet')},tx);if(window.GGrecBooking)window.GGrecBooking({kind:'Valet',text:tx,t:Date.now(),tc:true,dbDone:true})}})
 })();</script>
 <script>(function(){function $(i){return document.getElementById(i)}if(!$('bdy'))return;
 function money(n){return '£'+n.toFixed(2)}
@@ -3820,15 +3821,16 @@ $('btbl').innerHTML='<tr><td>'+FIN[f]+'<small>'+H(x.n)+', '+n+' wheel'+(n>1?'s':
 $('bainc').textContent=f===3?'Repairs kerb scuffs on the wheel rim and repaints the repaired area. Deep cracks or buckled wheels need a wheel centre.':'Includes removing kerb damage, filling, priming, painting and lacquer. Cracked or buckled wheels are checked first and may need straightening at extra cost.'}
 ['bwn','bfin','bawhere','basite'].forEach(function(id){$(id).addEventListener('change',draw)});$('bapost').addEventListener('input',draw);$('baday').addEventListener('change',function(){bslots(cur().x)});
 document.addEventListener('mc-near',function(){try{if(!$('bdy').hidden){drawReps();draw()}}catch(e){}});
+(function pin(){if(!window.MCpin){document.addEventListener('DOMContentLoaded',pin);return}MCpin.attach('alloy','bapost',{who:'wheel repairer',show:function(){return $('bawhere').value!=='shop'}});MCpin.attach('body','bpost',{who:'repairer',show:function(){return $('bwhere').value!=='shop'}})})();
 window.GGbdy=function(on,c){$('bdy').hidden=!on;if(!on)return;car=c||null;var sz=c&&c.tyre?(String(c.tyre).match(/R\s?(\d{2})/)||[])[1]:null;$('bwsize').textContent=sz?'Your wheels are '+sz+' inch, from your full vehicle check.'+(+sz>=19?' Wheels of 19 inch and over may cost more.':''):'';$('bqdone').hidden=true;$('bdone').hidden=true;drawReps();draw();$('bdy').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('bqgo').addEventListener('click',function(){var pc=$('bpost').value.replace(/\s/g,''),ph=$('bph').files.length,e='';
 if(pay==='ins'&&!$('binsr').value.trim())e='Enter the name of your insurer.';else if(pc.length<5)e='Enter the postcode where the car is.';else if(ph<2)e='Add at least 2 photos of the damage.';else if(ph>6)e='Add no more than 6 photos.';else if(!picked.length)e='Choose at least one repairer to send your request to.';
 $('bq-err').textContent=e;if(e)return;var r=($('reg')||{}).value||'';
 $('bqdone').textContent='Quote request sent: '+$('bwhat').value.toLowerCase()+(r?' on '+r.toUpperCase():'')+', to '+picked.map(function(p){return p.n}).join(', ')+'. '+(pay==='ins'?'Marked as an insurance claim with '+$('binsr').value.trim()+'. ':'')+'Repairers usually reply within 24 hours with a fixed price. Compare them and book in My account, under Your quotes.';$('bqdone').hidden=false;
-var rl=picked.filter(function(p){return p.real});if(rl.length&&window.MCbodyQuote)window.MCbodyQuote({partners:rl.map(function(p){return p.n}),what:$('bwhat').value,where:$('bwhere').value,post:$('bpost').value.trim().toUpperCase(),insurer:pay==='ins'?$('binsr').value.trim():'',note:(($('bdesc')||{}).value||'').trim(),claim:(($('bclaim')||{}).value||'').trim(),reg:r.toUpperCase(),files:[].slice.call($('bph').files,0,6),text:$('bqdone').textContent})});
+var rl=picked.filter(function(p){return p.real});if(rl.length&&window.MCbodyQuote)window.MCbodyQuote({partners:rl.map(function(p){return p.n}),what:$('bwhat').value,where:$('bwhere').value,post:$('bpost').value.trim().toUpperCase(),insurer:pay==='ins'?$('binsr').value.trim():'',loc:window.MCpin?MCpin.get('body'):null,note:(($('bdesc')||{}).value||'').trim(),claim:(($('bclaim')||{}).value||'').trim(),reg:r.toUpperCase(),files:[].slice.call($('bph').files,0,6),text:$('bqdone').textContent})});
 $('bgo').addEventListener('click',function(){var p=$('bapost').value.replace(/\s/g,'');if(p.length<5){$('ba-err').textContent='Enter the postcode where the car is.';return}$('ba-err').textContent='';var x=cur().x,n=+$('bwn').value;
 $('bdone').textContent='Booked: '+FIN[+$('bfin').value].toLowerCase()+', '+n+' wheel'+(n>1?'s':'')+', with '+x.n+($('bawhere').value==='shop'?' (their wheel centre)':' at your address')+', '+$('baday').selectedOptions[0].textContent+' at '+$('baslot').value+'. Total '+money(total)+'.';$('bdone').hidden=false;
-if(x&&x.real&&window.MCbookPriced){var tx=$('bdone').textContent;window.MCbookPriced('Alloy wheels',x.n,{finish:+$('bfin').value,wheels:n,where:$('bawhere').value==='shop'?'shop':'mobile',post:p,day:$('baday').value,slot:$('baslot').value},tx);if(window.GGrecBooking)window.GGrecBooking({kind:'Alloy wheels',text:tx,t:Date.now(),tc:true,dbDone:true})}});
+if(x&&x.real&&window.MCbookPriced){var tx=$('bdone').textContent;window.MCbookPriced('Alloy wheels',x.n,{finish:+$('bfin').value,wheels:n,where:$('bawhere').value==='shop'?'shop':'mobile',post:p,day:$('baday').value,slot:$('baslot').value,loc:$('bawhere').value==='shop'||!window.MCpin?null:MCpin.get('alloy')},tx);if(window.GGrecBooking)window.GGrecBooking({kind:'Alloy wheels',text:tx,t:Date.now(),tc:true,dbDone:true})}});
 })();</script>
 <script>(function(){
 var d=document,rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5793,7 +5795,53 @@ window.MCmap=(function(){var P=null,KEEP={};
   if(el.getAttribute('data-jbusy'))return;el.setAttribute('data-jbusy','1');var d;try{d=JSON.parse(k)}catch(e){return}if(!d||!d.f)return;
   show(el,{from:{lat:d.f[0],lng:d.f[1]},to:d.t?{lat:d.t[0],lng:d.t[1]}:null}).then(function(){KEEP[k]=el},function(){el.removeAttribute('data-jbusy');el.style.display='none'})})}
  setInterval(function(){try{scan()}catch(e){}},1200);
- return {show:show,scan:scan}})();
+ return {show:show,scan:scan,load:load}})();
+/* the exact spot for any booking where the partner comes to the customer (owner, 1 Dec 2026): "Pin it on a map" (starts at
+   the postcode typed, drag the pin or tap the map) or "Use my location". Sent as details.loc {lat,lng}; the partner gets
+   a map and a Navigate button, and a directions link in their email. MCpin.html(key,{pc,who}) draws the box,
+   MCpin.attach(key,inputId,{show}) puts it under a postcode box, MCpin.get(key) gives the pin or null. */
+window.MCpin=(function(){var V={},O={};
+ function E2(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function note(k,t){var n=document.getElementById('pinn-'+k);if(n)n.textContent=t}
+ function said(k){var v=V[k];return v?'Pinned'+(v.acc?' from your phone (to within about '+v.acc+' metres)':'')+'. The partner gets directions to this exact spot. Drag the pin or tap the map to move it.':''}
+ function html(k,o){o=o||{};O[k]=Object.assign(O[k]||{},o);
+  return '<div class="mcpinw" data-pinw="'+E2(k)+'"><p class="note" style="margin:8px 0 4px"><b>Exact spot (optional).</b> Helps the '+E2(o.who||'partner')+' find you: they get directions straight to it.</p>'
+   +'<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn sm ghost" data-pinmap="'+E2(k)+'">'+(V[k]?'Show my pin':'Pin it on a map')+'</button><button type="button" class="btn sm ghost" data-pingps="'+E2(k)+'">Use my location</button><button type="button" class="btn sm ghost" data-pinclr="'+E2(k)+'"'+(V[k]?'':' hidden')+'>Remove pin</button></div>'
+   +'<div class="mcmap sm" id="pinmap-'+E2(k)+'" hidden aria-label="Map: drag the pin to the exact spot"></div><p class="note" id="pinn-'+E2(k)+'" role="status" style="margin:4px 0 0">'+E2(said(k))+'</p></div>'}
+ function pcOf(k){var o=O[k]||{},x=o.pc?document.getElementById(o.pc):null;return String(x?x.value:o.pcv||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+ function start(k){if(V[k])return Promise.resolve({lat:V[k].lat,lng:V[k].lng,z:17});var pc=pcOf(k);
+  if(!/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(pc))return Promise.resolve(null);
+  return fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc)).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.result?{lat:j.result.latitude,lng:j.result.longitude,z:17}:null},function(){return null})}
+ function set(k,ll,acc){V[k]={lat:Math.round(ll.lat*1e5)/1e5,lng:Math.round(ll.lng*1e5)/1e5};if(acc)V[k].acc=acc;note(k,said(k));
+  var c=document.querySelector('[data-pinclr="'+k+'"]');if(c)c.hidden=false;var b=document.querySelector('[data-pinmap="'+k+'"]');if(b)b.textContent='Show my pin'}
+ function open(k,at){var el=document.getElementById('pinmap-'+k);if(!el)return;
+  (at?Promise.resolve(at):start(k)).then(function(a){if(!a){note(k,'Type the full postcode first, or tap Use my location.');return}
+   el.hidden=false;window.MCmap.load().then(function(L){if(el._mcm){try{el._mcm.remove()}catch(e){}el._mcm=null}
+    var m=L.map(el,{scrollWheelZoom:false});el._mcm=m;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(m);
+    var ic=L.divIcon({className:'',html:'<div class="mcpin" style="background:#C62828"><span>A</span></div>',iconSize:[32,32],iconAnchor:[16,32]});
+    var mk=L.marker([a.lat,a.lng],{icon:ic,draggable:true,title:'Drag me to the exact spot'}).addTo(m);m.setView([a.lat,a.lng],a.z||17);
+    mk.on('dragend',function(){set(k,mk.getLatLng())});m.on('click',function(e){mk.setLatLng(e.latlng);set(k,e.latlng)});
+    if(!V[k])set(k,{lat:a.lat,lng:a.lng});setTimeout(function(){try{m.invalidateSize()}catch(e){}},250)},function(){el.hidden=true;note(k,'The map could not load. Your postcode and address are still sent.')})})}
+ function gps(k,b){if(!navigator.geolocation){note(k,'Your browser cannot share your location. Pin it on the map instead.');return}
+  note(k,'Finding where you are…');b.disabled=true;
+  navigator.geolocation.getCurrentPosition(function(pos){b.disabled=false;var ll={lat:pos.coords.latitude,lng:pos.coords.longitude};set(k,ll,Math.round(pos.coords.accuracy||0));open(k,{lat:V[k].lat,lng:V[k].lng,z:17})},
+   function(err){b.disabled=false;note(k,err&&err.code===1?'You did not allow location. Pin it on the map instead.':'We could not get your location. Pin it on the map instead.')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-pinmap],[data-pingps],[data-pinclr]');if(!t)return;
+  if(t.hasAttribute('data-pinmap'))open(t.getAttribute('data-pinmap'));
+  else if(t.hasAttribute('data-pingps'))gps(t.getAttribute('data-pingps'),t);
+  else{var k=t.getAttribute('data-pinclr');delete V[k];t.hidden=true;note(k,'');var el=document.getElementById('pinmap-'+k);if(el)el.hidden=true;var b=document.querySelector('[data-pinmap="'+k+'"]');if(b)b.textContent='Pin it on a map'}});
+ /* under a fixed postcode box; shown only when the partner is coming to the customer */
+ function attach(k,inputId,o){var x=document.getElementById(inputId);if(!x||document.querySelector('[data-pinw="'+k+'"]'))return;o=o||{};o.pc=inputId;
+  var host=x.closest('.grid')||x;host.insertAdjacentHTML('afterend',html(k,o));var w=document.querySelector('[data-pinw="'+k+'"]');
+  var up=function(){w.hidden=o.show?!o.show():false};up();document.addEventListener('change',up);x.addEventListener('input',function(){if(!V[k]){var el=document.getElementById('pinmap-'+k);if(el)el.hidden=true}})}
+ function get(k){var w=document.querySelector('[data-pinw="'+k+'"]');if(w&&w.hidden)return null;return V[k]?{lat:V[k].lat,lng:V[k].lng}:null}
+ return {html:html,attach:attach,get:get}})();
+/* where the partner is going: Google Maps opens the phone's maps app with directions */
+window.MCnav=function(d){d=d||{};var l=d.loc||(d.from&&d.from.lat!=null?d.from:null);
+ if(l&&isFinite(+l.lat)&&isFinite(+l.lng))return 'https://www.google.com/maps/dir/?api=1&destination='+(+l.lat)+','+(+l.lng);
+ var t=[d.where==='mobile'?d.address:'',d.where==='mobile'?d.post:'',d.pickup,d.pc].filter(function(x){return x&&String(x).trim()}).join(', ');
+ return t?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(t):null};
 </script>
 <script>
 /* partner dashboard tabs, for every partner type. Each type gets its own tabs (cfg), and Set-up is a menu that opens one
@@ -6812,7 +6860,7 @@ function partnerCard(u){if(!u||u.role==='admin'||u.role==='customer'||u.role==='
  var h='<div class="card" id="hub-pcard"><h2>Your customer bookings</h2><p class="note" style="margin:0 0 8px">Update each job as you go. The customer gets a text and an alert at every step, and a review request when you finish.</p>';
  if(!L.length)h+='<p class="note">No customer bookings yet. New bookings appear here, and we email and text you straight away.</p>';
  L.slice(0,12).forEach(function(b){var nx=b.status==='confirmed'?(MOBILE[b.kind]?['onway','I am on my way']:['started','Job started']):b.status==='onway'?['started','Arrived, job started']:b.status==='started'?['done','Mark as completed']:null;
-  h+='<div class="pb"><b>'+esc(b.cust)+'</b><small>'+esc(b.kind)+(b.phone?', '+esc(b.phone):'')+'</small>'+(b.veh&&b.veh.reg?'<small><b>'+esc(b.veh.reg)+'</b> '+esc([b.veh.make,b.veh.model,b.veh.variant].filter(Boolean).join(' '))+(b.veh.col?', '+esc(b.veh.col):'')+'</small>':'')+'<small>'+esc(b.text)+'</small>'+track(b)+'<div class="hubrow">'+(nx?'<button type="button" class="btn sm" data-hubst="'+b.t+':'+nx[0]+'">'+nx[1]+'</button>':'<span class="stat">Completed. Review request sent.</span>')+(b.photos&&b.photos.length?'<button type="button" class="btn sm ghost" data-hubph="'+b.t+'">See photos ('+b.photos.length+')</button>':'')+'<button type="button" class="btn sm ghost" data-hubinsp="'+b.t+'">Inspect vehicle</button>'+'<button type="button" class="btn sm ghost" data-hubchat="'+b.t+'">Message '+esc(b.cust.split(' ')[0])+'</button></div></div>'});
+  h+='<div class="pb"><b>'+esc(b.cust)+'</b><small>'+esc(b.kind)+(b.phone?', '+esc(b.phone):'')+'</small>'+(b.veh&&b.veh.reg?'<small><b>'+esc(b.veh.reg)+'</b> '+esc([b.veh.make,b.veh.model,b.veh.variant].filter(Boolean).join(' '))+(b.veh.col?', '+esc(b.veh.col):'')+'</small>':'')+'<small>'+esc(b.text)+'</small>'+(b.pin?'<div class="mcmap sm" data-jmap=\''+JSON.stringify({f:b.pin})+'\' aria-label="Map: A is where to go"></div>':'')+track(b)+'<div class="hubrow">'+(b.nav&&b.status!=='done'?'<a class="btn sm" href="'+esc(b.nav)+'" target="_blank" rel="noopener">Navigate</a>':'')+(nx?'<button type="button" class="btn sm" data-hubst="'+b.t+':'+nx[0]+'">'+nx[1]+'</button>':'<span class="stat">Completed. Review request sent.</span>')+(b.photos&&b.photos.length?'<button type="button" class="btn sm ghost" data-hubph="'+b.t+'">See photos ('+b.photos.length+')</button>':'')+'<button type="button" class="btn sm ghost" data-hubinsp="'+b.t+'">Inspect vehicle</button>'+'<button type="button" class="btn sm ghost" data-hubchat="'+b.t+'">Message '+esc(b.cust.split(' ')[0])+'</button></div></div>'});
  return h+'<div class="hubrow"><button type="button" class="btn sm ghost" data-hubchat="support">Chat to The Motoring Central</button></div></div>'}
 window.MChub={status:function(t){seed();return S.B[t]?S.B[t].status:null},partnerCard:partnerCard,open:openHub,state:function(){return S},badge:badge};
 var lastKey='';setInterval(function(){var m=me(),k=(m?m.key:'')+location.hash;if(k!==lastKey){lastKey=k;if(view.open&&(!m||(view.th&&myThreads().indexOf(S.T[view.th])<0))){view.th=null}draw();if(m&&m.role==='customer')acct()}else badge()},700);
@@ -9028,7 +9076,7 @@ window.MCrepairGarages=function(){var sv=window.GGsvc&&window.GGsvc.n,known=wind
   .map(function(p){return{id:p.id,n:p.name,a:p.town||'',real:1,r:+p.rates.hour,fee:0}})};
 /* bodywork quote requests: photos go to private storage and one request goes to each approved repairer picked */
 var PHB='job-photos';
-window.MCbodyQuote=function(q){window.MCquoteJob({kind:'body',service:q.what,summary:(q.note?q.note:'')+(q.insurer?(q.note?'. ':'')+'Insurance claim with '+q.insurer+(q.claim?', claim '+q.claim:''):''),partners:q.partners,files:q.files,details:{where:q.where,post:q.post,insurer:q.insurer||null,claim:q.claim||null}})};
+window.MCbodyQuote=function(q){window.MCquoteJob({kind:'body',service:q.what,summary:(q.note?q.note:'')+(q.insurer?(q.note?'. ':'')+'Insurance claim with '+q.insurer+(q.claim?', claim '+q.claim:''):''),partners:q.partners,files:q.files,details:{where:q.where,post:q.post,insurer:q.insurer||null,claim:q.claim||null,loc:q.loc||null}})};
 window.MCbodyQuoteOld=function(q){var u=window.GGuser;if(!sb||!u||!u.sbid)return;var paths=[];
  ready.then(function(){return Promise.all((q.files||[]).map(function(f,k){var path=u.sbid+'/'+Date.now()+'-'+k+(/\.png$/i.test(f.name)?'.png':/\.webp$/i.test(f.name)?'.webp':'.jpg');
   return sb.storage.from(PHB).upload(path,f,{contentType:f.type||'image/jpeg'}).then(function(r){if(!r.error)paths.push(path)})}))}).then(function(){
@@ -9095,6 +9143,7 @@ function pullBookings(){var u=window.GGuser;if(!sb||!u||!u.sbid||u.role==='admin
    if(!x){x=S.B[t]={t:t,acct:isP?'':low(u.email),cust:isP?(b.customer_name||'Customer'):u.name,phone:isP?b.customer_phone:(u.phone||''),kind:b.kind||'Booking',text:b.summary,partner:isP?u.name:(b.partner_name||''),status:b.status,notes:[]};if(b.vehicle)x.veh=b.vehicle;if(b.service)x.svc=b.service;ch=true}
    x.dbid=b.id;var dd0=b.details||{},sl=b.slot_start!=null?('0'+Math.floor(b.slot_start/60)).slice(-2)+':'+('0'+b.slot_start%60).slice(-2):(dd0.slot||dd0.time||'');if(b.slot_day&&(x.day!==b.slot_day||x.slot!==sl)){x.day=b.slot_day;x.slot=sl;ch=true}
    if(isP&&b.details&&Array.isArray(b.details.photos)&&b.details.photos.length&&!x.photos){x.photos=b.details.photos;ch=true}
+   if(isP){var nv=window.MCnav?MCnav(dd0):null,pl=dd0.loc&&dd0.loc.lat!=null?[+dd0.loc.lat,+dd0.loc.lng]:null;if(nv!==x.nav||JSON.stringify(pl)!==JSON.stringify(x.pin||null)){x.nav=nv;x.pin=pl;ch=true}}
    if(isP){if(bkSt[t]===undefined||bkSt[t]===x.status){if(x.status!==b.status){x.status=b.status;ch=true}bkSt[t]=b.status}}
    else if(x.status!==b.status){x.status=b.status;ch=true;if(STT[b.status])x.notes.unshift({to:'customer',ch:'app',title:(x.partner||'Your partner')+STT[b.status],body:b.status==='done'?'Tell us how it went: leave a review in My account.':'We will keep you updated here.',t:Date.now()})}});
   if(ch){hubKeep(S);redraw()}})}
@@ -10225,7 +10274,7 @@ function rspJob(b){var d=b.details||{},v=b.vehicle||{},f=d.from,t=d.to,nx=NX[b.s
  return '<div class="rsj"><div class="rsa-h"><b>'+E(b.kind)+(d.when&&d.when!=='now'?' · '+E(whenTxt(d.when)):' · <span class="rs-now">Needed now</span>')+'</b><span class="jst '+E(b.status)+'">'+(RSST[b.status]||E(b.status))+'</span></div>'
   +'<p><b>'+E(b.customer_name||'Customer')+'</b>'+(b.customer_phone?' · <a href="tel:'+E(String(b.customer_phone).replace(/\s/g,''))+'">'+E(b.customer_phone)+'</a>':'')+'</p>'
   +'<p>'+(v.reg?'<span class="jplate">'+E(v.reg)+'</span> ':'')+E([v.make,v.model].filter(Boolean).join(' '))+(v.type&&v.type!=='car'?' ('+E(v.type)+')':'')+'</p>'
-  +(f?'<p class="rsj-l"><span>'+(rec?'Collect':'Location')+'</span>'+E(f.label)+(d.spot?' · '+E(d.spot):'')+' <a href="'+mapU(f)+'" target="_blank" rel="noopener">Map</a></p>':'')
+  +(f?'<p class="rsj-l"><span>'+(rec?'Collect':'Location')+'</span>'+E(f.label)+(d.spot?' · '+E(d.spot):'')+' <a href="'+mapU(f)+'" target="_blank" rel="noopener">Map</a>'+(f.lat!=null&&b.status!=='done'?' · <a href="https://www.google.com/maps/dir/?api=1&amp;destination='+(+f.lat)+','+(+f.lng)+'" target="_blank" rel="noopener"><b>Navigate</b></a>':'')+'</p>':'')
   +(rec&&t?'<p class="rsj-l"><span>Take to</span>'+E(t.label)+(d.dest?' · '+E(d.dest):'')+' ('+E(d.loaded)+' miles) <a href="'+dirU(f,t)+'" target="_blank" rel="noopener">Directions</a></p>':'')
   +(f&&f.lat!=null?'<div class="mcmap sm" data-jmap=\''+JSON.stringify({f:[+f.lat,+f.lng],t:rec&&t&&t.lat!=null?[+t.lat,+t.lng]:null})+'\' aria-label="Map: A is the vehicle'+(rec&&t?', B is where it is going':'')+'"></div>':'')
   +'<p class="note" style="margin:4px 0">'+E(rec?[d.what,d.rolls==='locked'?'Will not roll: wheels locked':d.rolls==='damage'?'Accident or suspension damage':'',d.place==='off'?'Off the road: needs winching':d.place==='park'?'Multi-storey or underground car park':d.winch?'Needs winching':'',d.leak==='yes'?'Leaking fluids':d.leak==='unsure'?'May be leaking fluids':'',d.low?'Low or lowered':'',d.weight&&d.weight.kg?'About '+Number(d.weight.kg).toLocaleString('en-GB')+' kg'+(d.weight.src==='record'?'':' (estimate)'):'',d.keys==='no'?'No keys':'',d.pass?d.pass+' passenger(s)':''].filter(Boolean).join(' · '):[d.kwh?'Charge paid for: '+d.kwh+' kWh':'','Plug: '+(d.plug||'not sure'),d.battery!==''&&d.battery!=null?'Battery about '+d.battery+'%':''].filter(Boolean).join(' · '))+'</p>'
@@ -10318,7 +10367,7 @@ function dlBookHtml(){var S=DL.sel;if(!S)return '';var x=S.x,o=S.o,pk=o.mode==='
  else{h+='<p class="dll" style="margin:10px 0 6px">Day</p><div class="dldays">'+DL.slots.map(function(d){return '<button type="button" data-dlday="'+d.day+'" aria-pressed="'+(DL.day===d.day)+'">'+dlDay(d.day)+'</button>'}).join('')+'</div>';
   var D=DL.slots.filter(function(d){return d.day===DL.day})[0];
   if(D)h+='<p class="dll" style="margin:12px 0 6px">Start time, '+dlDay(D.day,true)+'</p><div class="dltimes">'+D.starts.map(function(s){return '<button type="button" data-dlstart="'+s+'" aria-pressed="'+(DL.start===s)+'">'+dlT(s)+'</button>'}).join('')+'</div>'}
- h+='<label class="f" for="dl-pick">Where should the instructor pick you up? (house number and street)</label><input type="text" id="dl-pick" maxlength="160" value="'+E(DL.pick||'').replace(/"/g,'&quot;')+'">'
+ h+='<label class="f" for="dl-pick">Where should the instructor pick you up? (house number and street)</label><input type="text" id="dl-pick" maxlength="160" value="'+E(DL.pick||'').replace(/"/g,'&quot;')+'">'+(window.MCpin?MCpin.html('lesson',{who:'instructor',pcv:DL.geo?DL.geo.pc:''}):'')
   +'<p class="note" style="margin:8px 0 0">'+(pk?'Nothing to pay: this comes out of the hours you have already paid for.':o.mode==='single'?'You pay '+dlMoney(o.pay)+' now. No booking fee.':'You pay '+dlMoney(o.pay)+' now for all '+(o.block_h||o.hours)+' hours. You book this first lesson now and the rest from My account, whenever suits you. No booking fee. These hours are sold at a package price, so they are not refunded as money: a cancelled lesson goes back to your hours to book again.')
   +' Free to cancel or move a lesson up to 48 hours before it starts.</p><div class="tc"><input type="checkbox" id="tc-dl"'+(DL.tc?' checked':'')+'><label for="tc-dl">I understand my lessons are with the instructor or driving school I have chosen. They are responsible for the tuition and their car. <a href="#terms" data-tsec="tc-lessons">Read the terms</a></label></div><p class="err" id="dl-berr" role="alert"></p>'
   +'<div class="dtools"><button type="button" class="btn" id="dl-pay"'+(DL.start==null?' disabled':'')+'>'+(pk?'Book this lesson':'Book and pay '+dlMoney(o.pay))+'</button><button type="button" class="btn ghost" data-dlback>Back</button></div></div>';
@@ -10338,7 +10387,7 @@ function dlPay(){var S=DL.sel,er=$('dl-berr'),pick=($('dl-pick').value||'').trim
  var tcd=$('tc-dl');if(tcd&&!tcd.checked){er.textContent='Tick the box to confirm you understand who your lessons are with.';tcd.focus();return}
  var u=window.GGuser;if(!(u&&u.sbid&&u.role==='customer')){DL.pick=pick;if(u&&u.role!=='customer'){er.textContent='You are signed in as a partner. Log out and sign in with a customer account to book lessons.';return}
   if(window.GGcustOpen)window.GGcustOpen('Log in or register free to book your lesson.','in',function(){setTimeout(dlPay,400)});return}
- var o=S.o,body={partner:S.x.id,mode:o.mode,trans:DL.q.trans,len:DL.len,day:DL.day,start:DL.start,pickup:pick,pc:DL.geo?DL.geo.pc:''};
+ var o=S.o,body={partner:S.x.id,mode:o.mode,trans:DL.q.trans,len:DL.len,day:DL.day,start:DL.start,pickup:pick,pc:DL.geo?DL.geo.pc:'',loc:window.MCpin?MCpin.get('lesson'):null};
  if(DL.q.gender==='male'||DL.q.gender==='female')body.want=DL.q.gender;if(o.mode==='block')body.block_h=o.block_h;if(o.mode==='intensive')body.course=o.course;if(o.mode==='pack'){body.pack=o.pack;body.trans=o.trans}
  function send(ref){DL.busy=true;var bt=$('dl-pay');if(bt){bt.disabled=true;bt.textContent='Booking…'}body.paid=ref||'';
   sb.rpc('book_lesson',{p:body}).then(function(r){DL.busy=false;
@@ -11173,7 +11222,7 @@ function aerItems(){var L=aerList();AER.pick=AER.pick.filter(function(n){return 
 function aerDraw(){var b=$('mc-aereq');if(!b||!AER.svc)return;var W=aerW(),lock=AER.kind==='autoelec'&&(/^Locksmith/.test(AER.svc.d||'')||/key|lock/i.test(AER.svc.n)),kp=($('aer-post')||{}).value,kw=($('aer-where')||{}).value;
  b.innerHTML='<h2>Get fixed quotes</h2><p class="note" style="margin:0 0 6px"><b>'+E(AER.svc.n)+'</b>. Choose up to 3 '+W[1]+'. Each sends a fixed price for your exact car, usually within a few hours. You compare them in My account and book the one you want.</p>'
   +'<label class="f" for="aer-where">Where?</label><select id="aer-where"><option value="mobile">Come to me</option><option value="shop">I will take it to them</option><option value="any">Either is fine</option></select>'
-  +'<label class="f" for="aer-post">Postcode where the car is</label><input type="text" id="aer-post" maxlength="10" autocomplete="postal-code" value="'+E(kp!=null?kp:(AER.post||(window.GGuser&&window.GGuser.post)||''))+'">'
+  +'<label class="f" for="aer-post">Postcode where the car is</label><input type="text" id="aer-post" maxlength="10" autocomplete="postal-code" value="'+E(kp!=null?kp:(AER.post||(window.GGuser&&window.GGuser.post)||''))+'">'+(window.MCpin?MCpin.html('aer',{pc:'aer-post',who:AER.kind==='tyres'?'tyre fitter':'auto electrician'}):'')
   +'<p class="f" style="margin-bottom:4px">'+W[1].charAt(0).toUpperCase()+W[1].slice(1)+' who cover you</p><div class="opts" id="aer-list"></div>'
   +'<label class="f" for="aer-desc">'+(lock?'Tell them what happened (for example, keys locked in the boot, or no keys at all)':AER.kind==='tyres'?'Anything they should know (for example a locking wheel nut, or a brand you prefer)':'Describe the problem in your own words')+'</label><textarea id="aer-desc" rows="3" maxlength="1000"></textarea>'
   +(lock?'<p class="note" style="margin:6px 0 0">For keys, have your V5C logbook and photo ID ready. Locksmiths must check you own the car.</p>':'')
@@ -11189,7 +11238,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   if(!realUser()){if(window.GGcustOpen)window.GGcustOpen('Create a free account or log in to get quotes.','new');return}
   var real=AER.pick.filter(function(n){return window.MCisRealPartner&&window.MCisRealPartner(n)});
   if(!real.length){er.textContent='The '+aerW()[1]+' you chose are samples for the preview, so they cannot get requests. Choose an approved partner.';return}
-  t.disabled=true;er.textContent='';window.MCquoteJob({kind:AER.kind,service:AER.svc.n,summary:ds,partners:real,details:{where:$('aer-where').value,post:pc}}).then(function(r){t.disabled=false;if(!r.ok)return;
+  t.disabled=true;er.textContent='';window.MCquoteJob({kind:AER.kind,service:AER.svc.n,summary:ds,partners:real,details:{where:$('aer-where').value,post:pc,loc:window.MCpin&&$('aer-where').value!=='shop'?MCpin.get('aer'):null}}).then(function(r){t.disabled=false;if(!r.ok)return;
    var ok=$('aer-ok');ok.textContent='Request sent to '+r.n+' '+aerW()[r.n===1?0:1]+'. We will email you when quotes arrive. Compare and book them in My account, under Your quotes.';ok.hidden=false;t.hidden=true})}});
 /* customer: Your quotes (in My account) */
 var CQ={rows:null,at:0,uid:null,acc:null};

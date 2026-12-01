@@ -531,6 +531,28 @@ This file has three parts:
 
 # PART 2: THE CURRENT HANDOVER
 
+## DONE 1 Dec 2026 (cloud session): pin the exact spot on a map for every booking; partners get Navigate
+Owner: "let the location pick a map, so when our partners are coming over they get to use the location to navigate.
+Make that a feature for the whole site". Same idea as the recovery pin (A), now everywhere a partner comes to the customer.
+- Customers (index.html): a box "Exact spot (optional)" with "Pin it on a map" (opens at the postcode typed; drag the
+  pin or tap the map) and "Use my location". On: mobile valet (vpost), mobile alloy repair (bapost), bodywork quotes
+  (bpost), auto electrics / tyres quotes (aer-post), driving lesson pick-up (under dl-pick). Hidden when the customer
+  takes the car to the partner. window.MCpin (html/attach/get) and window.MCnav (directions link). Recovery and EV
+  charging already had their own pin.
+- Business accounts (business.html): the same box for valets and alloy repairs at the firm's address, for quote
+  requests (unless "at the partner's premises"), and for recovery / EV charging (the pin replaces the postcode).
+  CSP img-src now allows tile.openstreetmap.org; vercel.json lets business.html ask for location (geolocation=(self)).
+- Partners: each booking in "Your customer bookings" shows the map with pin A and a Navigate button (Google Maps
+  directions, opens the phone's maps app). With no pin it navigates to the address and postcode (or the lesson pick-up).
+  Recovery / EV job cards got a Navigate link too. The "New job booked" email has "Directions (opens your maps app)".
+- supabase/migrations/20261201d_booking_location_pin.sql: ALREADY APPLIED. private.mc_loc keeps a pin only if it is a
+  real UK place (rounded to about a metre; anything else is dropped) on every booking and quote request;
+  private.mc_nav builds the directions link; book_lesson, the business booking and business quote request carry it.
+  Tested with rolled-back bookings (pin kept, bad pin dropped, email links right, address link encoded).
+- Tested in a browser: valet pin by postcode, by tapping the map and by device location; hidden at a garage; a
+  partner's card with the map and Navigate; business valet, recovery from a pinned spot, quote box.
+- Not yet tried on a real phone: "Use my location" asks the phone's permission the first time.
+
 ## DONE 1 Dec 2026 (cloud session): business accounts can book every service
 Owner: "business account should be able to book any services". Before: valets, alloy wheel repairs and MOTs only.
 Now also Recovery, EV charging, Bodywork, Repairs and servicing (Mechanic), Auto electrics and keys, Tyres. Every

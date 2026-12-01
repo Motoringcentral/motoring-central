@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://hctboldpuyztugpwexdy.supabase.co wss://hctboldpuyztugpwexdy.supabase.co https://api.postcodes.io; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://hctboldpuyztugpwexdy.supabase.co wss://hctboldpuyztugpwexdy.supabase.co https://api.postcodes.io; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="same-origin">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -94,6 +94,8 @@ table.st td.n,table.st th.n{text-align:right;white-space:nowrap}
 #printable{display:none}
 footer{max-width:980px;margin:0 auto;padding:0 12px 30px;font-size:13px;color:var(--muted)}
 @media print{header,main,footer,#toast{display:none!important}#printable{display:block!important;padding:0 6mm;font-size:12px;color:#000}body{background:#fff}}
+.mcpin{width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}.mcpin span{transform:rotate(45deg);color:#fff;font:700 14px/1 system-ui,sans-serif}
+.mcmap{height:240px;border-radius:12px;border:1px solid var(--line,#d8dee8);overflow:hidden;margin:8px 0 0;z-index:0;position:relative}
 </style>
 </head>
 <body>
@@ -143,6 +145,35 @@ var tt;function toast(m,bad){var t=$('toast');t.textContent=m;t.className=bad?'b
 var SIZES=['Small car','Medium car','Large car or 4x4','Extra large or van'];
 /* the services a fleet vehicle can be set for. EV charging is offered only for electric and hybrid vehicles
    (it is not yet a service a business account can book: the tick is saved, ready for it) */
+/* the exact spot for a job where the partner comes to the vehicle: the same pin box as on the main site. details.loc {lat,lng} */
+var MCpin=(function(){var V={},O={},P=null;
+ function load(){if(P)return P;P=new Promise(function(res,rej){var c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.appendChild(c);
+  var j=document.createElement('script');j.src='vendor/leaflet/leaflet.js';j.onload=function(){window.L?res(window.L):rej()};j.onerror=function(){P=null;rej()};document.head.appendChild(j)});return P}
+ function note(k,t){var n=document.getElementById('pinn-'+k);if(n)n.textContent=t}
+ function said(k){var v=V[k];return v?'Pinned'+(v.acc?' from this device (to within about '+v.acc+' metres)':'')+'. The partner gets directions to this exact spot. Drag the pin or tap the map to move it.':''}
+ function html(k,o){o=o||{};O[k]=o;
+  return '<div class="mcpinw"><p class="note" style="margin:8px 0 4px"><b>Exact spot (optional).</b> Helps the '+E(o.who||'partner')+' find the vehicle: they get directions straight to it.</p>'
+   +'<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn sm ghost" data-pinmap="'+E(k)+'">'+(V[k]?'Show the pin':'Pin it on a map')+'</button><button type="button" class="btn sm ghost" data-pingps="'+E(k)+'">Use this device\u2019s location</button><button type="button" class="btn sm ghost" data-pinclr="'+E(k)+'"'+(V[k]?'':' hidden')+'>Remove pin</button></div>'
+   +'<div class="mcmap" id="pinmap-'+E(k)+'" hidden></div><p class="note" id="pinn-'+E(k)+'" role="status" style="margin:4px 0 0">'+E(said(k))+'</p></div>'}
+ function start(k){if(V[k])return Promise.resolve({lat:V[k].lat,lng:V[k].lng});var x=O[k]&&O[k].pc?document.getElementById(O[k].pc):null,pc=String(x?x.value:'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(pc))return Promise.resolve(null);
+  return fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc)).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.result?{lat:j.result.latitude,lng:j.result.longitude}:null},function(){return null})}
+ function set(k,ll,acc){V[k]={lat:Math.round(ll.lat*1e5)/1e5,lng:Math.round(ll.lng*1e5)/1e5};if(acc)V[k].acc=acc;note(k,said(k));
+  var c=document.querySelector('[data-pinclr="'+k+'"]');if(c)c.hidden=false;var b=document.querySelector('[data-pinmap="'+k+'"]');if(b)b.textContent='Show the pin'}
+ function open(k,at){var el=document.getElementById('pinmap-'+k);if(!el)return;
+  (at?Promise.resolve(at):start(k)).then(function(a){if(!a){note(k,'Type the full postcode first, or use this device\u2019s location.');return}
+   el.hidden=false;load().then(function(L){if(el._m){try{el._m.remove()}catch(e){}}var m=L.map(el,{scrollWheelZoom:false});el._m=m;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(m);
+    var mk=L.marker([a.lat,a.lng],{draggable:true,title:'Drag me to the exact spot',icon:L.divIcon({className:'',html:'<div class="mcpin" style="background:#C62828"><span>A</span></div>',iconSize:[32,32],iconAnchor:[16,32]})}).addTo(m);m.setView([a.lat,a.lng],17);
+    mk.on('dragend',function(){set(k,mk.getLatLng())});m.on('click',function(e){mk.setLatLng(e.latlng);set(k,e.latlng)});
+    if(!V[k])set(k,a);setTimeout(function(){try{m.invalidateSize()}catch(e){}},250)},function(){el.hidden=true;note(k,'The map could not load. The postcode and address are still sent.')})})}
+ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-pinmap],[data-pingps],[data-pinclr]');if(!t)return;
+  if(t.hasAttribute('data-pinmap')){open(t.getAttribute('data-pinmap'));return}
+  if(t.hasAttribute('data-pingps')){var k=t.getAttribute('data-pingps');if(!navigator.geolocation){note(k,'This browser cannot share its location. Pin it on the map instead.');return}
+   note(k,'Finding where you are\u2026');t.disabled=true;navigator.geolocation.getCurrentPosition(function(pos){t.disabled=false;set(k,{lat:pos.coords.latitude,lng:pos.coords.longitude},Math.round(pos.coords.accuracy||0));open(k,V[k])},
+    function(err){t.disabled=false;note(k,err&&err.code===1?'Location was not allowed. Pin it on the map instead.':'We could not get the location. Pin it on the map instead.')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});return}
+  var k2=t.getAttribute('data-pinclr');delete V[k2];t.hidden=true;note(k2,'');var el=document.getElementById('pinmap-'+k2);if(el)el.hidden=true;var b=document.querySelector('[data-pinmap="'+k2+'"]');if(b)b.textContent='Pin it on a map'});
+ return {html:html,get:function(k){return V[k]?{lat:V[k].lat,lng:V[k].lng}:null},clear:function(){V={}}}})();
 var SVCN={Valet:'Full valet','Alloy wheels':'Alloy wheel repair',MOT:'MOT',Recovery:'Recovery','EV charging':'EV charging',Bodywork:'Bodywork',Mechanic:'Repairs and servicing','Auto electrics':'Auto electrics and keys',Tyres:'Tyres'};
 var ALLSV=['Valet','Alloy wheels','MOT','Recovery','EV charging','Bodywork','Mechanic','Auto electrics','Tyres'],RK=['Recovery','EV charging'],QK=['Bodywork','Mechanic','Auto electrics','Tyres'];
 var VSVC=ALLSV.map(function(k){return [k,SVCN[k]]}),FUELS=['Petrol','Diesel','Electric','Hybrid'];
@@ -558,7 +589,7 @@ function bookHtml(){var st=S.st,a=st.account,V=st.vehicles;S.book=S.book||{kind:
  if(RK.indexOf(B.kind)>-1)return h+roadHtml()+'</div>';
  if(QK.indexOf(B.kind)>-1)return h+quoteHtml()+'</div>'+quotesCard();
  if(B.kind!=='MOT')h+='<div class="grid"><div><label class="f" for="b-where">Where</label><select id="b-where"><option value="mobile"'+(B.where==='mobile'?' selected':'')+'>At our address (they come to us)</option><option value="shop"'+(B.where==='shop'?' selected':'')+'>At the partner\'s premises</option></select></div><div><label class="f" for="b-pc">Postcode'+(B.where==='mobile'?' of the vehicles':' to search near')+'</label><input type="text" id="b-pc" maxlength="9" style="text-transform:uppercase" value="'+E(B.post||a.postcode||'')+'"></div></div>'
-  +(B.where==='mobile'?'<label class="f" for="b-ad">Address where the vehicles will be</label><input type="text" id="b-ad" maxlength="200" value="'+E(B.address||a.address||'')+'">':'');
+  +(B.where==='mobile'?'<label class="f" for="b-ad">Address where the vehicles will be</label><input type="text" id="b-ad" maxlength="200" value="'+E(B.address||a.address||'')+'">'+MCpin.html('bk',{pc:'b-pc'}):'');
  else h+='<label class="f" for="b-pc">Postcode to search near</label><input type="text" id="b-pc" maxlength="9" style="text-transform:uppercase;max-width:200px" value="'+E(B.post||a.postcode||'')+'">';
  if(B.kind==='Alloy wheels')h+='<div class="grid"><div><label class="f" for="b-wh">Wheels per vehicle</label><select id="b-wh">'+[1,2,3,4,5].map(function(n){return '<option'+((B.wheels||4)===n?' selected':'')+'>'+n+'</option>'}).join('')+'</select></div><div><label class="f" for="b-fin">Finish</label><select id="b-fin">'+FIN.map(function(f,i){return '<option value="'+i+'"'+((B.finish||0)===i?' selected':'')+'>'+f+'</option>'}).join('')+'</select></div></div>';
  h+='<div class="grid"><div><label class="f" for="b-day">Day</label><input type="date" id="b-day" min="'+addDays(B.kind==='MOT'?0:1)+'" max="'+addDays(60)+'" value="'+E(B.day||addDays(B.kind==='MOT'?2:1))+'"></div>'+(B.kind!=='MOT'?'<div><label class="f" for="b-slot">Time</label><select id="b-slot">'+SLOTS.map(function(s){return '<option'+((B.slot||'10:00am')===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select></div>':'')+'</div>';
@@ -615,7 +646,7 @@ function bgo(btn){var B=S.book,er=$('b-err');er.textContent='';var po=$('b-po').
  if(!B.idem)B.idem=uuid();btn.disabled=true;btn.textContent='Booking…';var res=[];
  var seq=vs.reduce(function(p,v){return p.then(function(){var body={kind:B.kind,partner:B.partner,day:B.day,po:po,note:note,pay:B.pay||'wallet',idem:B.idem+':'+(v.id||v.reg)};
   if(v.id)body.vehicle_id=v.id;else body.reg=v.reg;
-  if(B.kind==='MOT'){body.start=B.mstart;body.class=v.mot_class}else{body.where=B.where;body.slot=B.slot;body.post=B.post;body.address=B.address;if(B.kind==='Valet')body.size=v.size;else{body.wheels=B.wheels||4;body.finish=B.finish||0}}
+  if(B.kind==='MOT'){body.start=B.mstart;body.class=v.mot_class}else{body.where=B.where;body.slot=B.slot;body.post=B.post;body.address=B.address;if(B.where==='mobile')body.loc=MCpin.get('bk');if(B.kind==='Valet')body.size=v.size;else{body.wheels=B.wheels||4;body.finish=B.finish||0}}
   return call('biz_book',{p_account:S.acct,p:body}).then(function(j){if(j&&j.error)throw new Error(j.error);res.push([v.reg,j]);if(j.status==='awaiting_card'&&B.pay==='card')return payJob(j.id).then(function(x){res[res.length-1][2]=x})},function(e){res.push([v.reg,null,why(e)])})})},Promise.resolve());
  seq.then(function(){S.book.idem=null;var okc=res.filter(function(r){return r[1]&&r[1].status!=='failed'&&!(r[2]&&r[2].error)}).length;
   var msg=res.map(function(r){var j=r[1];return r[0]+': '+(r[2]&&typeof r[2]==='string'?r[2]:!j?'not booked':j.status==='booked'?'booked':j.status==='awaiting_approval'?'waiting for approval':j.status==='awaiting_card'?(r[2]&&r[2].error?why(r[2].error):'waiting for card payment'):j.status)}).join(' · ');
@@ -626,7 +657,7 @@ function payJob(id){return sb.functions.invoke('business-pay',{body:{action:'pay
 var RWHAT=['Will not start','Broken down while driving','Accident damage','Flat tyre and no spare','Wrong fuel','Moving a vehicle that does not drive','Other'];
 function vtOf(v){return !v?'car':v.mot_class==='7'?'lvan':v.mot_class==='4-goods'?'van':v.mot_class==='4-dual'?'4x4':/^[12]$/.test(v.mot_class||'')?'bike':'car'}
 function roadHtml(){var B=S.book,a=S.st.account,ev=B.kind==='EV charging',v=vehList()[0],sel=function(id,opts,cur){return '<select id="'+id+'">'+opts.map(function(o){return '<option value="'+E(o[0])+'"'+(String(cur)===String(o[0])?' selected':'')+'>'+E(o[1])+'</option>'}).join('')+'</select>'};
- var h='<div class="grid"><div><label class="f" for="r-from">'+(ev?'Postcode where the vehicle is':'Collect it from (postcode)')+'</label><input type="text" id="r-from" maxlength="9" style="text-transform:uppercase" value="'+E(B.from||a.postcode||'')+'"></div><div><label class="f" for="r-spot">Exactly where (optional)</label><input type="text" id="r-spot" maxlength="160" placeholder="e.g. yard at the back, bay 4" value="'+E(B.spot||'')+'"></div></div>';
+ var h='<div class="grid"><div><label class="f" for="r-from">'+(ev?'Postcode where the vehicle is':'Collect it from (postcode)')+'</label><input type="text" id="r-from" maxlength="9" style="text-transform:uppercase" value="'+E(B.from||a.postcode||'')+'"></div><div><label class="f" for="r-spot">Exactly where (optional)</label><input type="text" id="r-spot" maxlength="160" placeholder="e.g. yard at the back, bay 4" value="'+E(B.spot||'')+'"></div></div>'+MCpin.html('rd',{pc:'r-from',who:ev?'charging van':'recovery truck'});
  if(!ev)h+='<div class="grid"><div><label class="f" for="r-to">Take it to (postcode)</label><input type="text" id="r-to" maxlength="9" style="text-transform:uppercase" value="'+E(B.to||'')+'"></div><div><label class="f" for="r-dest">Name of the place (optional)</label><input type="text" id="r-dest" maxlength="60" placeholder="e.g. our depot, a garage" value="'+E(B.dest||'')+'"></div></div>';
  h+='<div class="grid"><div><label class="f" for="r-when">When</label>'+sel('r-when',[['now','As soon as possible'],['later','At a set time']],B.when||'now')+'</div><div'+(B.when==='later'?'':' hidden')+' id="r-at-w"><label class="f" for="r-at">Day and time</label><input type="datetime-local" id="r-at" value="'+E(B.at||'')+'"></div></div>';
  if(!ev)h+='<div class="grid"><div><label class="f" for="r-vt">Type of vehicle</label>'+sel('r-vt',[['car','Car'],['van','Small van (e.g. Transit Connect)'],['lvan','Large van up to 3.5t (e.g. Transit, Sprinter)'],['4x4','4x4 or pickup'],['bike','Motorbike'],['big','Over 3.5t, minibus or motorhome']],B.vt||vtOf(v))+'</div><div><label class="f" for="r-what">What has happened</label>'+sel('r-what',RWHAT.map(function(x){return [x,x]}),B.what||RWHAT[0])+'</div></div>'
@@ -638,7 +669,7 @@ function roadRead(){var B=S.book,g=function(id){var x=$(id);return x?x.value.tri
 function roadOpt(){var B=S.book,ev=B.kind==='EV charging',o={when:B.when==='later'&&B.at?new Date(B.at).toISOString():'now'};
  if(ev){o.plug=B.plug;o.need=B.need}else{o.vtype=B.vt;o.rolls=B.rolls;o.place=B.place}return o}
 function demoRoad(b){var ev=b.kind==='evcharge',P=DM.partners.filter(function(p){return (p.kinds||[]).indexOf(ev?'EV charging':'Recovery')>-1}),mi=ev?0:12;
- if(b.action==='quote')return new Promise(function(res){setTimeout(function(){res({ok:true,kind:b.kind,from:{label:String(b.from&&b.from.pc||'').toUpperCase()},to:ev?null:{label:String(b.to&&b.to.pc||'').toUpperCase()},loaded:ev?null:mi,
+ if(b.action==='quote')return new Promise(function(res){setTimeout(function(){res({ok:true,kind:b.kind,from:{label:b.from&&b.from.lat!=null?'Pinned spot':String(b.from&&b.from.pc||'').toUpperCase()},to:ev?null:{label:String(b.to&&b.to.pc||'').toUpperCase()},loaded:ev?null:mi,
   list:P.map(function(p){var r=p.rates,price=ev?Math.round((r.call+r.kwh*20)*100)/100:Math.round((r.call+r.mile*mi)*100)/100;return {id:p.id,name:p.name,town:p.town,price:price,away:p.miles,eta:b.opt&&b.opt.when==='now'?35:null,truck:ev?null:'3.5t beavertail',kwh:ev?20:null,inc:[],possible:ev?[]:[{label:'Dollies (wheels locked or will not roll)',price:30},{label:'Waiting time (per 15 minutes)',price:15}]}}),next:[],samples:[]})},400)});
  var p=P.filter(function(x){return x.id===b.partner})[0];if(!p)return Promise.resolve({ok:false,error:'partner_unavailable'});var r=p.rates,price=ev?Math.round((r.call+r.kwh*20)*100)/100:Math.round((r.call+r.mile*mi)*100)/100;
  var when=b.opt&&b.opt.when&&b.opt.when!=='now'?b.opt.when:'now',day=when==='now'?addDays(0):new Date(when).toISOString().slice(0,10);
@@ -648,11 +679,11 @@ function roadCall(body){if(DEMO)return demoRoad(body);
   var c=r.error.context;return c&&c.json?c.json().catch(function(){return {ok:false,error:'server_error'}}):{ok:false,error:'server_error'}},function(){return {ok:false,error:'server_error'}})}
 function roadFind(){roadRead();var B=S.book,ev=B.kind==='EV charging',er=$('b-err'),L=$('b-list');er.textContent='';L.innerHTML='';B.partner=null;
  var v=vehList()[0];if(!v&&!B.reg){er.textContent='Choose the vehicle.';return}
- if(!/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/.test(B.from||'')){er.textContent='Enter the postcode where the vehicle is.';return}
+ var pin=MCpin.get('rd');if(!pin&&!/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/.test(B.from||'')){er.textContent='Enter the postcode where the vehicle is, or pin it on the map.';return}
  if(!ev&&!/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/.test(B.to||'')){er.textContent='Enter the postcode to take it to.';return}
  if(B.when==='later'&&!(B.at&&new Date(B.at)>new Date())){er.textContent='Choose a day and time from now on.';return}
  L.innerHTML='<p class="note">Finding prices…</p>';
- roadCall({action:'quote',kind:ev?'evcharge':'recovery',from:{pc:B.from},to:ev?null:{pc:B.to},reg:v?v.reg:B.reg,opt:roadOpt()}).then(function(q){
+ roadCall({action:'quote',kind:ev?'evcharge':'recovery',from:pin||{pc:B.from},to:ev?null:{pc:B.to},reg:v?v.reg:B.reg,opt:roadOpt()}).then(function(q){
   if(!q||!q.ok){L.innerHTML='';er.textContent=why(new Error(q&&q.error||'server_error'));return}
   var fee=Number(S.st.settings.fee)||0,list=q.list||[];B.road=q;
   if(!list.length){L.innerHTML='<p class="note">'+(q.heavy?'No partner near there has a truck that can carry this vehicle’s weight. Contact us and we will find one.':(q.next&&q.next.length?'Nobody is free then. The next times someone can do it: '+q.next.map(function(t){return new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}).join(', ')+'. Choose "At a set time" and pick one.':'No partner covers that place for this yet. Contact us and we will find one.'))+'</p>';return}
@@ -664,7 +695,7 @@ function roadFind(){roadRead();var B=S.book,ev=B.kind==='EV charging',er=$('b-er
     +'</div><div class="price">'+money(p.price+fee)+'</div></div></div>'}).join('')+'<div id="b-confirm"></div>'})}
 function roadGo(btn){var B=S.book,er=$('b-err'),ev=B.kind==='EV charging';er.textContent='';var v=vehList()[0];if(!B.partner){er.textContent='Choose a partner.';return}
  if(!B.idem)B.idem=uuid();btn.disabled=true;btn.textContent='Booking…';
- var body={action:'biz_book',account:S.acct,kind:ev?'evcharge':'recovery',partner:B.partner,from:{pc:B.from},to:ev?null:{pc:B.to},opt:roadOpt(),
+ var body={action:'biz_book',account:S.acct,kind:ev?'evcharge':'recovery',partner:B.partner,from:MCpin.get('rd')||{pc:B.from},to:ev?null:{pc:B.to},opt:roadOpt(),
   info:{spot:B.spot||'',dest:B.dest||'',what:ev?'':B.what},pay:B.pay||'wallet',po:$('b-po').value.trim(),note:$('b-note').value.trim(),idem:B.idem};
  if(v)body.vehicle_id=v.id;else body.reg=B.reg;
  roadCall(body).then(function(d){
@@ -682,7 +713,7 @@ function quoteHtml(){var B=S.book,a=S.st.account;
  return '<label class="f" for="q-svc">What needs doing?</label><input type="text" id="q-svc" maxlength="200" list="q-sug" value="'+E(B.qsvc||'')+'" placeholder="e.g. '+E((QSUG[B.kind]||[''])[0])+'"><datalist id="q-sug">'+(QSUG[B.kind]||[]).map(function(x){return '<option value="'+E(x)+'">'}).join('')+'</datalist>'
   +'<label class="f" for="q-sum">Anything that helps them price it (optional)</label><textarea id="q-sum" maxlength="2000" placeholder="What happened, where the damage is, warning lights, mileage…">'+E(B.qsum||'')+'</textarea>'
   +'<div class="grid"><div><label class="f" for="q-where">Where</label><select id="q-where"><option value="any"'+((B.qwhere||'any')==='any'?' selected':'')+'>Either</option><option value="mobile"'+(B.qwhere==='mobile'?' selected':'')+'>At our address (they come to us)</option><option value="shop"'+(B.qwhere==='shop'?' selected':'')+'>At the partner\'s premises</option></select></div><div><label class="f" for="b-pc">Postcode</label><input type="text" id="b-pc" maxlength="9" style="text-transform:uppercase" value="'+E(B.post||a.postcode||'')+'"></div></div>'
-  +(B.qwhere==='mobile'?'<label class="f" for="b-ad">Address where the vehicle will be</label><input type="text" id="b-ad" maxlength="200" value="'+E(B.address||a.address||'')+'">':'')
+  +(B.qwhere==='mobile'?'<label class="f" for="b-ad">Address where the vehicle will be</label><input type="text" id="b-ad" maxlength="200" value="'+E(B.address||a.address||'')+'">':'')+(B.qwhere!=='shop'?MCpin.html('bq',{pc:'b-pc'}):'')
   +'<p class="note">You choose up to 3 partners. Each sends a fixed price, usually within 24 hours; we email you as they arrive. Nothing is booked or paid until someone on the account accepts one.</p>'
   +'<div class="row" style="margin-top:8px"><button class="btn sky" type="button" data-act="qfind">Find partners</button></div><p class="err" id="b-err" role="alert"></p><div id="b-list"></div>'}
 function quoteRead(){var B=S.book;bookRead();var x=$('q-svc');if(x)B.qsvc=x.value.trim();x=$('q-sum');if(x)B.qsum=x.value.trim();x=$('q-where');if(x)B.qwhere=x.value}
@@ -698,7 +729,7 @@ function quoteFind(){quoteRead();var B=S.book,er=$('b-err'),L=$('b-list');er.tex
    +'<div class="row" style="margin-top:10px"><button class="btn" type="button" data-act="qsend">Ask for prices</button></div>'}).catch(function(e){L.innerHTML='';er.textContent=why(e)})}
 function quoteSend(btn){var B=S.book,er=$('b-err');er.textContent='';var ids=[].filter.call(document.querySelectorAll('[data-qp]'),function(i){return i.checked}).map(function(i){return i.getAttribute('data-qp')});
  if(!ids.length||ids.length>3){er.textContent='Choose 1, 2 or 3 partners.';return}
- var v=vehList()[0],p={kind:B.kind,service:B.qsvc,summary:B.qsum||'',where:B.qwhere||'any',post:B.post,address:B.qwhere==='mobile'?B.address:'',partners:ids};if(v)p.vehicle_id=v.id;else p.reg=B.reg;
+ var v=vehList()[0],p={kind:B.kind,service:B.qsvc,summary:B.qsum||'',where:B.qwhere||'any',post:B.post,address:B.qwhere==='mobile'?B.address:'',loc:B.qwhere!=='shop'?MCpin.get('bq'):null,partners:ids};if(v)p.vehicle_id=v.id;else p.reg=B.reg;
  btn.disabled=true;btn.textContent='Sending…';
  call('biz_quote_request',{p_account:S.acct,p:p}).then(function(){toast('Sent to '+ids.length+' partner'+(ids.length>1?'s':'')+'. Their prices appear under Quotes below, and we email you as each one arrives.');B.qsvc='';B.qsum='';S.quotes=null;draw()},function(x){btn.disabled=false;btn.textContent='Ask for prices';er.textContent=why(x)})}
 var QST={open:['Waiting for prices','a'],booked:['Booked','g'],closed:['Withdrawn','r']};
@@ -792,7 +823,7 @@ document.addEventListener('change',function(e){var t=e.target;
 var vtm=0;document.addEventListener('input',function(e){var t=e.target;if(t.id!=='v-reg')return;clearTimeout(vtm);var r=nreg(t.value);if(r.length>=7&&r!==vlast)vtm=setTimeout(vfill,500)});
 document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.ptn')){e.preventDefault();e.target.click()}});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button,[data-ptn],[data-mot]');if(!t)return;var a=t.getAttribute('data-act'),id=t.getAttribute('data-id');
- if(t.hasAttribute('data-tab')){S.tab=t.getAttribute('data-tab');if(S.tab!=='book')S.book=null;draw();window.scrollTo(0,0);return}
+ if(t.hasAttribute('data-tab')){S.tab=t.getAttribute('data-tab');if(S.tab!=='book'){S.book=null;MCpin.clear()}draw();window.scrollTo(0,0);return}
  if(t.hasAttribute('data-jf')){S.jf=t.getAttribute('data-jf');draw();return}
  if(t.hasAttribute('data-sf')){S.sf=t.getAttribute('data-sf');staffDraw();return}
  if(t.hasAttribute('data-kind')){quoteRead();roadRead();S.book.kind=t.getAttribute('data-kind');S.book.partner=null;S.book.qacc=null;S.book.sel={};draw();return}
