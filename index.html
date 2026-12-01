@@ -9019,7 +9019,7 @@ window.MCdemo={on:function(){return DEMO?DEMO.key:''},all:function(){return !!DO
  stop:function(to){dStop();if(window.GGsetUser)window.GGsetUser(null);location.hash=to||'demo';if(window.GGrerender)window.GGrerender()},
  state:function(){return DEMO},save:dSave,tell:dTell,
  /* after the demo changes its own data (for example a sample customer accepts a price), ask the dashboard to read it again */
- refresh:function(){try{PQ.rows=null;PQ.at=0}catch(e){}try{pullBookings()}catch(e){}try{rspPull()}catch(e){}try{insPull()}catch(e){}try{PO.data=null;poDraw(true)}catch(e){}}};
+ refresh:function(){try{PQ.rows=null;PQ.at=0}catch(e){}try{pullBookings()}catch(e){}try{rspPull()}catch(e){}try{insPull()}catch(e){}try{PO.data=null;PO.asked=null;poDraw(true)}catch(e){}}};
 /* A login that has run out without the page noticing (the clock on the device is wrong, or the tab was left asleep) used
    to make things fail with "that did not work". Now, when our server says the login is no longer valid, the page renews
    it and sends the same request once more. Requests made while logged out, and the login requests themselves, are left alone. */
@@ -11142,11 +11142,11 @@ function poAcctCheck(say){PO.acctBusy=true;poDraw(true);return poAcctCall({actio
 (function(){var q=location.search||'';if(!/[?&]payouts=(back|again)/.test(q))return;try{window.history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
  var n=0,t=setInterval(function(){var u=window.GGuser;if(++n>40){clearInterval(t);return}if(!sb||!poShow(u))return;clearInterval(t);if(window.MCpt&&window.MCpt.on&&window.MCpt.on(u))window.MCpt.go('money','');PO.uid=u.sbid;poAcctCheck(true)},500)})();
 window.MCpoSb=function(){return PO.sb};
-function poLoad(u){if(PO.busy||!sb)return;PO.busy=true;var wk=PO.wk||weeks(1,false)[0];
+function poLoad(u){if(PO.busy||!sb)return;var wk=PO.wk||weeks(1,false)[0];if(PO.asked===wk)return;PO.busy=true;PO.asked=wk;
  Promise.all([ready.then(function(){return sb.rpc('my_week',{p_week:wk})}),PO.sb===undefined?sb.from('partners').select('self_billing').eq('id',u.sbid).maybeSingle():Promise.resolve(null)]).then(function(r){PO.busy=false;
-  if(r[0]&&!r[0].error&&r[0].data)PO.data=r[0].data;if(r[1]&&!r[1].error)PO.sb=r[1].data?r[1].data.self_billing:null;poDraw(true);if(PO.acct===undefined){PO.acct=null;poAcctPull()}},function(){PO.busy=false})}
+  if(r[0]&&!r[0].error&&r[0].data)PO.data=r[0].data;if(r[1])PO.sb=!r[1].error&&r[1].data?r[1].data.self_billing:null;poDraw(true);if(PO.acct===undefined){PO.acct=null;poAcctPull()}},function(){PO.busy=false;PO.asked=null})}
 function poShow(u){return u&&u.sbid&&u.role!=='customer'&&u.role!=='admin'&&u.role!=='dealer'}
-function poDraw(force){var u=window.GGuser;if(!poShow(u)||location.hash!=='#dashboard')return;if(PO.uid!==u.sbid)PO={wk:null,data:null,sb:undefined,busy:false,uid:u.sbid,acct:undefined};var b=$('dash-body');if(!b)return;var old=$('mc-pay');if(old&&!force&&b.contains(old))return;
+function poDraw(force){var u=window.GGuser;if(!poShow(u)||location.hash!=='#dashboard')return;if(PO.uid!==u.sbid)PO={wk:null,data:null,sb:undefined,busy:false,uid:u.sbid,acct:undefined,asked:null};var b=$('dash-body');if(!b)return;var old=$('mc-pay');if(old&&!force&&b.contains(old))return;
  if(!PO.data&&!PO.busy)poLoad(u);var d=document.createElement('div');d.innerHTML=poHtml(u);var c=d.firstChild;if(old&&b.contains(old))old.parentNode.replaceChild(c,old);else{var det=$('mc-mydet');if(det&&b.contains(det))b.insertBefore(c,det);else b.appendChild(c)}}
 /* the company, as the customer on a self-billing invoice (from the company details in Team and settings) */
 function coBill(){var c=window.MCco?MCco.get():{};if(!c.name)return '<p>Customer: The Motoring Central (company details to be added once registered)</p>';
@@ -11162,7 +11162,7 @@ function invHtml(u,D,inv){var L=D.lines||[],t=poSum(L),P=D.payout||{},vat=P.vat_
   h+='<p class="small">'+(vat?'The VAT shown on this invoice is your output tax due to HMRC. ':'')+'This invoice was raised by The Motoring Central under a self-billing agreement with the supplier. Please do not send us an invoice for these jobs.</p>'}
  else h+='<p class="small">'+(P.status==='paid'?'Paid on '+E(new Date(P.paid_at).toLocaleDateString('en-GB'))+(P.paid_ref?', reference '+E(P.paid_ref):'')+'.':'Not paid yet.')+' Our fee is shown on each job. Cancelled jobs are only paid where a call-out fee is due.</p>';
  return h}
-document.addEventListener('change',function(e){if(e.target&&e.target.id==='po-wk'){PO.wk=e.target.value;PO.data=null;poDraw(true)}});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='po-wk'){PO.wk=e.target.value;PO.data=null;PO.asked=null;poDraw(true)}});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#mc-pay button');if(!t||!sb)return;var u=window.GGuser;if(!poShow(u))return;
  if(t.dataset.poprint){var inv=t.dataset.poprint==='inv',D=PO.data;if(!D)return;printWin(inv?'Self-billing invoice':'Payout statement',PCSS,function(){return invHtml(u,D,inv)});return}
  var pa=t.dataset.poacct;if(pa){PO.acctMsg='';
