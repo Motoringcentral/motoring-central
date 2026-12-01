@@ -531,6 +531,30 @@ This file has three parts:
 
 # PART 2: THE CURRENT HANDOVER
 
+## DONE 1 Dec 2026 (evening, cloud session): partner sign-up and driving instructors
+Owner, after the instructor video would not play on his iPhone: "the video needs to play once we have collected the
+partner's email and they have verified it; the same for every partner"; "take name, phone number, email and password to
+start with, then all these will be auto populated on other forms"; "a VRM look up for instructor, we will collect vehicle
+details, send MOT reminders and tax reminder; instructors can be a customer also for our other partners".
+- Step 1 of every partner sign-up (all partner pages and recovery) now asks for name, phone, email and password. The
+  name and phone are saved on the partner row straight away, fill the application form (MCprefill), and show on the
+  Staff page under "Started, not finished" with a Call them button.
+- Welcome step video: a fresh player (window.MCwv) starts by itself with the sound off and a yellow "Tap for sound"
+  button, once the signed-in (verified) partner reaches the welcome step. Instructors, recovery, EV charging, dealers,
+  and MOT stations (mot-station.mp4; the MOT form's own copy is hidden then). No video yet: mechanics, garages, auto
+  electricians, valeters, body shops, tyre fitters (they go straight to the application). OWNER TO DECIDE: make videos.
+- EMAIL VERIFICATION: the flow already waits for it, but Supabase > Authentication > "Confirm email" is still OFF on
+  this project (it was planned for launch day), so on the preview accounts are confirmed at once. OWNER: turn it on.
+- Instructors: the application asks for the tuition car's registration (Search fills it from the DVLA; required) and
+  saves it as details.tcar. Migration 20261201f (ALREADY APPLIED): a trigger keeps an MOT and vehicle tax reminder for
+  that car on the instructor's email (moves to a new car when the registration changes); every instructor also has a
+  customer profile (the two existing ones got one). Dashboard card "Your tuition car" (change car; dates re-read from
+  the DVLA once a day) and "Book for yourself", which opens the customer side on the same login (My account, My garage
+  with the car added, booking any service); a bar at the top goes "Back to my instructor dashboard". Remembered on reload.
+- Tested in a browser (instructor sign-up step 1 and prefill, the welcome video on an emulated iPhone for instructor,
+  recovery and MOT station, the car look-up, the card and the bar) and in the database (rolled back). NOT tested with a
+  real login: the switch between the two sides.
+
 ## OWNER DECIDED 1 Dec 2026: every price shown to a customer includes the booking fee
 Owner: "all booking fee needs to be included in price shown to customer". Done on index.html: valeter list
 (£88.99 including booking fee), alloy repairers (price for the wheels chosen, fee in), bodywork "from" prices, garage

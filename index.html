@@ -1898,7 +1898,8 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec'],LA
 <p class="note" id="in-geo" role="status" style="margin:4px 0 0"></p>
 <fieldset><legend>What you teach</legend><div class="checks"><label class="chk"><input type="checkbox" id="in-tm" checked><span>Manual</span></label><label class="chk"><input type="checkbox" id="in-ta"><span>Automatic</span></label></div>
 <div class="two"><div><label class="f" for="in-rm">Manual: price per hour (&pound;)</label><input type="number" id="in-rm" min="0" max="200" step="0.5" value="38"></div><div><label class="f" for="in-ra">Automatic: price per hour (&pound;)</label><input type="number" id="in-ra" min="0" max="200" step="0.5" value="40"></div></div>
-<label class="f" for="in-car">Your tuition car (for example Ford Fiesta, dual controls)</label><input type="text" id="in-car" maxlength="60"></fieldset>
+<label class="f" for="in-creg">Your tuition car: registration</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input type="text" id="in-creg" class="vrm" maxlength="10" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="btn sky" id="in-cgo">Search</button></div><p class="note" id="in-cnote" role="status" style="margin:4px 0 0">We fill in the car from the DVLA and email you before its MOT and vehicle tax are due.</p>
+<label class="f" for="in-car">Your tuition car, as learners see it</label><input type="text" id="in-car" maxlength="60" placeholder="e.g. White Ford Fiesta, dual controls"></fieldset>
 <fieldset><legend>About you</legend><label class="f" for="in-gender" style="margin-top:0">Learners can ask for a male or a female instructor. You, or your school&rsquo;s instructors, are:</label><select id="in-gender"><option value="">Choose</option><option value="male">Male</option><option value="female">Female</option><option value="both">Both: we are a driving school with male and female instructors</option><option value="none">I would rather not say (you will not appear when a learner asks for one or the other)</option></select></fieldset>
 <fieldset><legend>Block bookings</legend><p class="note" style="margin:0 0 6px">Learners can pay for a block of hours up front. Set the discount you give, or 0 for none. You can add intensive courses and change everything later in your dashboard.</p>
 <div class="two"><div><label class="f" for="in-b10" style="margin-top:0">10 hours: discount (%)</label><input type="number" id="in-b10" min="0" max="50" step="1" value="5"></div><div><label class="f" for="in-b20" style="margin-top:0">20 hours: discount (%)</label><input type="number" id="in-b20" min="0" max="50" step="1" value="10"></div></div></fieldset>
@@ -3564,6 +3565,19 @@ window.MCinGeo=null;
 function geo(){var v=$('in-post').value.toUpperCase().replace(/[^A-Z0-9]/g,''),n=$('in-geo');window.MCinGeo=null;if(!/^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$/.test(v)){n.textContent='';return Promise.resolve(null)}
  return fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(v)).then(function(r){return r.ok?r.json():null}).then(function(j){var g=j&&j.result;if(!g){n.textContent='We could not find that postcode. Check it and try again.';return null}window.MCinGeo={lat:g.latitude,lng:g.longitude,pc:v};n.textContent='Found: '+(g.admin_district||g.postcode)+'.';return window.MCinGeo},function(){return null})}
 $('in-post').addEventListener('change',geo);
+/* the tuition car from its registration (owner, 1 Dec 2026): saved as details.tcar, and the database starts its MOT and
+   vehicle tax reminders for the instructor */
+window.MCincar=null;
+window.MCcarLook=function(reg,note){var M=window.MCvrm,r=String(reg||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(r.length<2){note.textContent='Enter the registration.';return Promise.resolve(null)}
+ if(!M||!M.ready){note.textContent='We could not check that registration just now. Try again in a moment.';return Promise.resolve(null)}
+ note.textContent='Checking with the DVLA…';return M.ready(r,{basic:true}).then(function(st){var o=st==='live'?M.lookup(r):null;
+  if(!o||!o.make){note.textContent=st==='none'?'The DVLA has no vehicle with that registration. Check it and try again.':'We could not check that registration just now. Try again in a moment.';return null}
+  var d=function(x){return x?new Date(String(x).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''};
+  var c={reg:r.length>4?r.slice(0,-3)+' '+r.slice(-3):r,make:o.make||'',model:o.model||'',col:o.col||o.colour||'',fuel:o.fuel||'',year:o.year||'',mot:o.mot||'',taxDue:o.taxDue||'',checked:new Date().toISOString().slice(0,10)};
+  note.textContent='Found: '+[c.col,c.make,c.model].filter(Boolean).join(' ')+(c.fuel?', '+c.fuel.toLowerCase():'')+'. '+(c.mot?'MOT due '+d(c.mot)+'. ':'')+(c.taxDue?'Tax due '+d(c.taxDue)+'. ':'')+'We will email you before each is due.';return c},function(){note.textContent='We could not check that registration just now. Try again in a moment.';return null})};
+function inCar(){var n=$('in-cnote');window.MCcarLook($('in-creg').value,n).then(function(c){window.MCincar=c;if(c){var x=$('in-car');if(!x.value||x.getAttribute('data-auto'))x.value=[c.col,c.make,c.model].filter(Boolean).join(' ')+', dual controls';x.setAttribute('data-auto','1')}})}
+$('in-cgo').addEventListener('click',inCar);$('in-creg').addEventListener('change',function(){if(!window.MCincar||window.MCincar.reg.replace(/\s/g,'')!==this.value.toUpperCase().replace(/[^A-Z0-9]/g,''))inCar()});
+$('in-car').addEventListener('input',function(){this.removeAttribute('data-auto')});
 $('in-form').addEventListener('submit',function(e){e.preventDefault();
 var co=$('in-co').value.trim(),n=$('in-name').value.trim(),t=$('in-tel').value.replace(/\D/g,''),m=$('in-mail').value.trim(),pc=$('in-post').value.toUpperCase().replace(/[^A-Z0-9]/g,''),tm=$('in-tm').checked,ta=$('in-ta').checked,msg='';
 if(!co)msg='Enter your name or your driving school\u2019s name.';
@@ -3577,6 +3591,7 @@ else if(tm&&!(+$('in-rm').value>0))msg='Enter your manual price per hour.';
 else if(ta&&!(+$('in-ra').value>0))msg='Enter your automatic price per hour.';
 else if(!$('in-gender').value)msg='Choose male, female, both or rather not say under About you.';
 else if($('in-adi').value.replace(/\D/g,'').length<4)msg='Enter your ADI or trainee licence number.';
+else if(!window.MCincar)msg='Enter your tuition car\u2019s registration and press Search, so we can fill in the car and set up its MOT and tax reminders.';
 else if(!$('in-ins').checked)msg='Please confirm your badge, car and insurance.';
 else if(!$('in-chk').checked)msg='Please agree to the checks and terms.';
 $('in-err').textContent=msg;if(msg){if(!window.MCinGeo)geo();return}
@@ -4310,7 +4325,7 @@ var FORMS=[
 {form:'va-form',ok:'va-ok',err:'va-err',pass:'va-pass',mail:'va-mail',role:'valet',p:'va',get:function(){var vm=[].map.call(document.querySelectorAll('#va-modes input:checked'),function(x){return x.value}),mo=vm.some(function(x){return /^Mobile/.test(x)}),pr=vm.some(function(x){return /premises/.test(x)});return{sub:mo&&pr?'mobile and own premises':pr?'own premises':'mobile',name:$('va-co').value.trim(),phone:$('va-tel').value.trim(),town:$('va-post').value.trim(),radius:parseInt($('va-rad').value,10)||10,rates:{p:[0,1,2,3].map(function(k){return +$('va-p'+k).value})}}}},
 {form:'in-form',ok:'in-ok',err:'in-err',pass:'in-pass',mail:'in-mail',role:'instructor',p:'in',docNames:['ADI badge','Instructor insurance'],get:function(){var tr=[];if($('in-tm').checked)tr.push('manual');if($('in-ta').checked)tr.push('auto');var G=window.MCinGeo||{},bl=[];[[10,'in-b10'],[20,'in-b20']].forEach(function(x){var v=+$(x[1]).value;if(v>=0)bl.push({h:x[0],pct:Math.min(50,v||0)})});
  return{name:$('in-co').value.trim(),contact:$('in-name').value.trim(),phone:$('in-tel').value.trim(),town:$('in-post').value.trim().toUpperCase(),post:$('in-post').value.trim().toUpperCase(),radius:+$('in-rad').value||10,rates:{manual:tr.indexOf('manual')>-1?+$('in-rm').value||0:0,auto:tr.indexOf('auto')>-1?+$('in-ra').value||0:0},
-  inst:{trans:tr,gender:$('in-gender').value,badge:$('in-badge').value,adi:$('in-adi').value.replace(/[^0-9A-Za-z]/g,''),car:$('in-car').value.trim(),lens:[60,90,120],blocks:bl,intensive:[],week:[null,['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['09:00','14:00']],gap:15,notice:24,on:true,lat:G.lat,lng:G.lng}}}},
+  tcar:window.MCincar||undefined,inst:{trans:tr,gender:$('in-gender').value,badge:$('in-badge').value,adi:$('in-adi').value.replace(/[^0-9A-Za-z]/g,''),car:$('in-car').value.trim()||(window.MCincar?[window.MCincar.col,window.MCincar.make,window.MCincar.model].filter(Boolean).join(' '):''),lens:[60,90,120],blocks:bl,intensive:[],week:[null,['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['08:00','18:00'],['09:00','14:00']],gap:15,notice:24,on:true,lat:G.lat,lng:G.lng}}}},
 {form:'dl-form',ok:'dl-ok',err:'dl-err',pass:'dl-pass',mail:'dl-mail',role:'dealer',p:'dl',get:function(){return{name:$('dl-co').value.trim(),phone:$('dl-tel').value.trim(),town:$('dl-town').value.trim(),plan:DPLANSEL()}}}];
 function readData(f){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){res(null)};r.readAsDataURL(f)})}
 window.GGusers=USERS;
@@ -9073,11 +9088,44 @@ ready.then(function(){return sb.auth.getSession()}).then(function(r){
   var bad=/error_code=|error=/.test(land),conf=/type=signup/.test(land);
   if(bad){toast(/otp_expired/.test(land)?'That email link has run out or was already used. Log in, or create your account again.':'That email link did not work. Please try again.',true);if(/error/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
   var s=r&&r.data&&r.data.session;if(!s||window.GGuser)return;
-  return ((s.user.user_metadata||{}).kind==='partner'?loadPartner(s.user):load(s.user)).then(function(u){if(!u||window.GGuser||!window.GGsetUser)return;cur=u;window.GGsetUser(u);markStaff(u,s.user.id,false);
+  var md0=s.user.user_metadata||{},asC=false;try{asC=md0.kind==='partner'&&md0.role==='instructor'&&sessionStorage.getItem('mc_mode')==='customer'}catch(e){}
+  return (md0.kind==='partner'&&!asC?loadPartner(s.user):load(s.user).then(function(u){if(u&&asC)u.asInstructor=true;return u})).then(function(u){if(!u||window.GGuser||!window.GGsetUser)return;cur=u;window.GGsetUser(u);markStaff(u,s.user.id,false);
    if(conf)toast('Your email is confirmed and you are logged in.');
    var want=(String(window.MCland||land).match(/^#(dashboard|account|admin|messages)$/)||[])[0];window.MCland='';if(want&&location.hash!==want){location.hash=want;return}
    if(location.hash==='#account'&&window.GGaccount)window.GGaccount();if(location.hash==='#dashboard'&&window.GGdash)window.GGdash();if(window.GGrerender)window.GGrerender()})}).catch(function(){});
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#logout');if(b&&sb&&window.GGuser&&window.GGuser.sbid){cur=null;sb.auth.signOut().catch(function(){})}},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#logout');if(b&&sb&&window.GGuser&&window.GGuser.sbid){cur=null;try{sessionStorage.removeItem('mc_mode')}catch(x){}sb.auth.signOut().catch(function(){})}},true);
+/* driving instructors are customers too (owner, 1 Dec 2026): one login, two sides. "Book for yourself" opens the customer
+   side (My account, My garage, booking any service); "Back to my instructor dashboard" returns. The same person, so the
+   database ties their own bookings to them as a customer and their lessons to them as an instructor. */
+function sideSwitch(toCust){return ready.then(function(){return sb.auth.getSession()}).then(function(r){var s=r&&r.data&&r.data.session;if(!s)throw{};
+  return toCust?load(s.user).then(function(u){u.asInstructor=true;return u}):loadPartner(s.user)}).then(function(u){if(!u)throw{};
+  try{if(toCust)sessionStorage.setItem('mc_mode','customer');else sessionStorage.removeItem('mc_mode')}catch(e){}
+  cur=u;window.GGsetUser(u);location.hash=toCust?'account':'dashboard';
+  if(toCust&&u.asInstructor&&window.MCtcar&&window.MCtcar.reg&&window.MCgarageKeep)setTimeout(function(){window.MCgarageKeep(window.MCtcar.reg)},800);
+  toast(toCust?'You are booking for yourself now. Your instructor dashboard is one tap away at the top.':'Back to your instructor dashboard.');return u})
+  .catch(function(){toast('That did not work. Log out and in again, then try once more.',true)})}
+window.MCside=sideSwitch;
+(function(){
+ function E2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function dd(x){return x?new Date(String(x).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}
+ /* the instructor's dashboard: their tuition car and the switch */
+ function card(u){var c=u.tcar||null;window.MCtcar=c;
+  return '<div class="card" id="mc-tcar"><h2>Your tuition car</h2>'+(c?'<p style="margin:0 0 4px"><b>'+E2(c.reg)+'</b> '+E2([c.col,c.make,c.model].filter(Boolean).join(' '))+(c.fuel?', '+E2(String(c.fuel).toLowerCase()):'')+'</p><p class="note" style="margin:0 0 8px">'+(c.mot?'MOT due '+E2(dd(c.mot))+'. ':'')+(c.taxDue?'Vehicle tax due '+E2(dd(c.taxDue))+'. ':'')+'We email you before each is due, and check the dates with the DVLA each day you log in.</p>':'<p class="note" style="margin:0 0 8px">Add your tuition car and we will email you before its MOT and vehicle tax are due.</p>')
+   +'<div class="row" style="gap:6px;flex-wrap:nowrap"><input type="text" id="tc-reg" class="vrm" maxlength="10" placeholder="Registration" style="flex:1;min-width:0"><button type="button" class="btn sm" id="tc-go">'+(c?'Change car':'Add car')+'</button></div><p class="note" id="tc-note" role="status" style="margin:4px 0 0"></p>'
+   +'<h3 style="margin:14px 0 4px">Book for yourself</h3><p class="note" style="margin:0 0 8px">Your login works as a customer too: book an MOT, a service, a valet, tyres or repairs for your own car with our other partners, and keep it in My garage.</p><button type="button" class="btn sky" data-side="cust">Book for yourself</button></div>'}
+ function place(){var u=window.GGuser,b=document.getElementById('dash-body');
+  if(u&&u.role==='instructor'&&u.sbid&&u.status!=='started'&&location.hash==='#dashboard'&&b&&b.firstChild&&!document.getElementById('mc-tcar')){b.insertAdjacentHTML('afterbegin',card(u));fresh(u)}
+  var bar=document.getElementById('mc-sidebar');
+  if(u&&u.asInstructor){if(!bar){document.body.insertAdjacentHTML('afterbegin','<div id="mc-sidebar" style="position:sticky;top:0;z-index:60;background:#0B1C35;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.95rem"><span>You are booking for yourself.</span><button type="button" class="btn sm" data-side="inst">Back to my instructor dashboard</button></div>')}}
+  else if(bar)bar.remove()}
+ /* once a day: read the car's MOT and tax dates again; a change is saved and the reminder follows it */
+ function fresh(u){var c=u.tcar;if(!c||!c.reg||!window.MCcarLook)return;if(c.checked&&(Date.now()-Date.parse(c.checked))<20*36e5)return;
+  window.MCcarLook(c.reg,{set textContent(v){}}).then(function(n){if(!n||window.GGuser!==u)return;n.checked=new Date().toISOString().slice(0,10);if(n.mot!==c.mot||n.taxDue!==c.taxDue||!c.checked){u.tcar=Object.assign({},c,{mot:n.mot,taxDue:n.taxDue,checked:n.checked});var o=document.getElementById('mc-tcar');if(o)o.outerHTML=card(u)}})}
+ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-side],#tc-go');if(!t)return;
+  if(t.id==='tc-go'){var u=window.GGuser,n=document.getElementById('tc-note');if(!u||u.role!=='instructor')return;t.disabled=true;
+   window.MCcarLook(document.getElementById('tc-reg').value,n).then(function(c){t.disabled=false;if(!c)return;u.tcar=c;var o=document.getElementById('mc-tcar');if(o){o.outerHTML=card(u);var n2=document.getElementById('tc-note');if(n2)n2.textContent='Saved. MOT and tax reminders are set up for '+c.reg+'.'}},function(){t.disabled=false});return}
+  t.disabled=true;sideSwitch(t.getAttribute('data-side')==='cust').then(function(){t.disabled=false})});
+ setInterval(function(){try{place()}catch(e){}},800)})();
 /* ---------- approved partners appear in the booking lists ---------- */
 var DIR=[];
 function low(s){return String(s||'').trim().toLowerCase()}
