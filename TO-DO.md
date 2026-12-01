@@ -577,8 +577,7 @@ setting (£0).
   sample account: recovery, EV charging, accepting a quote, a new request with prices arriving.
 - NOT YET SEEN with a real login on the preview (needs the owner, signed in on test accoutn, ideally with a partner
   login to send a price). The balance on test accoutn is £25.01: top it up first.
-- pitch/The-Motoring-Central-Business-Accounts.pdf still says "Full valets, alloy wheel repairs and MOTs" under "What
-  you can book today": update it when the owner has answered the other pitch questions.
+- pitch/The-Motoring-Central-Business-Accounts.pdf: DONE 1 Dec, lists every service and has a screenshot of the account.
 - Not on business accounts: driving lessons and vehicle delivery (dealer service). Ask the owner if fleets want driver
   training booked from the account.
 
@@ -634,8 +633,9 @@ so only VIMS CARS shows. Detail: PART 1, section D, the "Dealer features" item.
 Done this evening on the iPad (detail in PART 1, sections A and D):
 1. Outreach emails drafted for dealers and MOT stations: Claude document "The Motoring Central: partner outreach
    emails (drafts)". NOTHING SENT.
-2. Business account selling pitch: pitch/The-Motoring-Central-Business-Accounts.pdf (node business-accounts.js). It
-   has no screenshot of the account yet: add one from the PC (business.html?demo=1 works and is the sample account).
+2. Business account selling pitch: pitch/The-Motoring-Central-Business-Accounts.pdf (node business-accounts.js).
+   DONE 1 Dec: screenshot of the sample account on page 1 (pitch/img/business-c.jpg), and every service now listed
+   ("What you can book today", the price table, the demo). Still 4 pages. The owner's other pitch answers still wait.
 3. OWNER DECIDED: £0 booking fee on business account jobs ("we will earn on % of jobs"). Database setting, page,
    sample account and pitch all say so (migration 20261130u ALREADY APPLIED). Seen live in the sample account.
 4. Dealer tests with the owner signed in (TEST Trial Motors Gravesend, Stripe test card): yearly plan paid for real
@@ -658,7 +658,10 @@ Waiting on the owner:
 Next jobs:
 - The two dealer tests left, owner signed in: a trade listing over the 5 free ones (is the fee charged?), and a job
   advert posted and paid for, then applied to with a real CV file.
-- Check the other repeated ids in index.html (listed under "Dealer features" in section D).
+- DONE 1 Dec (cloud session): the other repeated ids in index.html. All either/or (only one drawn at a time: rs-doc*,
+  rs-exp*, rs-idtype, rs-err, rs-go, pm-ta, pm-err, iv-err, iv-why, mc-rsp; mc-pay is a staff card and a partner card,
+  never on one screen) except st-err: the staff login form's error line (always on the page) and the dealer stock
+  form's. The stock form's is now stk-err, so its messages can never land in the hidden staff line.
 - Not checked in a browser tonight: a full business valet price coming back from the server with a £0 fee (the
   setting is saved and the server reads 0; the database connection dropped during the end-to-end check).
 On hold: repairs pricing and the repair subscription, until John at Euro Car Parts replies.

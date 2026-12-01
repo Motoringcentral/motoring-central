@@ -6,7 +6,7 @@ const p1=`<section class="page c2"><div class="cover">
  <div class="brand"><div class="lg">${K.LOGO}</div><div><b>The Motoring Central</b><small>Buy. Fix. Clean. Rescue.</small></div></div>
  <p class="kick">A proposal for businesses with vans and cars</p>
  <h1>One account for every van.<br><em>Wherever the work takes it.</em></h1>
- <p class="lead">Book and pay for MOTs, valets and alloy wheel repairs for your whole fleet from one business account. Your drivers book, you set the limits, and you get one statement a month.</p></div>
+ <p class="lead">Book and pay for MOTs, servicing and repairs, valets, tyres, bodywork, recovery and more for your whole fleet from one business account. Your drivers book, you set the limits, and you get one statement a month.</p></div>
  <div class="stats"><div class="stat"><b>1 account</b><span>for every vehicle, every driver and every partner on our network</span></div><div class="stat"><b>£0</b><span>to open, £0 a month and no booking fee. You pay the price of the job</span></div><div class="stat"><b>You set the limits</b><span>who can book, which vehicles, and how much each person can spend</span></div></div>
  <div class="two"><div><p class="kick">Who we are</p><h2>One place for everything a vehicle needs</h2>
  <p>The Motoring Central is a new UK website where drivers and businesses book checked local motor traders in one place: MOT stations, valeters, alloy wheel and bodywork repairers, recovery firms and more.</p>
@@ -14,7 +14,7 @@ const p1=`<section class="page c2"><div class="cover">
  <div><p class="kick">Why a business account</p><h2>Built for firms, not one driver</h2>
  <p>A plumber with three vans and a courier firm with sixty have the same problem: vehicles in different places, drivers who need things booked, and an office that has to keep track of the money.</p>
  <p>The business account puts all of it in one place, with the controls a business needs and a record of who booked what.</p></div></div>
- <div class="card sky" style="margin-top:5mm"><h3>An account that travels with your vans</h3><p>A garage account works at that garage. Ours works with every partner on our network. We are starting in London and Kent and adding partners area by area, with the aim of covering the whole of the UK. As the network grows, the same account, the same login and the same statement work wherever your vehicle is that day.</p></div>
+ <div class="two" style="margin-top:5mm;align-items:start"><div class="card sky"><h3>An account that travels with your vans</h3><p>A garage account works at that garage. Ours works with every partner on our network. We are starting in London and Kent and adding partners area by area, with the aim of covering the whole of the UK. As the network grows, the same account, the same login and the same statement work wherever your vehicle is that day.</p></div><div>${K.shot('business-c','The account on our preview site, with a sample firm: balance, a booking to approve, MOT and tax reminders.')}</div></div>
  ${K.foot(F,1,T)}</section>`;
 const row=(a,b,c)=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`;
 const p2=`<section class="page t4">${K.head(tag)}
@@ -30,7 +30,7 @@ const p2=`<section class="page t4">${K.head(tag)}
  ${row('Paperwork','A statement from each supplier','One statement a month for every job: registration, date, partner and your PO number')}
  ${row('If a phone is lost or a driver leaves','Phone the garage and ask them to stop','Pause all new bookings in one tap. We also pause the account and tell you if bookings look unusual')}</table>
  <div class="two" style="margin-top:2mm"><div class="card yel"><h3>No credit, on purpose</h3><p>You pay before the work, from a balance you control. There is no credit application, no credit limit to manage and no bill at the end of the month that nobody expected.</p></div>
- <div class="card"><h3>What you can book today</h3><p>Full valets, alloy wheel repairs and MOTs. More services will be added to the account as they open on the site. Many firms will use us alongside the garage that does their repairs.</p></div></div>
+ <div class="card"><h3>What you can book today</h3><p>Everything on the site: MOTs, repairs, servicing, valets, alloys, bodywork, tyres, auto electrics, recovery and EV charging. Repairs are quoted first.</p></div></div>
  <div class="card navy" style="margin-top:4mm"><h3>Every pound is on record</h3><p>Every booking, top up, team change and setting change is logged with who did it. The money record can only be added to, never changed, and it is checked for tampering.</p></div>
  ${K.foot(F,2,T)}</section>`;
 const card=(h,p)=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`;
@@ -51,7 +51,8 @@ const p3=`<section class="page t1">${K.head(tag)}
  <tr><td>Opening the account</td><td class="n">£0</td></tr><tr><td>Monthly fee</td><td class="n">£0</td></tr>
  <tr><td>Extra logins for your team</td><td class="n">£0</td></tr>
  <tr class="hl"><td>Booking fee</td><td class="n">£0</td></tr>
- <tr><td>Valets and alloy repairs</td><td class="n">The partner's price</td></tr>
+ <tr><td>Valets, recovery and more</td><td class="n">The partner's price</td></tr>
+ <tr><td>Repairs and bodywork</td><td class="n">Their fixed quote</td></tr>
  <tr><td>MOT</td><td class="n">Official maximum fee</td></tr></table>
  <p class="note">You pay the partner's own price, shown before you book, with nothing added on top. MOTs are charged at the official maximum fee for the class of vehicle. Prices include VAT where it applies. MOT test fees are outside the scope of VAT.</p></div>
  <div><p class="kick">How the money works</p><h2>Set aside, then taken</h2>
@@ -67,11 +68,11 @@ const p4=`<section class="page t3">${K.head(tag)}
  <div class="step"><p><b>We check the business,</b> usually within one working day. While you wait you can add your vehicles and invite your team.</p></div>
  <div class="step"><p><b>Add your vehicles.</b> Type each registration or paste a list. This is your fleet list.</p></div>
  <div class="step"><p><b>Invite your team.</b> Each person gets their own login and the role and limit you choose.</p></div>
- <div class="step"><p><b>Top up your balance or save a company card, then book.</b> Choose the vehicle, the service and the postcode. You see the partners that cover it, their prices and their free times.</p></div>
+ <div class="step"><p><b>Top up your balance or save a company card, then book.</b> Choose the vehicle, the service and the postcode. You see the partners, their prices, or their quotes.</p></div>
  <div class="step"><p><b>The job is done</b> at your yard or at the partner's premises. You can add your PO number and a note for the partner.</p></div>
  <div class="step"><p><b>Your statement</b> lists every job for the month, ready for your accounts.</p></div></div>
  <div class="two"><div><p class="kick">Try it first</p><h2>A sample account you can use now</h2>
- <p>Our demo runs the real account on a made-up firm with 4 vehicles and a team of 4. Book a valet, approve a driver's booking, top up and read the statement. Nothing is saved or charged.</p>
+ <p>Our demo runs the real account on a made-up firm. Book a valet, accept a repair quote, approve a booking and read the statement. Nothing is saved or charged.</p>
  <p><b>preview.motoringcentral.co.uk/business.html?demo=1</b></p>
  <p class="kick" style="margin-top:4mm">What you need to apply</p><ul class="tick"><li>Your business name and address</li><li>Your company number, if you are a limited company</li><li>The registrations of your vehicles</li></ul></div>
  <div class="qa"><p class="kick">Common questions</p>
@@ -82,7 +83,7 @@ const p4=`<section class="page t3">${K.head(tag)}
 </div></div>
  <div class="contact"><div><h2>Open a business account</h2><p>Scan the code or go to <b>preview.motoringcentral.co.uk</b> and choose Business accounts.</p>
  <p>Call <b>020 4542 3325</b> &nbsp;·&nbsp; WhatsApp <b>07364 144974</b></p><p>Monday to Friday 8am to 6pm, Saturday 9am to 1pm</p><p>Email <b>hello@motoringcentral.co.uk</b></p></div><div class="qr">${K.qr(URL)}</div></div>
- ${K.foot('Prices and terms are correct at 30 November 2026 and may change.',4,T)}</section>`;
+ ${K.foot('Prices and terms are correct at 1 December 2026 and may change.',4,T)}</section>`;
 return K.doc('The Motoring Central: business accounts',[p1,p2,p3,p4])};
 if(require.main===module)(async()=>{const fs=require('fs');const {chromium}=require('playwright');const K=require('./build.js');
  const html=module.exports(K);fs.writeFileSync(__dirname+'/business-accounts.html',html);

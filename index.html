@@ -4907,7 +4907,7 @@ s+='<div class="swapbox" id="tp-box"><h3 class="sh" style="margin-top:0">Move to
 +'<p class="note">You paid '+gbp0(c)+' plus '+gbp0(p)+' preparation. '+(fl2>0?'Free: uses 1 of your '+fl2+' free trade listings this month.':'Listing fee &pound;9.99 + VAT, paid by card.')+'</p>'
 +'<label class="swapack" for="tp-ack"><input type="checkbox" id="tp-ack"><span>I confirm this vehicle is sold as seen to the trade, with no warranty, and I have listed every fault I know about.</span></label>'
 +'<p class="note err" id="tp-err" role="alert"></p><div class="dtools"><button class="btn sm swapgo" type="button" data-stgo>Move to trade now</button><button class="btn sm ghost" type="button" data-stcancel>Cancel</button></div></div>'}
-s+='<p class="note err" id="st-err" role="alert"></p><div class="dtools"><button class="btn sm" type="button" data-ssave>'+(isNew?'Add to stock':'Save changes')+'</button>';
+s+='<p class="note err" id="stk-err" role="alert"></p><div class="dtools"><button class="btn sm" type="button" data-ssave>'+(isNew?'Add to stock':'Save changes')+'</button>';
 if(!isNew&&!e.trade)s+='<button class="btn sm" type="button" data-sinv>'+(e.inv?'Open invoice '+esc(e.inv):e.status==='sold'?'Create invoice':'Take a deposit or sell (invoice)')+'</button>';
 if(!isNew&&e.status!=='sold'&&!e.trade)s+=e.ad?'<button class="btn sm ghost" type="button" data-sview>View advert</button>':'<button class="btn sm ghost" type="button" data-sadv>Advertise on Motoring Central</button>';
 if(!isNew&&e.status==='sold'&&e.ad)s+='<button class="btn sm ghost" type="button" data-sview>View advert (shows Sold)</button><button class="btn sm ghost" type="button" data-sdown>Take advert down</button>';
@@ -4920,7 +4920,7 @@ c.make=v.make;c.model=v.model;c.variant=v.variant;c.year=+v.year;c.price=+v.pric
 function dropAd(v){if(!v.ad)return;var a=apiFor(v.ad.k);if(a)a.act(v.ad.id,'remove');v.ad=null;if(window.GGbanner)window.GGbanner()}
 function saveSt(u,keep){readSt(u);var e=u.sedit,err='';
 if(!e.make||!e.model)err='Enter the make and model.';else if(!(e.cost>0))err='Enter what you paid for the vehicle.';else if(!(e.price>0))err='Enter the retail price.';else if(!e.inDate)err='Enter the date you bought it.';
-if(err){$('st-err').textContent=err;return false}
+if(err){$('stk-err').textContent=err;return false}
 var isNew=!e.id,o;if(isNew){if(e.fromTrade&&window.GGtradeApi){window.GGtradeApi.withdraw(e.fromTrade);delete e.fromTrade}e.id=stSeq++;o=e;u.stock.push(e)}else{o=stById(u,e.id);Object.keys(e).forEach(function(x){o[x]=e[x]})}
 if(o.ad)syncAd(o);
 if(keep)u.sedit=JSON.parse(JSON.stringify(o));else{u.sedit=null;u.smsg=(isNew?'Added ':'Saved ')+(o.reg||o.make+' '+o.model)+(isNew?' to your stock book':'')+'.'+(o.ad||o.status==='sold'?'':' It is not on the website yet. To advertise it, open it and press "Advertise on Motoring Central".');window.GGdash()}
@@ -4980,21 +4980,21 @@ w.trade={id:x.id};w.status='trade';w.tradeNote=tf;u.tpanel=false;u.tpf='';u.tpp=
 u.smsg='Moved to trade'+(hadAd?': the retail advert has been taken down':'')+'. '+(w.reg||w.make+' '+w.model)+' is now live to trade buyers'+(x.fee==='free'?', using one of your free listings.':'. Listing fee \u00A39.99 + VAT paid.');if(window.GGbanner)window.GGbanner();rd();focusCard('st-card')};
 if(window.GGtradeApi.freeLeft(u)<=0&&window.GGpay){window.GGpay({vat:1,amount:9.99,desc:'Trade listing: '+u.sedit.year+' '+u.sedit.make+' '+u.sedit.model,sub:'One-off listing fee. Your 5 free monthly listings are used.',onPaid:function(ref){window.MCtradePayRef=ref||'';goT()}});return}
 goT();return}
-if(a.sretail!=null){if(u.status!=='approved'){$('st-err').textContent='You can advertise once your documents have been verified.';return}if(!saveSt(u,true))return;v=stById(u,u.sedit.id);
+if(a.sretail!=null){if(u.status!=='approved'){$('stk-err').textContent='You can advertise once your documents have been verified.';return}if(!saveSt(u,true))return;v=stById(u,u.sedit.id);
 u.rnote=v.trade&&window.GGtradeApi?window.GGtradeApi.withdraw(v.trade.id):0;v.trade=null;v.tradeNote='';v.status='sale';u.sedit=JSON.parse(JSON.stringify(v));a.sadv=''}
-if(a.padd!=null){var d=$('pp-d').value.trim(),am=+$('pp-a').value;readSt(u);if(!d||!(am>0)){$('st-err').textContent='Enter what the cost was for and the amount.';return}u.sedit.prep.push({d:d,a:am});syncPrep(u);rd();$('pp-d').focus();return}
+if(a.padd!=null){var d=$('pp-d').value.trim(),am=+$('pp-a').value;readSt(u);if(!d||!(am>0)){$('stk-err').textContent='Enter what the cost was for and the amount.';return}u.sedit.prep.push({d:d,a:am});syncPrep(u);rd();$('pp-d').focus();return}
 if(a.pdel!=null){readSt(u);u.sedit.prep.splice(+a.pdel,1);syncPrep(u);rd();return}
 if(a.ssave!=null){saveSt(u,false);return}
-if(a.sadv!=null){if(u.status!=='approved'){$('st-err').textContent='You can advertise once your documents have been verified.';return}if(!saveSt(u,true))return;v=stById(u,u.sedit.id);
+if(a.sadv!=null){if(u.status!=='approved'){$('stk-err').textContent='You can advertise once your documents have been verified.';return}if(!saveSt(u,true))return;v=stById(u,u.sedit.id);
 var k=v.kind==='Van'?'vans':'cars',api=apiFor(k),reg0=String(v.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-if(window.MChist&&reg0.length<2){$('st-err').textContent='Enter the registration and save it first. We use it for the vehicle history check.';return}
+if(window.MChist&&reg0.length<2){$('stk-err').textContent='Enter the registration and save it first. We use it for the vehicle history check.';return}
 /* every advert needs a vehicle history check first, the same as the List form on the Cars and Vans pages */
-(window.MChist?window.MChist.gate({kind:k,reg:reg0,role:'trade',err:$('st-err')}):Promise.resolve(null)).then(function(chk){if(!chk&&window.MChist)return;
+(window.MChist?window.MChist.gate({kind:k,reg:reg0,role:'trade',err:$('stk-err')}):Promise.resolve(null)).then(function(chk){if(!chk&&window.MChist)return;
 var nid=1;api.list().forEach(function(c){if(c.id>=nid)nid=c.id+1});var wo0=chk&&chk.none?chk.wo:chk&&chk.summary&&chk.summary.writeoff&&chk.summary.writeoff.found?(/^(S|N|C|D)$/.test(chk.summary.writeoff.cat)?chk.summary.writeoff.cat:'yes'):'no';
 var ad={id:nid,reg:reg0,wo:wo0,chk:chk||undefined,make:v.make,model:v.model,variant:v.variant,year:+v.year,price:+v.price,miles:+v.miles,fuel:v.fuel,gear:v.gear,body:v.body,col:v.col,town:u.town,dealer:u.name,phone:u.phone,desc:'Prepared and ready to drive away. Ask us about part exchange and finance.',photos:(v.photos||[]).slice(0,30),mine:true,featured:false,fexp:0};if(k==='vans'){ad.pay=1000;ad.vat=true}
 api.add(ad);v.ad={k:k,id:nid};if(v.status==='prep')v.status='sale';u.sedit=JSON.parse(JSON.stringify(v));u.smsg=(u.rnote!=null?'Moved back to retail. The trade listing has been withdrawn'+(u.rnote?' and '+u.rnote+' pending offer'+(u.rnote===1?' was':'s were')+' declined':'')+'. ':'')+'Your advert has been sent to our team for checking. It appears in '+(k==='cars'?'Cars':'Light commercials')+' once it is approved.';u.rnote=null;rd()});return}
 if(a.sview!=null){v=stById(u,u.sedit.id);if(v&&v.ad){var kk=v.ad.k,id=v.ad.id;location.hash=kk;setTimeout(function(){var ap=apiFor(kk);if(ap&&ap.open)ap.open(id)},150)}return}
-if(a.ssold!=null){var sp=+$('sl-p').value,sd=$('sl-d').value;if(!(sp>0)||!sd){$('st-err').textContent='Enter the sale price and date.';return}if(!saveSt(u,true))return;v=stById(u,u.sedit.id);if(v.trade&&window.GGtradeApi){window.GGtradeApi.withdraw(v.trade.id);v.trade=null}v.status='sold';v.sold={price:sp,date:sd};v.loc='Sold';var hadAd=!!adOf(v);setSale(v,'sold');u.sedit=null;u.smsg=(v.reg||v.make+' '+v.model)+' marked as sold for '+gbp0(sp)+'. Profit '+gbp0(margin(v))+'.'+(hadAd?' Its advert now shows Sold and stays on the website until you take it down.':'');rd();return}
+if(a.ssold!=null){var sp=+$('sl-p').value,sd=$('sl-d').value;if(!(sp>0)||!sd){$('stk-err').textContent='Enter the sale price and date.';return}if(!saveSt(u,true))return;v=stById(u,u.sedit.id);if(v.trade&&window.GGtradeApi){window.GGtradeApi.withdraw(v.trade.id);v.trade=null}v.status='sold';v.sold={price:sp,date:sd};v.loc='Sold';var hadAd=!!adOf(v);setSale(v,'sold');u.sedit=null;u.smsg=(v.reg||v.make+' '+v.model)+' marked as sold for '+gbp0(sp)+'. Profit '+gbp0(margin(v))+'.'+(hadAd?' Its advert now shows Sold and stays on the website until you take it down.':'');rd();return}
 if(a.sdown!=null){v=stById(u,u.sedit.id);if(v){dropAd(v);u.sedit=JSON.parse(JSON.stringify(v));u.smsg='The advert has been taken down.'}rd();return}
 if(a.sinv!=null){if(!saveSt(u,true))return;if(window.MCinv)window.MCinv.open(u,u.sedit.id);return}
 if(a.sunsold!=null){v=stById(u,u.sedit.id);v.status='sale';v.sold=null;v.loc='Forecourt';setSale(v,null);u.sedit=JSON.parse(JSON.stringify(v));rd();return}
