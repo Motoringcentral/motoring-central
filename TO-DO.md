@@ -531,6 +531,35 @@ This file has three parts:
 
 # PART 2: THE CURRENT HANDOVER
 
+## DONE 1 Dec 2026 (cloud session): business accounts can book every service
+Owner: "business account should be able to book any services". Before: valets, alloy wheel repairs and MOTs only.
+Now also Recovery, EV charging, Bodywork, Repairs and servicing (Mechanic), Auto electrics and keys, Tyres. Every
+business rule applies to all of them: roles, approval limit, monthly caps, per-person limits, pausing, fleet-only, the
+services each vehicle is set for (EV charging is never booked for a petrol or diesel vehicle), and the business fee
+setting (£0).
+- Recovery and EV charging: business.html asks the roadside function for live prices (the same as customers see) and
+  books with its new action "biz_book" (roadside version 17). The function checks the member's sign-in, prices the job
+  again itself and books through public.biz_srv_book (service role only), so a browser cannot set a price.
+- Bodywork, Mechanic, Auto electrics, Tyres: the member asks 1 to 3 nearby partners for a fixed price
+  (biz_quote_request). Partners reply on their dashboard as they do for customers (shown as "<firm> (business
+  account)"); the email about each price points to business.html. Book tab, Quotes card: Choose a price, pick a day and
+  morning/afternoon, pay from balance or company card (biz_book with the offer). Withdraw request (biz_quote_close).
+  A business quote cannot be accepted from anyone's personal account, and only biz_quote_request can mark a quote
+  request as a business one. The customer My account list leaves business requests out.
+- Settings: all 9 services can be ticked; accounts open on 1 Dec got the new ones ticked. Vehicles: all 9 ticks.
+- Sample account (?demo=1): every service works; an electric pool car EV72 LEC; a sample bodywork quote with two
+  prices; new quote requests get sample prices a few seconds later.
+- supabase/migrations/20261201c_business_all_services.sql: ALREADY APPLIED (in parts, same content). Tested in the
+  database with everything rolled back: quote request, partner price, accepted from the balance, a browser's recovery
+  price refused, a recovery booked through the function's route, balance down by both. Tested in a browser in the
+  sample account: recovery, EV charging, accepting a quote, a new request with prices arriving.
+- NOT YET SEEN with a real login on the preview (needs the owner, signed in on test accoutn, ideally with a partner
+  login to send a price). The balance on test accoutn is £25.01: top it up first.
+- pitch/The-Motoring-Central-Business-Accounts.pdf still says "Full valets, alloy wheel repairs and MOTs" under "What
+  you can book today": update it when the owner has answered the other pitch questions.
+- Not on business accounts: driving lessons and vehicle delivery (dealer service). Ask the owner if fleets want driver
+  training booked from the account.
+
 ## DONE 1 Dec 2026 (morning, cloud session): fleet vehicles get a size, a fuel and their own list of services
 Owner's request: "valet size" becomes "vehicle size" and is picked from the registration; a Search button next to the
 registration; ticks per vehicle for the services it can be booked for (e.g. an EV can have EV charging, a diesel van not).

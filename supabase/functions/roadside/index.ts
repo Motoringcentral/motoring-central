@@ -270,6 +270,60 @@ async function quote(db: any, b: any) {
   return { ok: true, kind, fee: BOOKING_FEE, from, to, loaded: to ? miles(from, to) : null, list, samples, next, weight, heavy };
 }
 
+// what the partner is told about a roadside job: used for a customer's booking and for a business account's booking
+function jobText(q: any, pick: any, b: any): any {
+  const kind = q.kind === "evcharge" ? "EV charging" : "Recovery", opt = b.opt || {}, info = b.info || {}, v = b.vehicle || {};
+  const veh = { reg: clean(v.reg, 10).toUpperCase(), make: clean(v.make, 40), model: clean(v.model, 60), year: clean(v.year, 4), fuel: clean(v.fuel, 20), col: clean(v.col, 30), type: clean(opt.vtype, 10) };
+  const when = opt.when === "now" ? "now" : clean(opt.when, 40);
+  if (when !== "now") { const t = Date.parse(when); if (!isFinite(t) || t < Date.now() - 600000 || t > Date.now() + 60 * 864e5) return { error: "bad_time" }; }
+  const whenTxt = when === "now" ? "now" : new Date(when).toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const fromTxt = q.from.label + (clean(info.spot, 160) ? " (" + clean(info.spot, 160) + ")" : "");
+  let summary = "";
+  if (kind === "Recovery") {
+    summary = "Recovery: " + (clean(info.what, 80) || "Breakdown") + ". Collect from " + fromTxt + ", take to " + q.to.label + (clean(info.dest, 60) ? " (" + clean(info.dest, 60) + ")" : "") + ", " + pick.loaded + " miles. " +
+      (pick.truck ? "Truck: " + pick.truck + ". " : "") + ((({ locked: "Will not roll: wheels locked. ", damage: "Accident or suspension damage: will not roll. " } as any)[rollsOf(opt)]) || "") + (placeOf(opt) === "off" ? "Off the road: needs winching. " : placeOf(opt) === "park" ? "In a multi-storey or underground car park. " : "") +
+      (opt.leak === "yes" ? "Leaking fluids. " : "") + (opt.low ? "Low or lowered vehicle. " : "") + (info.keys === "no" ? "No keys with the vehicle. " : "") + (Number(info.pass) > 0 ? Number(info.pass) + " passenger(s) need a lift. " : "") +
+      (when === "now" ? "Needed now." : "Booked for " + whenTxt + ".");
+  } else {
+    const NEED: Record<string, string> = { rescue: "Out of charge: enough to reach a charge point", home: "Out of charge: enough to get home", booked: "Booked top-up" };
+    summary = "EV charging: " + (NEED[clean(opt.need, 20)] || "Charge") + ". " + pick.kwh + " kWh of charge. At " + fromTxt + ". Plug: " + (clean(opt.plug, 20) || "not sure") + "." +
+      (clean(info.battery, 10) ? " Battery " + clean(info.battery, 10) + "%." : "") + (when === "now" ? " Needed now." : " Booked for " + whenTxt + ".");
+  }
+  const price = pick.price, rate = pick._q.rate;
+  const details = { from: q.from, to: q.to, loaded: pick.loaded, away: pick.away, eta: pick.eta, when, spot: clean(info.spot, 160), dest: clean(info.dest, 60), what: clean(info.what, 80),
+    winch: placeOf(opt) === "off", rolls: rollsOf(opt), place: placeOf(opt), leak: clean(opt.leak, 6), low: !!opt.low, vtype: vtypeOf(opt), weight: q.weight || null, truck: pick.truck || null, inc: pick.inc || [], possible: pick.possible || [], keys: clean(info.keys, 5), pass: Math.max(0, Math.min(8, Number(info.pass) || 0)), need: clean(opt.need, 20), plug: clean(opt.plug, 20), kwh: kind === "Recovery" ? null : pick.kwh, battery: clean(info.battery, 10), note: clean(info.note, 300),
+    price: { call: pick.call, mile: pick.mile, loaded: pick.loaded, incl: pick.incl || 0, base: pick.base, extras: pick.inc || [], extraMiles: pick.extraMiles, kwh: pick.kwh || 0, kwhRate: pick.kwhRate || 0, energy: pick.energy || 0, winch: pick.winch, partner: price, fee: BOOKING_FEE, rate }};
+  return { kind, veh, when, summary, details, service: kind === "Recovery" ? (clean(info.what, 80) || "Recovery") : "Mobile EV charging" };
+}
+
+// a business account booking recovery or EV charging: the member's sign-in is checked here, the price is worked out
+// here as for customers, and the database books it on the account (roles, limits, approval, balance or card)
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function bizBook(db: any, uid: string, b: any) {
+  const acct = String(b.account || ""); if (!UUID.test(acct)) return { status: 400, body: { ok: false, error: "bad_request" } };
+  if (b.vehicle_id && !UUID.test(String(b.vehicle_id))) return { status: 400, body: { ok: false, error: "bad_vehicle" } };
+  if (b.vehicle_id) {
+    const { data: fv } = await db.from("business_vehicles").select("reg,make,model,colour,fuel").eq("id", b.vehicle_id).eq("account_id", acct).eq("active", true).maybeSingle();
+    if (!fv) return { status: 400, body: { ok: false, error: "bad_vehicle" } };
+    b.reg = fv.reg; b.vehicle = { reg: fv.reg, make: fv.make || "", model: fv.model || "", col: fv.colour || "", fuel: fv.fuel || "" };
+  } else b.vehicle = { ...(b.vehicle || {}), reg: clean(b.reg, 10).toUpperCase() };
+  const q: any = await quote(db, b);
+  if (!q.ok) return { status: 400, body: q };
+  const pick = (q.list as any[]).find((x) => x.id === b.partner);
+  if (!pick) return { status: 409, body: { ok: false, error: "partner_unavailable" } };
+  const jt = jobText(q, pick, b);
+  if (jt.error) return { status: 400, body: { ok: false, error: jt.error } };
+  jt.details.price.fee = null; // the business account's own fee setting applies (the database adds it)
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(jt.when === "now" ? new Date() : new Date(jt.when));
+  const p = { kind: jt.kind, vehicle_id: b.vehicle_id || null, reg: b.vehicle_id ? null : b.vehicle.reg, partner: pick.id, price: pick.price, day, when: jt.when,
+    pay: b.pay === "card" ? "card" : "wallet", po: clean(b.po, 40), note: clean(b.note, 300), idem: clean(b.idem, 80),
+    row: { service: jt.service, summary: jt.summary.slice(0, 1700), vehicle: jt.veh, details: jt.details } };
+  const { data, error } = await db.rpc("biz_srv_book", { p_account: acct, p_by: uid, p });
+  if (error) { const m = String(error.message || "").match(/^[a-z_]+$/); return { status: 400, body: { ok: false, error: m ? m[0] : "server" } }; }
+  if (data && data.error) return { status: 400, body: { ok: false, error: data.error } };
+  return { status: 200, body: { ok: true, job: data, partner: pick.name, phone: pick._p.phone || "", eta: pick.eta } };
+}
+
 Deno.serve(async (req) => {
   const H = { ...cors(req), "Content-Type": "application/json" };
   const out = (b: unknown, s = 200) => new Response(JSON.stringify(b, (k, v) => (k === "_q" || k === "_p") ? undefined : v), { status: s, headers: H });
@@ -279,13 +333,14 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   try {
     if (b.action === "quote") return out(await quote(db, b));
-    if (b.action !== "book") return out({ ok: false, error: "action" }, 400);
+    if (b.action !== "book" && b.action !== "biz_book") return out({ ok: false, error: "action" }, 400);
     // booking: must be a signed-in customer
     const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     if (!jwt) return out({ ok: false, error: "sign_in" }, 401);
     const { data: ud } = await db.auth.getUser(jwt);
     const uid = ud && ud.user && ud.user.id;
     if (!uid) return out({ ok: false, error: "sign_in" }, 401);
+    if (b.action === "biz_book") { const r = await bizBook(db, uid, b); return out(r.body, r.status); }
     const { data: prof } = await db.from("profiles").select("id,name,phone").eq("id", uid).maybeSingle();
     if (!prof) return out({ ok: false, error: "not_customer" }, 403);
     if (!clean(b.paid, 80)) return out({ ok: false, error: "not_paid" }, 402);
@@ -293,31 +348,15 @@ Deno.serve(async (req) => {
     if (!q.ok) return out(q, 400);
     const pick = (q.list as any[]).find((x) => x.id === b.partner);
     if (!pick) return out({ ok: false, error: "partner_unavailable" }, 409);
-    const kind = q.kind === "evcharge" ? "EV charging" : "Recovery", opt = b.opt || {}, info = b.info || {}, v = b.vehicle || {};
+    const kind = q.kind === "evcharge" ? "EV charging" : "Recovery";
     // the same customer pressing twice: return the booking already made
     const { data: dup } = await db.from("bookings").select("id,price_total").eq("customer_id", uid).eq("partner_id", pick.id).eq("kind", kind).gte("made_at", new Date(Date.now() - 120000).toISOString()).limit(1);
     if (dup && dup.length) return out({ ok: true, id: dup[0].id, ref: String(dup[0].id).slice(0, 8).toUpperCase(), total: dup[0].price_total, partner: pick.name, phone: pick._p.phone || "", eta: pick.eta, again: true });
-    const veh = { reg: clean(v.reg, 10).toUpperCase(), make: clean(v.make, 40), model: clean(v.model, 60), year: clean(v.year, 4), fuel: clean(v.fuel, 20), col: clean(v.col, 30), type: clean(opt.vtype, 10) };
-    const when = opt.when === "now" ? "now" : clean(opt.when, 40);
-    if (when !== "now") { const t = Date.parse(when); if (!isFinite(t) || t < Date.now() - 600000 || t > Date.now() + 60 * 864e5) return out({ ok: false, error: "bad_time" }, 400); }
-    const whenTxt = when === "now" ? "now" : new Date(when).toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    const fromTxt = q.from.label + (clean(info.spot, 160) ? " (" + clean(info.spot, 160) + ")" : "");
-    let summary = "";
-    if (kind === "Recovery") {
-      summary = "Recovery: " + (clean(info.what, 80) || "Breakdown") + ". Collect from " + fromTxt + ", take to " + q.to.label + (clean(info.dest, 60) ? " (" + clean(info.dest, 60) + ")" : "") + ", " + pick.loaded + " miles. " +
-        (pick.truck ? "Truck: " + pick.truck + ". " : "") + ((({ locked: "Will not roll: wheels locked. ", damage: "Accident or suspension damage: will not roll. " } as any)[rollsOf(opt)]) || "") + (placeOf(opt) === "off" ? "Off the road: needs winching. " : placeOf(opt) === "park" ? "In a multi-storey or underground car park. " : "") +
-        (opt.leak === "yes" ? "Leaking fluids. " : "") + (opt.low ? "Low or lowered vehicle. " : "") + (info.keys === "no" ? "No keys with the vehicle. " : "") + (Number(info.pass) > 0 ? Number(info.pass) + " passenger(s) need a lift. " : "") +
-        (when === "now" ? "Needed now." : "Booked for " + whenTxt + ".");
-    } else {
-      const NEED: Record<string, string> = { rescue: "Out of charge: enough to reach a charge point", home: "Out of charge: enough to get home", booked: "Booked top-up" };
-      summary = "EV charging: " + (NEED[clean(opt.need, 20)] || "Charge") + ". " + pick.kwh + " kWh of charge. At " + fromTxt + ". Plug: " + (clean(opt.plug, 20) || "not sure") + "." +
-        (clean(info.battery, 10) ? " Battery " + clean(info.battery, 10) + "%." : "") + (when === "now" ? " Needed now." : " Booked for " + whenTxt + ".");
-    }
-    const price = pick.price, rate = pick._q.rate, our = r2(BOOKING_FEE + price * rate), pay = r2(price * (1 - rate));
-    const details = { from: q.from, to: q.to, loaded: pick.loaded, away: pick.away, eta: pick.eta, when, spot: clean(info.spot, 160), dest: clean(info.dest, 60), what: clean(info.what, 80),
-      winch: placeOf(opt) === "off", rolls: rollsOf(opt), place: placeOf(opt), leak: clean(opt.leak, 6), low: !!opt.low, vtype: vtypeOf(opt), weight: q.weight || null, truck: pick.truck || null, inc: pick.inc || [], possible: pick.possible || [], keys: clean(info.keys, 5), pass: Math.max(0, Math.min(8, Number(info.pass) || 0)), need: clean(opt.need, 20), plug: clean(opt.plug, 20), kwh: kind === "Recovery" ? null : pick.kwh, battery: clean(info.battery, 10), note: clean(info.note, 300),
-      price: { call: pick.call, mile: pick.mile, loaded: pick.loaded, incl: pick.incl || 0, base: pick.base, extras: pick.inc || [], extraMiles: pick.extraMiles, kwh: pick.kwh || 0, kwhRate: pick.kwhRate || 0, energy: pick.energy || 0, winch: pick.winch, partner: price, fee: BOOKING_FEE, rate }, paid: clean(b.paid, 80) };
-    const row = { customer_id: uid, kind, service: kind === "Recovery" ? (clean(info.what, 80) || "Recovery") : "Mobile EV charging", summary: summary.slice(0, 2000), vehicle: veh, status: "confirmed",
+    const jt = jobText(q, pick, b);
+    if (jt.error) return out({ ok: false, error: jt.error }, 400);
+    const veh = jt.veh, summary = jt.summary, price = pick.price, rate = pick._q.rate, our = r2(BOOKING_FEE + price * rate), pay = r2(price * (1 - rate));
+    const details = { ...jt.details, paid: clean(b.paid, 80) };
+    const row = { customer_id: uid, kind, service: jt.service, summary: summary.slice(0, 2000), vehicle: veh, status: "confirmed",
       made_at: new Date().toISOString(), partner_id: pick.id, partner_name: pick.name, price_total: r2(price + BOOKING_FEE), our_share: our, partner_payout: pay, paid: true, details };
     const { data: ins, error } = await db.from("bookings").insert(row).select("id").single();
     if (error || !ins) return out({ ok: false, error: "save_failed" }, 500);
