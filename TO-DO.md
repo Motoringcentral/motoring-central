@@ -87,13 +87,13 @@ This file has three parts:
   affected); now 'road' (published 30 Nov 22:30). OWNER DECIDED 30 Nov: "car transporting from dealer has to be on
   trailer or flatbed only" (no spectacle lift). DONE ON THE PAGE (published): the delivery box sends deliver:true,
   keeps only prices whose truck is a 4x4 and trailer, beavertail, slide-bed or car transporter, shows the truck
-  under each price and says the vehicle is carried, never towed. WRITTEN BUT *** NOT DEPLOYED ***: the same rule in
-  supabase/functions/roadside/index.ts (CARRY list; opt.deliver; a partner with no trucks listed is left out).
-  DEPLOY IT FROM THE PC SESSION (first check the deployed copy matches the repo's; keep its verify_jwt setting).
-  Until then the server still prices each partner's CHEAPEST truck, so a partner whose cheapest truck is a
-  spectacle lift is hidden even if they also have a flatbed (today: TEST Recovery Dartford hidden, it has a
-  beavertail at £70 + £2.50 a mile; only VIMS CARS shows, £88). After the deploy, test again: Dartford should show
-  at its beavertail price. The time-zone point: owner says not an issue (he was in France). STILL ASKED: (a) show each
+  under each price and says the vehicle is carried, never towed. DEPLOYED 1 Dec 2026 (roadside version 16, gateway
+  JWT check still off as before): the same rule in supabase/functions/roadside/index.ts (CARRY list; opt.deliver; a
+  partner with no trucks listed is left out). The live copy was checked first: it matched the repo's apart from this
+  rule. TESTED 1 Dec (quote, DA12 1AA to ME1 1AA, car, 9 miles): TEST Recovery Dartford £80.00 on its beavertail
+  (£70 + £2.50 a mile after 5 free miles), VIMS CARS £88.00 on its 7.5t slide-bed (its beavertail is too light for
+  the car's weight), TEST Two Step Recovery not shown (no trucks listed). Without deliver the same trip still offers
+  spectacle lifts, as before. The time-zone point: owner says not an issue (he was in France). STILL ASKED: (a) show each
   delivery price with the £9.99 fee already in it (compulsory fees belong in the first price shown; solicitor to
   confirm). Test booking 44A81C5A (spectacle lift, made before the rule) is still in the system; (2) save a premises
   postcode under "Delivery to buyers", then a buyer books and pays for a delivery; (3) a trade listing over the 5
@@ -558,7 +558,7 @@ do nothing.
 If the owner gives you the reference TMC-UPD-20261130-C, this section is the brief: read it, then carry on. The older
 handovers below still hold for the standing rules. Start: pull the latest main. Everything is pushed and on the
 preview. Tell the owner the preview link after every update: https://preview.motoringcentral.co.uk
-FIRST JOB ON THE PC: DEPLOY THE "roadside" FUNCTION. supabase/functions/roadside/index.ts has the owner's new rule
+FIRST JOB ON THE PC: DEPLOY THE "roadside" FUNCTION. DONE 1 Dec 2026 (version 16, tested: see PART 1, section D). supabase/functions/roadside/index.ts has the owner's new rule
 written in it (vehicle delivery from a dealer is on a trailer or flatbed only: CARRY list, opt.deliver) but it is NOT
 DEPLOYED. First check the deployed copy matches the repo's apart from that change, and keep its verify_jwt setting.
 Then test on a TEST Trial Motors Gravesend advert (it has premises postcode DA12 1AA), delivering to ME1 1AA: TEST
