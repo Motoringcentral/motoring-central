@@ -531,6 +531,17 @@ This file has three parts:
 
 # PART 2: THE CURRENT HANDOVER
 
+## FIXED 1 Dec 2026: videos did not play on the owner's iPhone (iOS 18.7)
+Cause: the players were built with <source> and <track> (captions) inside the <video>. Built the plain way (the file in
+the video's own src, no <track>) the instructor welcome video played on his iPhone at once (the log: loaded and
+playing in 0.2 s). Now every video on the site is built that way: the five partner pages (MOT stations, recovery,
+instructors, EV charging, dealers), the customer intro, the two promo pages, and the welcome-step player (MCwv), which
+also reloads itself if nothing arrives in 6 seconds and reports to public.client_events (migration 20261201g, ALREADY
+APPLIED; staff can read it: kind video_ok / video_error / video_stuck..., with the phone's own report).
+CAPTIONS ARE OFF for now (the .vtt files are still in video/). Before putting them back, test on an iPhone with the log.
+STILL NO VIDEO for mechanics, garages, auto electricians, valeters, body shops and tyre fitters: OWNER TO DECIDE (one
+video for all of them, or one each). Tools are in tools/video (voice model and fonts need downloading again).
+
 ## DONE 1 Dec 2026 (evening, cloud session): partner sign-up and driving instructors
 Owner, after the instructor video would not play on his iPhone: "the video needs to play once we have collected the
 partner's email and they have verified it; the same for every partner"; "take name, phone number, email and password to
