@@ -558,9 +558,12 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
 - Instagram: the business account was closed permanently on 1 to 2 Dec 2026 (appeal refused). The site never linked to
   it. Do not open a new account unless the owner decides to. Recruitment carries on through Facebook, outreach and
   TikTok.
-- STILL TO DO: (1) owner's final yes, then delete the 3 confirmed test accounts; (2) Supabase Authentication URL
-  Configuration: Site URL https://motoringcentral.co.uk and redirect URLs for the main address and www (check it was
-  done); (3) a real partner and dealer application on the main address (email arrives, approval works); (4) optionally
+- DONE 2 Dec (owner's yes): the 3 confirmed test accounts deleted (the owner's own customer account and the two VIMS CARS
+  partner accounts), with their bookings, test payments, adverts and documents, and the test business account the
+  customer account had made (its add-only money and activity records were unlocked for that one delete and locked again).
+  3 orphan test photos remain in storage bucket advert-photos (remove in the Supabase Storage page if wanted).
+  DONE 2 Dec: Supabase Authentication Site URL is https://motoringcentral.co.uk; main and www redirect URLs listed.
+- STILL TO DO: (3) a real partner and dealer application on the main address (email arrives, approval works); (4) optionally
   switch Vercel's www redirect from 307 to 308.
 - LAUNCH DAY (when the owner says): live Stripe keys; SIGNUP=false in index.html and business.html; the launch date set in
   the admin console (or select private.start_trials() on the day); the sample data clean-up.
