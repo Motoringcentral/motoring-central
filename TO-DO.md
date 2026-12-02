@@ -542,6 +542,29 @@ CAPTIONS ARE OFF for now (the .vtt files are still in video/). Before putting th
 STILL NO VIDEO for mechanics, garages, auto electricians, valeters, body shops and tyre fitters: OWNER TO DECIDE (one
 video for all of them, or one each). Tools are in tools/video (voice model and fonts need downloading again).
 
+## LIVE IN PARTNER SIGN-UP MODE (2 Dec 2026, REF TMC-UPD-20261202-B)
+- motoringcentral.co.uk is on Vercel (www redirects to it); preview.motoringcentral.co.uk unchanged. Vercel Pro and
+  Supabase Pro are active. app_settings site_url is now https://motoringcentral.co.uk (email and demo links).
+- Sign-up mode (index.html and business.html, var SIGNUP=true; on the main address, or the preview with ?live=1):
+  partners and dealers can apply and be approved; customer services, cars and vans, lessons, business accounts and every
+  payment show "coming soon"; yellow strip at the top; dealers apply with no card; payout set-up waits for bookings.
+- Dealer free month (owner's decision, 2 Dec): dealers approved before the public launch start their free month on the
+  launch date that an owner sets in the admin console (Public launch date, app_settings launch_date). Until it is set, no
+  trial runs and nothing is charged. First payment at the end of the free month, reminder 7 days before (as before).
+  The nightly job "launch-day" (private.launch_tick) emails them on the launch date and turns signup_mode off.
+  Migrations 20261202a and 20261202b. Approved partners are told bookings open soon.
+- Company details always shown (footer, terms, privacy, About, Contact; business.html footer). VAT number: owner to
+  supply; add it in the admin console (Company details), no placeholder until then.
+- Instagram: the business account was closed permanently on 1 to 2 Dec 2026 (appeal refused). The site never linked to
+  it. Do not open a new account unless the owner decides to. Recruitment carries on through Facebook, outreach and
+  TikTok.
+- STILL TO DO: (1) owner's final yes, then delete the 3 confirmed test accounts; (2) Supabase Authentication URL
+  Configuration: Site URL https://motoringcentral.co.uk and redirect URLs for the main address and www (check it was
+  done); (3) a real partner and dealer application on the main address (email arrives, approval works); (4) optionally
+  switch Vercel's www redirect from 307 to 308.
+- LAUNCH DAY (when the owner says): live Stripe keys; SIGNUP=false in index.html and business.html; the launch date set in
+  the admin console (or select private.start_trials() on the day); the sample data clean-up.
+
 ## DONE 1 Dec 2026 (night): test adverts cleared for real dealers (owner's choice)
 - All 7 live adverts made while testing were marked removed (TEST Dealer Dartford, TEST Trial Motors Gravesend, VIMS CARS,
   and a private-seller Transit). Nothing was erased: each has review_note "Test advert taken down before launch".
