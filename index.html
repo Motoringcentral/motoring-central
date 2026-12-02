@@ -12,6 +12,12 @@
 (function(){var h=location.hostname,main=/^(www\.)?motoringcentral\.co\.uk$/.test(h),live=main,k='mc-live';
  try{var q=new URLSearchParams(location.search).get('live');if(q==='1')sessionStorage.setItem(k,'1');else if(q==='0')sessionStorage.removeItem(k);if(sessionStorage.getItem(k)==='1')live=true}catch(e){}
  window.MC_LIVE=live;window.MC_MAIN=main;document.documentElement.classList.add(live?'mc-live':'mc-pv');
+ /* PARTNER SIGN-UP MODE (owner, 2 Dec 2026). While SIGNUP is true, the live site (and the preview with ?live=1) is open
+    for partners and dealers to join, upload documents and be approved, but customer bookings, cars and vans for sale,
+    driving lessons and every payment say "coming soon", and no money is taken. Approved dealers' free trials do not
+    start yet (the server setting app_settings signup_mode). LAUNCH DAY: set SIGNUP to false here and in business.html,
+    and run select private.start_trials(); on the database (it starts every waiting trial and turns signup_mode off). */
+ var SIGNUP=true;window.MC_SIGNUP=live&&SIGNUP;if(window.MC_SIGNUP)document.documentElement.classList.add('mc-signup');
  if(!main){var m=document.createElement('meta');m.name='robots';m.content='noindex, nofollow';document.head.appendChild(m)}
  /* RAC breakdown cover, an Awin affiliate programme. When the RAC approves us, put the Awin tracking links here
     (uk: UK breakdown cover, eu: European breakdown cover; they start https://www.awin1.com/), and, if wanted, an
@@ -19,8 +25,8 @@
     Use the RAC's own banners and wording only: the RAC does not allow its content to be changed. */
  window.MC_RAC={uk:'',eu:'',banner:'',bannerLink:'',bannerAlt:''};
  /* pages that are not ready for the live site */
- window.MC_OFF={};/* the jobs board was switched off here on the live site until 30 Nov 2026 */if(live&&!window.MC_RAC.uk){window.MC_OFF.breakdown=1;document.documentElement.classList.add('mc-nobd')}
- function guard(){var x=(location.hash||'').replace(/^#/,'').split(/[?&\/]/)[0];if(window.MC_OFF[x])location.replace('#drivers')}
+ window.MC_OFF={};/* the jobs board was switched off here on the live site until 30 Nov 2026 */if(window.MC_SIGNUP){window.MC_OFF.cars=1;window.MC_OFF.vans=1;window.MC_OFF.lessons=1}if(live&&!window.MC_RAC.uk){window.MC_OFF.breakdown=1;document.documentElement.classList.add('mc-nobd')}
+ function guard(){var x=(location.hash||'').replace(/^#/,'').split(/[?&\/]/)[0];if(window.MC_OFF[x]){location.replace('#drivers');if(window.MC_SIGNUP){window.MC_SOONHIT=x;if(window.MCsoon)setTimeout(function(){window.MCsoon(x)},0)}}}
  guard();window.addEventListener('hashchange',guard,true)})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -510,6 +516,8 @@ section.why h2{font-size:clamp(1.7rem,5vw,2.4rem)!important;line-height:1.12!imp
 /* the launch switch: preview-only things go on the live site, live-only things show only there */
 html.mc-live .pv-only,html.mc-live .card.draft,html.mc-live .ab-draft,html.mc-nobd a[href="#breakdown"],html.mc-nobd li:has(>a[href="#breakdown"]),html.mc-nobd .bdcover{display:none!important}
 html:not(.mc-live) .live-only{display:none!important}
+/* partner sign-up mode: nothing on sale and no booking promises yet */
+html.mc-signup #launch,html.mc-signup #feat{display:none!important}
 html.mc-live footer.foot-pvonly{display:none!important}
 .pg .foot a{font-weight:400}
 @media (max-width:540px){.pg .pg-two,.pg .pg-row{grid-template-columns:1fr}}
@@ -1132,7 +1140,10 @@ window.SRC=function(u){u=String(u==null?'':u).trim();if(/^[a-z][a-z0-9+.-]*:/i.t
    Company details) and they are saved in the database (app_settings "company"). Anything marked
    data-co="name|number|office|postal|ico|vat" shows them, and keeps its [bracketed] placeholder until they are filled in;
    data-co-opt="vat" hides a line once the company is filled in without that item. Every footer gets the company line. */
-(function(){var K='mc-co',C={};try{C=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+/* the company's public details (Companies House and the ICO register), shown from the first moment; the saved settings
+   still win, so a change on the Staff page shows straight away. No VAT number until the owner supplies one. */
+(function(){var K='mc-co',D={name:'The Motoring Central Ltd',number:'17606100',office:'7 Sun Marsh Way, Gravesend, DA12 2FE',ico:'ZC314893'},C={};try{C=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+ for(var dk in D)if(!C[dk])C[dk]=D[dk];
  function v(k){var x=C[k];if(k==='postal'&&!x)x=C.office;return x?String(x):''}
  function line(){if(!C.name||!C.number)return '';return C.name+' is a company registered in England and Wales, number '+C.number+(C.office?'. Registered office: '+C.office:'')+'.'+(C.vat?' VAT number '+C.vat+'.':'')}
  function apply(){[].forEach.call(document.querySelectorAll('[data-co]'),function(el){if(!('coPh' in el.dataset))el.dataset.coPh=el.textContent;el.textContent=v(el.getAttribute('data-co'))||el.dataset.coPh});
@@ -1140,7 +1151,7 @@ window.SRC=function(u){u=String(u==null?'':u).trim();if(/^[a-z][a-z0-9+.-]*:/i.t
   [].forEach.call(document.querySelectorAll('.ab-draft'),function(el){el.hidden=!!(C.name&&C.number&&C.office)});
   var L=line(),FT=document.querySelectorAll('footer .sfcopy');if(!FT.length)FT=document.querySelectorAll('footer.foot');[].forEach.call(FT,function(f){var s=f.querySelector('.foot-co');if(!s){if(!L)return;s=document.createElement('span');s.className='foot-co';f.appendChild(s)}s.textContent=L;s.hidden=!L})}
  window.MCco={get:function(){var o={};for(var k in C)o[k]=C[k];return o},val:v,line:line,apply:apply,
-  set:function(c){C=c&&typeof c==='object'&&!Array.isArray(c)?c:{};try{localStorage.setItem(K,JSON.stringify(C))}catch(e){}apply()}};
+  set:function(c){C=c&&typeof c==='object'&&!Array.isArray(c)?c:{};for(var dk in D)if(!C[dk])C[dk]=D[dk];try{localStorage.setItem(K,JSON.stringify(C))}catch(e){}apply()}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply()})();
 /* The phone's Back button inside a page. Choosing a service opens its booking form further down the home page, and a
    car or van advert opens in place of the results, without changing the address. MCback.open(kind, close) adds a
@@ -1522,16 +1533,32 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    (mobile mechanics, garage repairs) and tyres come later. To switch a service on, add it to LIVE (customers) and RECRUIT in the
    "Join pages by trade" script (partners). LIVE=null shows everything. */
 window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','tyres'],LATER:{mobile:'Mobile mechanics',garage:'Garage repairs and servicing',autoelec:'Auto electricians and locksmiths',tyres:'Mobile tyres',body:'Bodywork and alloy wheels'}};
-(function(){var L=window.MCLAUNCH;if(!L.LIVE)return;function on(m){return !m||L.LIVE.indexOf(m)>-1||!L.LATER[m]}
+(function(){var L=window.MCLAUNCH,SU=!!window.MC_SIGNUP;if(SU)L.LIVE=[];if(!L.LIVE)return;function on(m){return SU?!m:(!m||L.LIVE.indexOf(m)>-1||!L.LATER[m])}
  L.on=on;
+ var NM={mot:'MOT booking',valet:'Valeting',recovery:'Recovery',evcharge:'Mobile EV charging',body:'Bodywork and alloy wheels',autoelec:'Auto electricians and locksmiths',tyres:'Tyre fitting',mobile:'Mobile mechanics',garage:'Garage repairs and servicing',cars:'Cars for sale',vans:'Vans for sale',lessons:'Driving lessons'};
+ /* sign-up mode: a line across the top of every page */
+ if(SU){var bn=function(){if(document.getElementById('mc-signupbar')||!document.body)return;var d=document.createElement('div');d.id='mc-signupbar';d.setAttribute('role','note');
+   d.style.cssText='background:#FFD43B;color:#0B1C35;text-align:center;font-weight:700;padding:8px 14px;font-size:.92rem;line-height:1.35';
+   d.innerHTML='We&rsquo;re signing up checked local motor businesses now. Online booking opens soon. <a href="#network" style="color:#0B1C35;text-decoration:underline;white-space:nowrap">Join as a partner &rarr;</a>';document.body.insertBefore(d,document.body.firstChild)};
+  if(document.body)bn();else document.addEventListener('DOMContentLoaded',bn)}
  /* the services carousel: the garage picture becomes MOT; the rest that are not live yet are taken out */
- var ps=document.getElementById('pstrip');if(ps){[].slice.call(ps.querySelectorAll('.ptile[data-svc]')).forEach(function(t){var m=t.getAttribute('data-svc');
+ var ps=SU?null:document.getElementById('pstrip');if(ps){[].slice.call(ps.querySelectorAll('.ptile[data-svc]')).forEach(function(t){var m=t.getAttribute('data-svc');
   if(m==='garage'){t.setAttribute('data-svc','mot');var b=t.querySelector('.pcap b'),sm=t.querySelector('.pcap small');if(b)b.textContent='MOT';if(sm)sm.textContent='Book your MOT online at an approved test centre near you';return}
   if(!on(m))t.remove()});var f=ps.querySelector('.ptile');if(f&&!ps.querySelector('.ptile.on'))f.classList.add('on')}
  function tidy(){[].forEach.call(document.querySelectorAll('.qk[data-svc],#modes .opt[data-m],.sitefoot a[data-svc]'),function(el){var m=el.getAttribute('data-svc')||el.getAttribute('data-m');if(on(m))return;var li=el.closest('li');(li||el).hidden=true})}
- tidy();document.addEventListener('DOMContentLoaded',tidy);
+ if(!SU){tidy();document.addEventListener('DOMContentLoaded',tidy)}
  /* anything that tries to open a service that is not live yet shows "coming soon" instead */
- function soon(m){var d=document.getElementById('mc-soon');if(d)d.remove();d=document.createElement('div');d.id='mc-soon';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','soon-h');
+ /* sign-up mode: one message for every service, cars and vans, and lessons */
+ function soonSU(m){var d=document.getElementById('mc-soon');if(d)d.remove();d=document.createElement('div');d.id='mc-soon';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','soon-h');
+  d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(6,20,36,.85);display:flex;align-items:center;justify-content:center;padding:16px';
+  var SB='all:unset;cursor:pointer;display:inline-block;background:var(--accent);color:#06213a;font-weight:800;border-radius:20px;padding:9px 14px;font-size:.95rem;text-decoration:none',car=m==='cars'||m==='vans';
+  d.innerHTML='<div class="card" style="max-width:440px;width:100%;background:var(--surface);color:var(--ink)"><h2 id="soon-h" style="margin-top:0">'+(NM[m]||L.LATER[m]||'Online booking')+': coming soon</h2>'
+   +'<p>'+(car?'We are signing up checked local car and van dealers now. Cars and vans for sale will appear here soon.':m==='lessons'?'We are signing up driving instructors now. Booking lessons online opens soon.':'We are signing up checked local motor businesses now. Online booking opens soon.')+'</p>'
+   +'<p style="margin:0 0 6px"><b>'+(car?'Are you a dealer?':'Are you a motor business?')+'</b> Join now, free to apply.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><a style="'+SB+'" href="'+(car?'#dealers':m==='lessons'?'#instructors':'#network')+'" data-soonx="1">'+(car?'Join as a dealer':m==='lessons'?'Join as an instructor':'Join the network')+'</a></div>'
+   +'<p style="margin:14px 0 0"><button type="button" style="'+SB+';background:transparent;color:var(--ink);border:2px solid var(--line)" data-soonx="1">Close</button></p></div>';
+  document.body.appendChild(d);setTimeout(function(){var c=d.querySelector('[data-soonx]');if(c)c.focus()},30)}
+ window.MCsoon=function(m){if(document.body)soon(m);else document.addEventListener('DOMContentLoaded',function(){soon(m)})};if(window.MC_SOONHIT)window.MCsoon(window.MC_SOONHIT);
+ function soon(m){if(SU)return soonSU(m);var d=document.getElementById('mc-soon');if(d)d.remove();d=document.createElement('div');d.id='mc-soon';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','soon-h');
   d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(6,20,36,.85);display:flex;align-items:center;justify-content:center;padding:16px';
   var SB='all:unset;cursor:pointer;display:inline-block;background:var(--accent);color:#06213a;font-weight:800;border-radius:20px;padding:9px 14px;font-size:.95rem;text-decoration:none',live=[['mot','MOT'],['valet','Full valet'],['recovery','Recovery'],['evcharge','EV charging'],['body','Bodywork and alloys'],['autoelec','Auto electrician or locksmith'],['tyres','Tyres']];
   d.innerHTML='<div class="card" style="max-width:440px;width:100%;background:var(--surface);color:var(--ink)"><h2 id="soon-h" style="margin-top:0">'+(L.LATER[m]||'This service')+': coming soon</h2><p>We are opening in stages so every partner is checked properly. Mechanics and garage repairs are next.</p><p style="margin:0 0 6px"><b>You can book now:</b></p><div style="display:flex;flex-wrap:wrap;gap:8px">'
@@ -4286,7 +4313,7 @@ function $(i){return document.getElementById(i)}
 function m(n){return '£'+n.toFixed(2)}
 function calc(){var c=+$('dl-cars').value,n=+$('dl-n').value;$('dl-carsv').textContent=c;$('dl-nv').textContent=n;var i=DPLANFOR(c),P=DPLAN(i),fr=Math.min(n,P.free),ex=n-fr;
 $('dl-sum').innerHTML='<tr><td>'+P.n+' plan<small>'+P.range+', billed monthly</small></td><td>'+m(P.price)+'</td></tr><tr><td>Vehicle history checks: '+P.checks+' a month<small>Finance, write-off and stolen. Extra checks £3.50 + VAT each</small></td><td>Included</td></tr><tr><td>Free premium ads: '+fr+' of '+P.free+'<small>Each runs 2 weeks or until sold</small></td><td>'+m(0)+'</td></tr><tr><td>Extra premium ads: '+ex+' x '+m(DEXTRA)+'</td><td>'+m(ex*DEXTRA)+'</td></tr><tr><td>VAT at 20%</td><td>'+m((P.price+ex*DEXTRA)*0.2)+'</td></tr><tr class="k"><td>Monthly total after your 30-day free trial, including VAT</td><td>'+m((P.price+ex*DEXTRA)*1.2)+'</td></tr>'}
-function plan(){var P=DPLAN(DPLANSEL());$('dl-plannote').textContent='30-day free trial with 3 history checks. Then '+P.n+' plan: '+P.range+', '+m(P.price).replace('.00','')+' a month'+(P.free?', with '+P.free+' free premium ad'+(P.free>1?'s':'')+' a month (each runs 2 weeks or until sold).':'.')+' Extra premium ads are £5.00 + VAT each (usually £9.99 + VAT). '+DCHECKTXT(P);$('dl-btn').textContent='Start my 30-day free trial';$('dl-oknote').textContent='We are checking your documents, usually within 2 working days. We will email you as soon as you are approved. You can then log in and list '+(P.max===Infinity?'as many cars and vans as you like':'up to '+P.max+' cars and vans')+'. Your 30-day free trial starts the day you are approved. Nothing has been charged.'}
+function plan(){var P=DPLAN(DPLANSEL());$('dl-plannote').textContent='30-day free trial with 3 history checks. Then '+P.n+' plan: '+P.range+', '+m(P.price).replace('.00','')+' a month'+(P.free?', with '+P.free+' free premium ad'+(P.free>1?'s':'')+' a month (each runs 2 weeks or until sold).':'.')+' Extra premium ads are £5.00 + VAT each (usually £9.99 + VAT). '+DCHECKTXT(P);$('dl-btn').textContent=window.MC_SIGNUP?'Apply to join':'Start my 30-day free trial';if(window.MC_SIGNUP)$('dl-plannote').textContent='Your 30-day free trial starts the day we open to buyers, and we email you that day. No card is needed now and nothing is charged. Then '+P.n+' plan: '+P.range+', '+m(P.price).replace('.00','')+' + VAT a month. '+DCHECKTXT(P).replace('Your 30-day free trial includes 3 history checks.','');$('dl-oknote').textContent='We are checking your documents, usually within 2 working days. We will email you as soon as you are approved. You can then log in and list '+(P.max===Infinity?'as many cars and vans as you like':'up to '+P.max+' cars and vans')+'. Your 30-day free trial starts the day you are approved. Nothing has been charged.'}
 $('dl-plan').addEventListener('change',plan);plan();$('dl-cars').addEventListener('input',calc);
 function slots(){var u=window.GGslots?window.GGslots():0;$('dl-slots').textContent=u+' advert'+(u===1?'':'s')+' on the banner right now'}
 $('dl-n').addEventListener('input',calc);calc();slots();
@@ -4524,6 +4551,7 @@ finish()})});
 function memLine(u){var P=DPLAN(u.plan==null?1:u.plan),now=Date.now(),te=u.trialEnds||((u.joined||now)+30*864e5),dl=Math.max(0,Math.ceil((te-now)/864e5)),t;
  if(u.status==='suspended'&&u.endsAt)t='<b>Free trial cancelled.</b> Your account is closed.';
  else if(u.endsAt&&u.endsAt>now)t=BILL&&BILL.st&&BILL.st.failed_at?'<b>Membership cancelled.</b> It ends on '+fmtD(new Date(u.endsAt))+'. Your adverts are hidden until the payment is made.':'<b>Membership cancelled.</b> Your adverts stay live until '+fmtD(new Date(u.endsAt))+'.';
+ else if(u.sbid&&!u.trialEnds&&u.status==='approved')t='<b>Free trial: starts when we open to buyers.</b> Then '+P.n+' plan, £'+P.price+' + VAT a month.';
  else if(te>now)t='<b>Free trial: '+dl+' day'+(dl===1?'':'s')+' left</b> (ends '+fmtD(new Date(te))+'). Then '+P.n+' plan, £'+P.price+' + VAT a month.';
  else if(u.billing==='annual'&&u.paidUntil>now)t='<b>Yearly '+P.n+' plan</b>, paid up to '+fmtD(new Date(u.paidUntil))+'.';
  else t='<b>'+P.n+' plan</b>, £'+P.price+' + VAT a month.';
@@ -4635,6 +4663,7 @@ var fa=foundAds(u),fd=u.founding?'<p class="note" style="margin:0 0 8px"><span c
 var yb=ann?'':'<button class="btn sm" type="button" id="dl-annual" style="margin:10px 8px 0 0">Pay yearly: £'+yr.toLocaleString('en-GB')+' + VAT for 12 months</button>';
 if(u.status==='suspended'&&u.endsAt)return '<div class="card dtrial off"><h2>Free trial cancelled</h2><p class="note">You cancelled your free trial on '+fmtD(new Date(u.endsAt))+'. Your account is closed and your adverts have been taken down. There is nothing to pay. The free trial can only be used once per dealership: to come back on a paid plan, <a href="#contact">contact us</a>.</p></div>';
 if(u.endsAt&&u.endsAt>now)return '<div class="card dtrial off"><h2>Membership cancelled</h2><p class="note">'+(BILL.st&&BILL.st.failed_at?'Your membership ends on <b>'+fmtD(new Date(u.endsAt))+'</b>. Your adverts are hidden now because a payment did not go through: see below. ':'Your adverts stay live until <b>'+fmtD(new Date(u.endsAt))+'</b>. ')+(inT?'You are in your free trial, so there is nothing to pay.':ann?'Your yearly plan is paid up to then.':'Plans need one month&rsquo;s notice, so this is your last month.')+'</p><button class="btn sm" type="button" id="dl-undo">Keep my membership</button></div>';
+if(real&&!u.trialEnds&&u.status==='approved')return '<div class="card dtrial"><h2>Your free trial starts when we open to buyers</h2>'+(u.founding?'<p class="note" style="margin:0 0 8px"><span class="sst">Founding dealer no. '+u.founding+' of 30</span> You get 5 free premium ads a month for your trial plus 2 months, and you can pay for 8 months and get 12.</p>':'')+'<p class="note" style="margin:0">You are approved. Your 30-day free trial starts the day the site opens to buyers, and we will email you that day. Nothing is charged before then and no card is needed yet. Add your stock now, so it is ready.</p></div>';
 if(inT)return '<div class="card dtrial"><h2>Free trial: '+dl+' day'+(dl===1?'':'s')+' left</h2>'+fd+'<p class="note" style="margin:0 0 8px">Your free trial ends on <b>'+fmtD(new Date(te))+'</b>. It includes 3 vehicle history checks. '+(ann?'Your yearly plan starts then and runs to <b>'+fmtD(new Date(u.paidUntil))+'</b>.':'After that, your '+P.n+' plan is <b>£'+P.price+' + VAT a month</b>, taken automatically from your saved card each month, and cancelling needs one month&rsquo;s notice. We will email you 7 days before the trial ends.')+'</p>'
 +(ann?'':'<p class="note" style="margin:0">Prefer to pay yearly? Pay for '+mo+' months and get 12'+(u.founding?' (founding dealer price)':'')+'.</p>')+yb
 +'<button class="btn sm ghost" type="button" id="dl-cancel" style="margin-top:10px">Cancel my trial</button></div>';
@@ -5556,7 +5585,7 @@ function luhn(n){var s=0,a=false;for(var i=n.length-1;i>=0;i--){var d=+n[i];if(a
    explains that card payments are not switched on yet, and nothing is booked or charged. */
 function payOff(){var d=document.getElementById('mc-payoff');if(d)d.remove();d=document.createElement('div');d.id='mc-payoff';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','payoff-h');
  d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(6,20,36,.85);display:flex;align-items:center;justify-content:center;padding:16px';
- d.innerHTML='<div class="card" style="max-width:420px;width:100%;box-sizing:border-box;background:var(--surface);color:var(--ink);padding:20px;border-radius:14px;border:1px solid var(--line)"><h2 id="payoff-h" style="margin:0 0 8px">Card payments are not switched on yet</h2><p>Nothing has been booked or charged. Call or WhatsApp us and we will help.</p><div class="cbtns" style="margin:0 0 4px"><a class="cbtn" href="tel:02045423325"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call <span class="nb">020 4542 3325</span></span></a><a class="cbtn wa" href="https://wa.me/447364144974" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>WhatsApp us</span></a></div><button type="button" class="cbtn alt" style="width:100%;margin-top:10px" data-payoffx="1">Close</button></div>';
+ d.innerHTML='<div class="card" style="max-width:420px;width:100%;box-sizing:border-box;background:var(--surface);color:var(--ink);padding:20px;border-radius:14px;border:1px solid var(--line)"><h2 id="payoff-h" style="margin:0 0 8px">'+(window.MC_SIGNUP?'Payments open soon':'Card payments are not switched on yet')+'</h2><p>'+(window.MC_SIGNUP?'We are signing up partners now, so nothing can be bought or booked online yet. Nothing has been charged. Questions? Call or WhatsApp us.':'Nothing has been booked or charged. Call or WhatsApp us and we will help.')+'</p><div class="cbtns" style="margin:0 0 4px"><a class="cbtn" href="tel:02045423325"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call <span class="nb">020 4542 3325</span></span></a><a class="cbtn wa" href="https://wa.me/447364144974" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>WhatsApp us</span></a></div><button type="button" class="cbtn alt" style="width:100%;margin-top:10px" data-payoffx="1">Close</button></div>';
  document.body.appendChild(d);var b=d.querySelector('[data-payoffx]');b.onclick=function(){d.remove()};b.focus()}
 /* ---- Real card payments (29 Nov 2026). When the "pay" function says card payments are on, the box shows Stripe's own
    card form instead of the practice one, and a payment only counts once our server has asked Stripe. onPaid(ref) is then
@@ -5608,7 +5637,7 @@ function realSubmit(){var o=cur;if(!o||PAY.busy||!PAY.ref)return;if(!PAY.taken&&
    if(r.error.type==='validation_error'&&(/select a payment method/i.test(em)||(!PAY.done&&!/^(incomplete|invalid)_(number|expiry|cvc|zip|postal)/.test(r.error.code||''))))em='Finish the card box above first: type your card details, or confirm the saved card it shows. Then press Pay.';
    fail(em)}return}
   PAY.taken=true;return realCheck(o)},function(){PAY.busy=false;if(cur===o)fail('That did not work. Check your connection and try again.')})}
-window.GGpay=function(o){if(window.MC_LIVE&&!window.MC_PAY_ON){payOff();return}
+window.GGpay=function(o){if(window.MC_SIGNUP||(window.MC_LIVE&&!window.MC_PAY_ON)){payOff();return}
 if(window.MC_LIVE&&!(o.amount>0)){/* live site and nothing to pay today (a free trial): no card is asked for yet */if(o.onPaid)o.onPaid('none');return}if(o.incvat&&o.amount>0&&!o._iv){o._iv=1;o.sub=String(o.sub||'').replace(/\s*Price includes VAT\.?$/,'')+' Price includes VAT of '+m2(Math.round(o.amount/6*100)/100)+'.'}if(o.vat&&!o.net&&o.amount>0){o.net=o.amount;o.amount=Math.round(o.amount*120)/100;o.sub=(o.sub?o.sub+' ':'')+m2(o.net)+' plus VAT of '+m2(o.amount-o.net)+'.'}cur=o;$('py-desc').textContent=o.desc;$('py-amt').textContent=m2(o.amount)+(o.per?' '+o.per:'');$('py-sub').textContent=o.sub||'';$('py-go').textContent=o.btn||('Pay '+m2(o.amount));
 $('py-form').hidden=false;$('py-done').hidden=true;$('py-3ds').hidden=true;$('py-err').textContent='';$('py-go').disabled=false;
 var u=window.GGuser;if(u){if(!$('py-name').value)$('py-name').value=u.name||'';if(!$('py-pc').value&&u.post)$('py-pc').value=u.post}
@@ -5653,7 +5682,7 @@ if(b.dataset.dbook){if(b.dataset.dreal)return;/* real delivery takes its own pay
 if(!tc||!tc.checked)return;if(k.indexOf('trade')!==0&&!(u2&&u2.role==='customer'))return;
 var a2=+(b.textContent.replace(/,/g,'').match(/£([\d.]+)/)||[0,0])[1];if(!(a2>0))return;e.preventDefault();e.stopImmediatePropagation();
 window.GGpay({amount:a2,desc:'Vehicle delivery',sub:'Paid to The Motoring Central on behalf of the recovery partner. Includes our £9.99 booking fee, of which £1.66 is VAT.',onPaid:function(){PASS['d'+k]=1;var bb=document.querySelector('[data-dbook="'+k+'"]');if(bb)bb.click()}})}},true);
-document.addEventListener('submit',function(e){var f=e.target;if(f.id!=='dl-form')return;if(PASS.dl){delete PASS.dl;return}
+document.addEventListener('submit',function(e){var f=e.target;if(f.id!=='dl-form')return;if(window.MC_SIGNUP)return;/* sign-up mode: no card needed, the trial starts when we open to buyers */if(PASS.dl){delete PASS.dl;return}
 var filled=[].every.call(f.querySelectorAll('input[type=text],input[type=email],input[type=tel],input[type=password]'),function(i){return i.value.trim()!==''});var chk=$('dl-chk');
 if(!filled||(chk&&!chk.checked))return;e.preventDefault();e.stopImmediatePropagation();
 var DP=DPLAN(DPLANSEL());window.GGpay({amount:0,per:'today',desc:'Dealer '+DP.n+' plan ('+DP.range+'): 30-day free trial',sub:'Nothing is taken today. Your trial starts the day you are approved and lasts 30 days, then £'+DP.price+' + VAT a month. Cancel any time during the trial and you pay nothing. After the trial, cancelling needs one month\u2019s notice. One free trial per dealership.',btn:'Save card and start free',doneTitle:'Card saved',doneText:'Nothing has been charged. Your 30-day free trial starts when we approve you, then your '+DP.n+' plan is £'+DP.price+' + VAT a month. We will email you 7 days before your trial ends.',onPaid:function(){PASS.dl=1;if(f.requestSubmit)f.requestSubmit();else f.submit()}})},true);
@@ -8381,7 +8410,7 @@ function make(host,opts){
  /* launch line-up: services that are not open yet are left out of the results, with one "coming soon" note */
  function LA(){var L=window.MCLAUNCH;return L&&L.LIVE&&L.on?L:null}
  function lon(m){var L=LA();return !L||L.on(m)}
- var SOON='<p class="qnote plain">Mechanics and garage repairs and servicing are coming soon. Right now you can book an MOT, tyres, a full valet, recovery, EV charging, bodywork and alloy wheels, or an auto electrician or locksmith, or buy a car or van.</p>';
+ var SOON=window.MC_SIGNUP?'<p class="qnote plain">Online booking opens soon. We are signing up checked local motor businesses now. <a href="#network">Are you a motor business? Join the network</a>.</p>':'<p class="qnote plain">Mechanics and garage repairs and servicing are coming soon. Right now you can book an MOT, tyres, a full valet, recovery, EV charging, bodywork and alloy wheels, or an auto electrician or locksmith, or buy a car or van.</p>';
  function draw(force){var raw=I.value.trim(),q=words(raw),h='',i=0,cut=0;ITEMS=[];X.hidden=!raw;
   var reg=regOf(raw);
   if(!q.length&&!reg){if(force!==true&&document.activeElement!==I&&!raw){R.innerHTML='';return}
@@ -11135,6 +11164,7 @@ function poHtml(u){var W=weeks(10,false),wk=PO.wk||W[0],D=PO.data&&PO.data.week=
    weekly payout is sent to their bank through Stripe. The Stripe cost is ours. */
 function poAcctHtml(){var a=PO.acct,m=PO.acctMsg?'<p class="'+(PO.acctBad?'err':'okmsg')+'" role="status" style="margin:6px 0 0">'+E(PO.acctMsg)+'</p>':'';if(!a||!a.applies)return '';
  var box=function(inner,warn){return '<div class="poacct" style="border:1px solid var(--line);border-left:4px solid '+(warn?'#f5b301':'#2ecc71')+';border-radius:10px;padding:10px 12px;margin:0 0 12px"><b>Getting paid</b>'+inner+m+'</div>'},dis=PO.acctBusy?' disabled':'';
+ if(window.MC_SIGNUP&&!a.ready&&!a.started)return box('<p class="note" style="margin:4px 0 0">You set up payouts to your bank when bookings open. We will email you then. There is nothing to do now.</p>',false);
  if(a.ready)return box('<p class="note" style="margin:4px 0 8px">Your payouts go to your bank account'+(a.bank_last4?' ending <b>'+E(a.bank_last4)+'</b>':'')+', through Stripe, our payment provider. It usually arrives a few working days after we pay you. There is no charge to you.</p><button class="btn sm ghost" type="button" data-poacct="dash"'+dis+'>See my payouts or change my bank details</button>',false);
  if(a.started)return box('<p class="note" style="margin:4px 0 8px"><b>Your payout set-up is not finished</b>, so we cannot pay you through Stripe yet. '+E(a.needs||'Stripe may still be checking your details')+'.</p><button class="btn sm" type="button" data-poacct="go"'+dis+'>Carry on with set-up</button><button class="btn sm ghost" type="button" data-poacct="check"'+dis+' style="margin-left:8px">Check again</button>',true);
  return box('<p class="note" style="margin:4px 0 8px">To be paid straight into your bank account, set up payouts with Stripe, our payment provider. It takes a few minutes and you do it once. Have your bank details and a photo ID to hand. There is no charge to you.</p><button class="btn sm" type="button" data-poacct="go"'+dis+'>Set up payouts</button>',true)}

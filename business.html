@@ -109,12 +109,21 @@ footer{max-width:980px;margin:0 auto;padding:0 12px 30px;font-size:13px;color:va
   <div class="bar"></div>
 </header>
 <main id="app"><div class="card">Loading…</div></main>
-<footer>&copy; The Motoring Central. <a href="index.html#terms">Terms and conditions</a> · <a href="index.html#privacy">Privacy</a> · <a href="index.html#contact">Contact us</a></footer>
+<script>
+/* PARTNER SIGN-UP MODE (owner, 2 Dec 2026), the same switch as index.html: on the live site (and the preview with ?live=1)
+   business accounts are "coming soon" and nothing is paid. The made-up demo (?demo=1) still works. LAUNCH DAY: SIGNUP=false. */
+(function(){var SIGNUP=true,live=/^(www\.)?motoringcentral\.co\.uk$/.test(location.hostname);
+ try{var q=new URLSearchParams(location.search).get('live');if(q==='1')sessionStorage.setItem('mc-live','1');else if(q==='0')sessionStorage.removeItem('mc-live');if(sessionStorage.getItem('mc-live')==='1')live=true}catch(e){}
+ if(!(SIGNUP&&live)||/[?&]demo=1(&|$)/.test(location.search))return;window.MC_BIZ_SOON=true;
+ document.getElementById('app').innerHTML='<div class="card"><h2 style="margin-top:0">Business accounts: coming soon</h2><p>One account for every van: book MOTs, servicing, valets, tyres, bodywork and recovery for your whole fleet, pay from a prepaid balance or a company card, and get one statement a month.</p><p>We are signing up checked local motor businesses now. Business accounts open soon.</p><p><a href="business.html?demo=1">Try the demo account</a> (a made-up firm: nothing is saved or charged) &middot; <a href="index.html#contact">Contact us</a></p></div>'})();
+</script>
+<footer>&copy; The Motoring Central. <a href="index.html#terms">Terms and conditions</a> · <a href="index.html#privacy">Privacy</a> · <a href="index.html#contact">Contact us</a><br>The Motoring Central Ltd is a company registered in England and Wales, number 17606100. Registered office: 7 Sun Marsh Way, Gravesend, DA12 2FE. ICO registration ZC314893.</footer>
 <div id="printable"></div>
 <div id="toast" role="status" hidden></div>
 <script>
 (function(){
 'use strict';
+if(window.MC_BIZ_SOON)return;
 var SB_URL='https://hctboldpuyztugpwexdy.supabase.co',SB_KEY='sb_publishable_RbxYYgru3tOZZuwC5w6OcA_4alE1zBf';
 /* A login that has quietly run out (a wrong clock on the device, or a tab left asleep) is renewed and the request sent once more. */
 function mcFetch(client,anon){var going=null;
