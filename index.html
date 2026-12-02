@@ -517,7 +517,7 @@ section.why h2{font-size:clamp(1.7rem,5vw,2.4rem)!important;line-height:1.12!imp
 html.mc-live .pv-only,html.mc-live .card.draft,html.mc-live .ab-draft,html.mc-nobd a[href="#breakdown"],html.mc-nobd li:has(>a[href="#breakdown"]),html.mc-nobd .bdcover{display:none!important}
 html:not(.mc-live) .live-only{display:none!important}
 /* partner sign-up mode: nothing on sale and no booking promises yet */
-html.mc-signup #launch,html.mc-signup #feat{display:none!important}
+html.mc-signup #launch,html.mc-signup #feat,html.mc-signup .nsu{display:none!important}
 html.mc-live footer.foot-pvonly{display:none!important}
 .pg .foot a{font-weight:400}
 @media (max-width:540px){.pg .pg-two,.pg .pg-row{grid-template-columns:1fr}}
@@ -2279,7 +2279,7 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 <section class="hero"><div class="in dvhero">
 <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Sell more cars. Try it free for 30 days.</h1>
 <div class="dvbox"><video id="dl-vid" controls playsinline autoplay preload="auto" poster="video/dealer-poster.jpg?v=4" width="1280" height="720" aria-label="Video: what dealers need to join The Motoring Central and what they get." src="video/dealer.mp4?v=5"></video><button type="button" class="dvsound" id="dl-snd" hidden>&#128266; Tap anywhere for sound</button></div>
-<button class="cta" id="dl-top" type="button">Join the network: 30 days free</button>
+<button class="cta" id="dl-top" type="button">Join the network<span class="nsu">: 30 days free</span></button>
 <br><a class="swl" href="#cars">Browse cars for sale &rarr;</a></div></section>
 <main>
 <div class="stats"><div><b>30 days</b>free for every dealer</div><div><b>&pound;169 + VAT</b>plans from, a month</div><div><b>5</b>plans to fit your stock</div><div><b>Up to 5</b>free premium ads a month</div></div>
@@ -2319,7 +2319,7 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 <fieldset><legend>Required: proof of trading</legend><p class="note" style="margin:0 0 6px">Upload both documents. They must be valid and in date.</p><label class="up">Trade insurance certificate<input type="file" id="dl-doc1" accept="image/*,.pdf"></label><label class="f" for="dl-exp1" style="margin-top:8px">Trade insurance expiry date</label><input type="date" id="dl-exp1"><label class="up" style="margin-top:12px">Public liability insurance certificate<input type="file" id="dl-doc2" accept="image/*,.pdf"></label><label class="f" for="dl-exp2" style="margin-top:8px">Public liability expiry date</label><input type="date" id="dl-exp2"></fieldset>
 <fieldset><legend>Required: identity check</legend><p class="note" style="margin:0 0 6px">Upload a clear photo of your ID. It must show your name and photo and be in date. It is used to check your identity.</p><label class="f" for="dl-idtype" style="margin-top:0">ID type</label><select id="dl-idtype"><option>Passport</option><option>UK driving licence</option><option>National ID card</option></select><label class="up" style="margin-top:8px">Photo ID<input type="file" id="dl-doc3" accept="image/*,.pdf"></label><label class="f" for="dl-exp3" style="margin-top:8px">ID expiry date</label><input type="date" id="dl-exp3"></fieldset>
 <fieldset><legend>Documents</legend><label class="up">Business registration<input type="file" accept="image/*,.pdf"></label><p class="note">Your documents are stored securely. Only our checking team can see them.</p></fieldset>
-<fieldset><div class="card" style="background:var(--soft);border:0;margin:0"><b>Your plan</b><div class="note" id="dl-plannote"></div><div class="note" style="margin-top:4px">Payment is taken securely by card in the live version, nothing is charged here.</div></div>
+<fieldset><div class="card" style="background:var(--soft);border:0;margin:0"><b>Your plan</b><div class="note" id="dl-plannote"></div><div class="note pv-only" style="margin-top:4px">Payment is taken securely by card in the live version, nothing is charged here.</div></div>
 <label class="chk one"><input type="checkbox" id="dl-chk"><span>I agree to the <a href="#terms" data-tsec="tc-dealer">dealer terms</a> and the monthly fee for my chosen plan after my 30-day free trial, and to one month&rsquo;s notice to cancel after the trial. I am responsible for the vehicles I sell, my adverts and any warranty I give.</span></label></fieldset>
 <p class="err" id="dl-err" role="alert"></p>
 <button class="btn" type="submit" id="dl-btn">Start my 30-day free trial</button>
@@ -3588,7 +3588,7 @@ window.MCprefill=function(mailId){var u=window.GGuser;if(!u)return;var pre=Strin
 function rjStarted(){var u=window.GGuser;return !!(u&&u.sbid&&u.role==='recovery'&&u.status==='started')}
 function rjDraw(){var on=rjStarted(),sent=!$('r-ok').hidden;$('rj-pub').hidden=on||sent;$('rj-in').hidden=!on;$('rj-pubm').hidden=on||sent;$('rj-app').hidden=!(on||sent);if(on)MCprefill('r-mail');
  /* arriving signed in from the "confirm your email" link lands on the home page: take them to their application, once */
- if(on){var h0=(location.hash||'').replace('#','');try{if(!sessionStorage.getItem('mc_rj_go')&&(h0===''||h0==='drivers'||h0==='login')){sessionStorage.setItem('mc_rj_go','1');location.hash='recovery'}}catch(e){}}
+ if(on){var h0=(location.hash||'').replace('#','');try{if(sessionStorage.getItem('mc_rj_go')!==u.sbid&&(h0===''||h0==='drivers'||h0==='login')){sessionStorage.setItem('mc_rj_go',u.sbid);location.hash='recovery'}}catch(e){}}
  if(on&&!RWV){var ov=$('rc-vid');if(ov){var ro=MCwv.from(ov),bx=ov.closest('.dvbox')||ov,hs=document.createElement('div');bx.parentNode.insertBefore(hs,bx);bx.remove();RWV=MCwv(hs,ro)}}
  if(!on&&RWV&&!RWV.paused)RWV.pause()}
 var RWV=null;
@@ -4313,7 +4313,7 @@ function $(i){return document.getElementById(i)}
 function m(n){return '£'+n.toFixed(2)}
 function calc(){var c=+$('dl-cars').value,n=+$('dl-n').value;$('dl-carsv').textContent=c;$('dl-nv').textContent=n;var i=DPLANFOR(c),P=DPLAN(i),fr=Math.min(n,P.free),ex=n-fr;
 $('dl-sum').innerHTML='<tr><td>'+P.n+' plan<small>'+P.range+', billed monthly</small></td><td>'+m(P.price)+'</td></tr><tr><td>Vehicle history checks: '+P.checks+' a month<small>Finance, write-off and stolen. Extra checks £3.50 + VAT each</small></td><td>Included</td></tr><tr><td>Free premium ads: '+fr+' of '+P.free+'<small>Each runs 2 weeks or until sold</small></td><td>'+m(0)+'</td></tr><tr><td>Extra premium ads: '+ex+' x '+m(DEXTRA)+'</td><td>'+m(ex*DEXTRA)+'</td></tr><tr><td>VAT at 20%</td><td>'+m((P.price+ex*DEXTRA)*0.2)+'</td></tr><tr class="k"><td>Monthly total after your 30-day free trial, including VAT</td><td>'+m((P.price+ex*DEXTRA)*1.2)+'</td></tr>'}
-function plan(){var P=DPLAN(DPLANSEL());$('dl-plannote').textContent='30-day free trial with 3 history checks. Then '+P.n+' plan: '+P.range+', '+m(P.price).replace('.00','')+' a month'+(P.free?', with '+P.free+' free premium ad'+(P.free>1?'s':'')+' a month (each runs 2 weeks or until sold).':'.')+' Extra premium ads are £5.00 + VAT each (usually £9.99 + VAT). '+DCHECKTXT(P);$('dl-btn').textContent=window.MC_SIGNUP?'Apply to join':'Start my 30-day free trial';if(window.MC_SIGNUP)$('dl-plannote').textContent='Your free month starts the day we open to the public, and we email you that day. No card is needed now and nothing is charged. Then '+P.n+' plan: '+P.range+', '+m(P.price).replace('.00','')+' + VAT a month. '+DCHECKTXT(P).replace('Your 30-day free trial includes 3 history checks.','');$('dl-oknote').textContent='We are checking your documents, usually within 2 working days. We will email you as soon as you are approved. You can then log in and list '+(P.max===Infinity?'as many cars and vans as you like':'up to '+P.max+' cars and vans')+'. Your 30-day free trial starts the day you are approved. Nothing has been charged.'}
+function plan(){var P=DPLAN(DPLANSEL());$('dl-plannote').textContent='30-day free trial with 3 history checks. Then '+P.n+' plan: '+P.range+', '+m(P.price).replace('.00','')+' a month'+(P.free?', with '+P.free+' free premium ad'+(P.free>1?'s':'')+' a month (each runs 2 weeks or until sold).':'.')+' Extra premium ads are £5.00 + VAT each (usually £9.99 + VAT). '+DCHECKTXT(P);$('dl-btn').textContent=window.MC_SIGNUP?'Apply to join':'Start my 30-day free trial';if(window.MC_SIGNUP)$('dl-plannote').textContent='Your free month starts the day we open to the public, and we email you that day. No card is needed now and nothing is charged. Then '+P.n+' plan: '+P.range+', '+m(P.price).replace('.00','')+' + VAT a month. '+DCHECKTXT(P).replace('Your 30-day free trial includes 3 history checks.','');$('dl-oknote').textContent='We are checking your documents, usually within 2 working days. We will email you as soon as you are approved. You can then log in and list '+(P.max===Infinity?'as many cars and vans as you like':'up to '+P.max+' cars and vans')+'. '+(window.MC_SIGNUP?'Your free month starts the day we open to the public, and we will email you that day. Nothing has been charged and no card is needed yet.':'Your 30-day free trial starts the day you are approved. Nothing has been charged.')}
 $('dl-plan').addEventListener('change',plan);plan();$('dl-cars').addEventListener('input',calc);
 function slots(){var u=window.GGslots?window.GGslots():0;$('dl-slots').textContent=u+' advert'+(u===1?'':'s')+' on the banner right now'}
 $('dl-n').addEventListener('input',calc);calc();slots();
@@ -4747,7 +4747,7 @@ setTimeout(function(){if(window.MCvtsFill)window.MCvtsFill()},0);
 return '<div class="motag" style="margin-top:10px;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 12px"><p style="margin:0 0 8px"><b>DVSA test station number:</b> '+(u.vts?esc(u.vts)+' <span data-vtsq="'+esc(u.vts)+'" data-vtsn="'+esc(u.name||'')+'">checking the DVSA list…</span>':'<span style="color:#FCA5A5">none given</span>'+(u.sbid?'':' (sample account)'))+'</p><b>MOT fee paid to this test centre</b><p class="note" style="margin:4px 0 0">Fixed, no negotiation: the official maximum less a flat £5 booking fee for every class, £49.85 for a car MOT (class 4). We keep £5 (including 83p VAT).</p></div>'}
 function appCardBase(u){var ck=u.ck||[0,0,0,0,0],all=ck.every(Boolean);
 var bad=(u.docs||[]).some(function(d){return dleft(d.exp)<0});
-var s='<div class="card app" data-app="'+esc(u.email)+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:1.05rem">'+esc(u.name)+'</b><div class="note">'+ROLES[u.role]+(u.sub?' ('+({mobile:'mobile mechanic',garage:'garage',autoelec:'auto electrician or locksmith'}[u.motOnly?'x':u.sub]||(u.motOnly?'MOT test station':u.sub))+(u.aeWhere?', '+u.aeWhere.toLowerCase():'')+')':'')+', '+esc(u.town||'')+'</div><div class="note">'+esc(u.email)+', '+esc(u.phone||'')+'</div>'+(u.source?'<div class="note">Came from: <b>'+esc(u.source)+'</b></div>':'')+'</div><span class="stat">Submitted '+ago(u.submitted||Date.now())+'</span></div>'
+var s='<div class="card app" data-app="'+esc(u.email)+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:1.05rem">'+esc(u.name)+'</b><div class="note">'+ROLES[u.role]+(u.sub?' ('+(u.role==='mechanic'?({mobile:'mobile mechanic',garage:'garage',autoelec:'auto electrician or locksmith'}[u.motOnly?'x':u.sub]||(u.motOnly?'MOT test station':u.sub)):u.sub)+(u.aeWhere?', '+u.aeWhere.toLowerCase():'')+')':'')+', '+esc(u.town||'')+'</div><div class="note">'+esc(u.email)+', '+esc(u.phone||'')+'</div>'+(u.source?'<div class="note">Came from: <b>'+esc(u.source)+'</b></div>':'')+'</div><span class="stat">Submitted '+ago(u.submitted||Date.now())+'</span></div>'
 +'<p class="note" style="margin:8px 0 0">Rates: '+rateText(u)+'</p>'+motAgreedBox(u)+docRows(u)
 +'<div style="margin-top:8px"><b>Review checklist</b>'+CK.map(function(t,i){return '<label class="ck"><input type="checkbox" data-ck="'+i+'"'+(ck[i]?' checked':'')+'><span>'+t+'</span></label>'}).join('')+'</div>';
 if(bad)s+='<p class="note" style="color:#ff9d94;font-weight:700;margin:6px 0 0">A certificate has expired. Reject this application or ask for a current copy.</p>';
@@ -4775,7 +4775,7 @@ else body.innerHTML=certSvg(u,d);
 $('docview').showModal()}
 $('dv-close').addEventListener('click',function(){$('docview').close()});
 window.GGadmin=function(){
-var list=USERS.filter(function(u){return u.role!=='admin'&&(!adm.role||u.role===adm.role)});
+var list=USERS.filter(function(u){return u.role!=='admin'&&!(window.MC_LIVE&&u.pass)&&(!adm.role||u.role===adm.role)});/* the built-in demo partners (they have a demo password) are not listed on the live site */
 function by(s){return list.filter(function(u){return u.status===s})}
 var pend=by('pending').sort(function(a,b){return (a.submitted||0)-(b.submitted||0)}),appr=by('approved'),rej=by('rejected').concat(by('suspended')),strt=by('started').sort(function(a,b){return (b.joined||0)-(a.joined||0)});
 var exp=appr.filter(function(u){return (u.docs||[]).some(function(d){return dleft(d.exp)<=30})});
@@ -5963,7 +5963,7 @@ var C=[
  {view:'v-instr',role:'instructor',hash:'instructors',form:'in-form',ok:'in-ok',mail:'in-mail',pass:'in-pass',calc:/^Where the money goes/,video:'in-vid',vmins:'2½',
   h1:'Driving instructors: a full diary, paid up front.',sub:'Learners near you choose you, pick a free time from your live diary, and pay online.',
   pts:['<b>You set your hourly rate,</b> and any discount you give for block bookings and intensive courses.','<b>Every lesson is paid up front.</b> No chasing learners for money, no cash in the car.',FEE,WK,'<b>A free live diary.</b> Set your hours once. Lessons drop straight in, and learners can only book when you are free.','<b>The learner pays no booking fee,</b> so your price is the price they see.']},
- {view:'v-dealers',role:'dealer',hash:'dealers',form:'dl-form',ok:'dl-ok',mail:'dl-mail',pass:'dl-pass',calc:/^Work out your cost/,video:'dl-vid',vmins:'2',cta:'Join: 30 days free',free:'Nothing is charged during your free trial.',apply:'Join the dealer network',
+ {view:'v-dealers',role:'dealer',hash:'dealers',form:'dl-form',ok:'dl-ok',mail:'dl-mail',pass:'dl-pass',calc:/^Work out your cost/,video:'dl-vid',vmins:'2',cta:window.MC_SIGNUP?'Apply to join':'Join: 30 days free',free:window.MC_SIGNUP?'No card is needed. Your free month starts the day we open to the public.':'Nothing is charged during your free trial.',apply:'Join the dealer network',
   h1:'Car and van dealers: sell more stock. Try it free for 30 days.',sub:'Your cars and vans in front of local buyers, with the tools to run your forecourt.',
   pts:['<b>30 days free on every plan,</b> with 3 vehicle history checks included.','<b>Plans from £169 + VAT a month.</b> No commission on the cars you sell.','<b>Buyers message you directly.</b> Every lead is saved and tracked for you.','<b>Founding dealers:</b> the first 30 pay for 8 months and get 12, with free premium ads.','<b>Forecourt tools included:</b> stock book, sales invoices, your own showroom page and a stock feed.','<b>Cancel any time in your trial</b> and pay nothing.']}];
 function vkey(c){if(!c.vars)return '';var h=(location.hash||'').replace('#','');return c.vars[h]?h:'all'}
@@ -6002,7 +6002,7 @@ function draw(){C.forEach(function(c){if(!c._pub)return;var on=started(c),sent=!
    if(!wo&&c._wvh&&!c._wvh.hidden){c._wvh.hidden=true;var nn=c._wvh.nextSibling;if(nn&&nn.classList&&nn.classList.contains('note'))nn.hidden=true}}
   else if(c._wv&&!c._wv.paused)c._wv.pause();
   if(c.vars&&c._vk!==vkey(c)&&!on)pitch(c)});
- var u=window.GGuser;if(u&&u.sbid&&u.status==='started'&&u.role!=='recovery'){var h0=(location.hash||'').replace('#','');try{if(!sessionStorage.getItem('mc_rj_go')&&(h0===''||h0==='drivers'||h0==='login')){sessionStorage.setItem('mc_rj_go','1');location.hash=page(u)}}catch(e){}}}
+ var u=window.GGuser;if(u&&u.sbid&&u.status==='started'&&u.role!=='recovery'){var h0=(location.hash||'').replace('#','');try{if(sessionStorage.getItem('mc_rj_go')!==u.sbid&&(h0===''||h0==='drivers'||h0==='login')){sessionStorage.setItem('mc_rj_go',u.sbid);location.hash=page(u)}}catch(e){}}}
 C.forEach(function(c){try{build(c)}catch(e){}});draw();setInterval(draw,600);window.addEventListener('hashchange',draw);
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.rj-top');if(!t)return;var W=t.closest('[id^="v-"]'),f=W&&W.querySelector('.rj-start');if(!f)return;f.closest('.rjcol').scrollIntoView({behavior:'smooth'});var m=f.querySelector('.rj-mail');if(m)m.focus({preventScroll:true})});
 document.addEventListener('submit',function(e){var f=e.target;if(!f.classList||!f.classList.contains('rj-start'))return;e.preventDefault();var W=f.closest('[id^="v-"]'),c=C.filter(function(x){return W&&x.view===W.id})[0];if(!c)return;
@@ -6651,7 +6651,7 @@ function dateOnly(t){return t?new Date(t).toLocaleDateString('en-GB',{day:'numer
 function money(n){return '£'+n.toFixed(2)}
 function customers(){var m={},A=window.MCtrack.all();
  function get(e,n){e=String(e||'').toLowerCase();if(!e)return null;return m[e]=m[e]||{email:e,name:n||e,phone:'',post:'',joined:0,news:null,bookings:[],enquiries:[],other:[]}}
- (window.GGcustomers||[]).forEach(function(c){var x=get(c.email,c.name);x.name=c.name;x.phone=c.phone||'';x.post=c.post||'';x.joined=c.joined||0;x.news=!!c.news;x.acct=true;
+ (window.GGcustomers||[]).filter(function(c){return !(window.MC_LIVE&&c.pass)}).forEach(function(c){var x=get(c.email,c.name);x.name=c.name;x.phone=c.phone||'';x.post=c.post||'';x.joined=c.joined||0;x.news=!!c.news;x.acct=true;
   (c.bookings||[]).forEach(function(b){x.bookings.push({t:b.t,text:b.text})});(c.enquiries||[]).forEach(function(b){x.enquiries.push({t:b.t,text:b.text||b.about})})});
  (window.MCinbox?window.MCinbox():[]).forEach(function(it){var d=it.data||{};
   if(it.type==='booking'||it.type==='enquiry'){var x=get(d.acct,d.customer);if(!x)return;if(d.phone&&!x.phone)x.phone=d.phone;var l=it.type==='booking'?x.bookings:x.enquiries,t=d.t||it.t;if(!l.some(function(q){return q.t===t}))l.push({t:t,text:d.text||it.summary})}
@@ -6710,7 +6710,7 @@ function deals(){var out=[],seen={};
   else if(type==='enquiry'){m=/^Message sent to (.+?)\. /.exec(extra||'');if(m)d.partners=[m[1]];d.service='Car or van advert'}
   else if(type==='application'){d.partners=[extra];d.service='Job advert'}
   d.partners=d.partners.map(pname).filter(Boolean);out.push(d)}
- (window.GGcustomers||[]).forEach(function(c){(c.bookings||[]).forEach(function(b){push('booking',b.kind,b.text||'',b.t)});(c.enquiries||[]).forEach(function(b){push('enquiry','',b.text||'',b.t,b.about)})});
+ (window.GGcustomers||[]).filter(function(c){return !(window.MC_LIVE&&c.pass)}).forEach(function(c){(c.bookings||[]).forEach(function(b){push('booking',b.kind,b.text||'',b.t)});(c.enquiries||[]).forEach(function(b){push('enquiry','',b.text||'',b.t,b.about)})});
  (window.MCinbox?window.MCinbox():[]).forEach(function(it){var x=it.data||{};
   if(it.type==='booking')push('booking',x.kind,x.text||it.summary||'',x.t||it.t);
   else if(it.type==='enquiry')push('enquiry','',x.text||'',x.t||it.t,x.about||it.summary);
@@ -7005,7 +7005,7 @@ function addBooking(d,quiet){if(!d||!d.t||S.B[d.t])return S.B[d.t];var p=d.partn
   if(p){note(b,'partner','email','New booking from '+b.cust,'You have a new booking through The Motoring Central. '+b.text+' Customer: '+b.cust+(b.phone?', '+b.phone:'')+'. Open your dashboard to message them or update the job.');
    note(b,'partner','text','New booking','Motoring Central: new '+b.kind.toLowerCase()+' booking from '+b.cust+'. Open your dashboard for details.')}}
  keep();return b}
-function seed(){(window.GGcustomers||[]).forEach(function(c){(c.bookings||[]).forEach(function(x){if(!S.B[x.t])addBooking({t:x.t,acct:c.email,customer:c.name,phone:c.phone,kind:x.kind,text:x.text,veh:x.veh},Date.now()-x.t>6e4)})})}
+function seed(){(window.GGcustomers||[]).filter(function(c){return !(window.MC_LIVE&&c.pass)}).forEach(function(c){(c.bookings||[]).forEach(function(x){if(!S.B[x.t])addBooking({t:x.t,acct:c.email,customer:c.name,phone:c.phone,kind:x.kind,text:x.text,veh:x.veh},Date.now()-x.t>6e4)})})}
 var STEP={onway:['On the way','{p} is on the way'],started:['Job started','{p} has started your job'],done:['Completed','Your job is complete']};
 function setStatus(t,st){var b=S.B[t];if(!b||!STEP[st])return;b.status=st;var p=b.partner||'Your partner',first=b.cust.split(' ')[0];
  if(st==='onway'){note(b,'customer','text',p+' is on the way','Motoring Central: '+p+' is on the way and should be with you in about 20 minutes.');note(b,'customer','app',p+' is on the way','They should be with you in about 20 minutes. Message them if you need to.')}
