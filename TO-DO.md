@@ -563,6 +563,17 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   customer account had made (its add-only money and activity records were unlocked for that one delete and locked again).
   3 orphan test photos remain in storage bucket advert-photos (remove in the Supabase Storage page if wanted).
   DONE 2 Dec: Supabase Authentication Site URL is https://motoringcentral.co.uk; main and www redirect URLs listed.
+- LIVE SIGN-UP TEST PASSED 2 Dec (REF TMC-UPD-20261202-D): a valeter and a dealer applied, confirmed, were approved on
+  motoringcentral.co.uk; every email link went to the main address. Both test accounts deleted afterwards, and the founding
+  numbers held by TEST accounts cleared, so the first real business in each trade is no. 1 (re-approving a TEST account
+  would take a place again). Fixed from it: dealer page wording in sign-up mode (Apply to join, free month from the public
+  launch, preview-only payment note hidden), "We have received your application" now worded per trade (migration
+  20261202c), admin label "Valeter (mobile)", built-in demo partners and customer hidden from the admin console on the
+  live site, return to the unfinished form after confirming is per account.
+  OWNER TO DO: in Supabase > Authentication > Emails > Confirm signup, replace the sentence "...so we can send you your
+  booking confirmations, quotes and messages." with the new one in supabase/email-templates/confirm-signup.html.
+  BEFORE LAUNCH: the vimen+ TEST partner accounts (about 20 approved) must go, or they show to customers once booking
+  opens. Staff notices go to the owner's staff login email (owner to say if they should go to a company address).
 - STILL TO DO: (3) a real partner and dealer application on the main address (email arrives, approval works); (4) optionally
   switch Vercel's www redirect from 307 to 308.
 - LAUNCH DAY (when the owner says): live Stripe keys; SIGNUP=false in index.html and business.html; the launch date set in
