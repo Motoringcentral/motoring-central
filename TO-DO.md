@@ -542,6 +542,23 @@ CAPTIONS ARE OFF for now (the .vtt files are still in video/). Before putting th
 STILL NO VIDEO for mechanics, garages, auto electricians, valeters, body shops and tyre fitters: OWNER TO DECIDE (one
 video for all of them, or one each). Tools are in tools/video (voice model and fonts need downloading again).
 
+## HAND CAR WASHES (owner, 3 Dec 2026; GoWash-style). Stage 1 DONE, stages 2 and 3 TO BUILD before launch
+- Owner's decisions: hand car washes only (not automatic or jet wash, for now); drivers pay in the app and drive in (no
+  time slots); car washes pay 10% + VAT like everyone; NO booking fee for drivers on washes; fleets pay at car washes from
+  their business account from day one; recruit car washes now, driver and fleet paying opens at launch.
+- STAGE 1 (done): trade 'carwash' (migration 20261203a: role lists, founding places, labels, area, near search, public
+  list shows siteAddr, siteLoc, hours, rcws). Join page #car-washes (two-step sign-up), price list MCwash (rates.w =
+  [{n, p:[small, medium, large or 4x4, van]}], up to 10 wash types), opening hours (details.hours, also the area week),
+  lanes, vehicles, worker declaration (details.workers, required: right to work and minimum wage), optional Responsible
+  Car Wash Scheme badge (details.rcws). Dashboard: prices card. Join the network: chip and card. 10 founding places.
+- STAGE 2 (to build): wash passes. Driver picks a car wash and a wash, pays (no booking fee), gets a pass: 4-digit code,
+  QR and plate, for that site only, valid to the end of the next day, used once. Site screen "Today's wash passes": tap
+  Done, type the code or scan. Payout weekly for passes marked done (price less 10% + VAT). Unused passes refunded
+  automatically. Driver asked "Did you get your wash?": a no holds that payout and opens a complaint. Admin: every pass,
+  and flags (odd hours, many "no"s, passes marked done in bulk).
+- STAGE 3 (to build): business accounts pay at car washes: which vans, which wash types, a limit per van per week,
+  optional "after" photo with the plate when the site taps Done, every wash on the monthly statement.
+
 ## FRESH START 3 Dec 2026 (owner's decision): every sign-up from now on is a real business
 - Deleted with the owner's final yes: every test login (the vimen+ partners and Test Customer, the unfinished
   instructor test on a personal address, and the Test Reviewer staff login), with all their bookings, payments, adverts,
