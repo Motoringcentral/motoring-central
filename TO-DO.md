@@ -542,6 +542,14 @@ CAPTIONS ARE OFF for now (the .vtt files are still in video/). Before putting th
 STILL NO VIDEO for mechanics, garages, auto electricians, valeters, body shops and tyre fitters: OWNER TO DECIDE (one
 video for all of them, or one each). Tools are in tools/video (voice model and fonts need downloading again).
 
+## DONE 3 Dec 2026: Vercel Web Analytics on the main address
+- Switched on in the Vercel project by the owner (REF TMC-UPD-20261203-A); counting confirmed with a test visit.
+- Code: the VISIT COUNTING script at the top of index.html (and a short one in business.html). Main address only; no
+  cookies. Only a page name from a fixed list is sent (never the rest of the address, so sign-in links and demo codes
+  never leave the page), plus ?src= and utm_source / utm_medium / utm_campaign so adverts and posts can be compared.
+- Privacy policy (who we share with) and cookie notice ("Counting visits, without cookies") say so.
+- Tagged links for posts, e.g. motoringcentral.co.uk/?src=fb-dealers#dealers ; the same tag is saved on applications.
+
 ## LIVE IN PARTNER SIGN-UP MODE (2 Dec 2026, REF TMC-UPD-20261202-B)
 - motoringcentral.co.uk is on Vercel (www redirects to it); preview.motoringcentral.co.uk unchanged. Vercel Pro and
   Supabase Pro are active. app_settings site_url is now https://motoringcentral.co.uk (email and demo links).
