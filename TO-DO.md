@@ -41,6 +41,9 @@ This file has three parts:
   footers, terms, privacy policy, About us and emails. Still to add there when it arrives: the VAT number.
 - Sign up 3 to 5 real local partners for launch day. Business insurance.
 - Have a working mechanic read the guided check questions before launch.
+- START NOW (3 Dec 2026, for the partner app): apply for a D-U-N-S number for The Motoring Central Ltd. It is free
+  from Dun & Bradstreet and can take a couple of weeks. Apple and Google ask for it when a limited company opens a
+  developer account (check their sign-up pages for the current rule). Nothing else is needed yet. See PARTNER APP.
 
 ## C. Waiting on others
 - DONE 29 Nov: the business bank account is OPEN. Now: the owner opens the Stripe account in the company's name
@@ -290,6 +293,10 @@ This file has three parts:
   call are the intended ones (jobs_live, job_apply and the older public ones); the refund functions are server-only.
 - Smaller ideas: see "3. Smaller ideas, not done yet" and FUTURE PROJECTS.
 - If Vercel storage becomes a problem again: move the six videos out of the publish.
+
+- AFTER LAUNCH, not before (owner, 3 Dec 2026: "that's definitely the next step"): the PARTNER APP. The partner
+  side of the site wrapped as a real app in the App Store and Google Play. Nothing is built yet. Plan and order of
+  work are in PARTNER APP (PART 3, next to FUTURE PROJECTS). It must not delay the January launch.
 
 ## E. When Stripe is connected
 - DONE 29 Nov (chat session): Stripe SANDBOX connected ("The Motoring Central LTD sandbox", not the older "Test mode" one).
@@ -920,6 +927,27 @@ confirmation statement within 12 months; first accounts about 21 months after in
   (and can turn a fault into a quote). Supplier in China, once the business is earning.
 - Growth ideas: turning MOT advisories into quotes; a page for each town and service (for Google); partner QR stickers
   for their vans and premises; refer a friend. Already built: free MOT and tax reminders, business accounts.
+
+## PARTNER APP (planned 3 Dec 2026, not built; the next step after launch)
+The owner asked how hard it would be to make the site a mobile app, and chose an app for PARTNERS only. Customers
+stay on the website.
+- What it is: the partner dashboards we already have (diary, jobs and quotes, dealer stock, payouts, service and
+  inspection sheets) inside an app shell (Capacitor or similar), using the same Supabase database and log-ins.
+  Not a rebuild.
+- Why partners: instant job alerts on the phone (new booking, quote request, diary change), the camera for job
+  photos and documents, staying signed in. These app-only features also make Apple less likely to reject it as
+  "just a website in a box".
+- Payments: partners keep paying for plans and adverts on the website; the app is for running jobs. This keeps it
+  clear of Apple's in-app payment rules. Check the rules again before submitting.
+- Order of work, after the website is live:
+  1. Before the app: make the partner side installable from the website ("Add to home screen", own icon), so
+     partners have an icon from day one. Small job, no cost.
+  2. Owner opens an Apple developer account (about $99 a year) and a Google Play account (about $25 once) in the
+     company's name. Both need the D-U-N-S number (PART 1, section B). Check the prices when signing up.
+  3. Android first: it can be built on the owner's Windows PC.
+  4. iPhone straight after: it needs a Mac or a paid cloud build service. Owner to choose.
+  5. Push notifications for partners, then store listings, screenshots and the privacy forms both stores ask for.
+- Rough size: 2 to 4 weeks of sessions, plus store review time.
 
 ## "REAL PEOPLE" CLAIM REMOVED (28 Nov 2026)
 Owner's decision: he cannot staff support alone and will bring in AI, especially for phone calls. So the site no longer
