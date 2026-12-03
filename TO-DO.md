@@ -563,6 +563,8 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   Done, type the code or scan. Payout weekly for passes marked done (price less 10% + VAT). Unused passes refunded
   automatically. Driver asked "Did you get your wash?": a no holds that payout and opens a complaint. Admin: every pass,
   and flags (odd hours, many "no"s, passes marked done in bulk).
+  Show the car wash's own logo (partners.logo / logoUrl, already uploaded at sign-up or in Set-up, Logo and website) at the top of the
+  driver's wash pass and of the kiosk screen: the pitch PDF (pitch/carwash.js) shows them that way as previews.
 - STAGE 3 (to build): business accounts pay at car washes: which vans, which wash types, a limit per van per week,
   optional "after" photo with the plate when the site taps Done, every wash on the monthly statement.
 
