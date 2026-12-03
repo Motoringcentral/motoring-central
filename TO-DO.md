@@ -542,6 +542,17 @@ CAPTIONS ARE OFF for now (the .vtt files are still in video/). Before putting th
 STILL NO VIDEO for mechanics, garages, auto electricians, valeters, body shops and tyre fitters: OWNER TO DECIDE (one
 video for all of them, or one each). Tools are in tools/video (voice model and fonts need downloading again).
 
+## FRESH START 3 Dec 2026 (owner's decision): every sign-up from now on is a real business
+- Deleted with the owner's final yes: every test login (the vimen+ partners and Test Customer, the unfinished
+  instructor test on a personal address, and the Test Reviewer staff login), with all their bookings, payments, adverts,
+  quotes, payouts, trade listings, job ads and documents; the test contact messages, enquiry, job application and demo
+  requests; the testing email log. Kept: the owner's staff login (owner), the tyre fitter and Q2U demo links, the MOT
+  station list (prospects), company details and settings.
+- No partners, no founding places taken (all 30 dealer and all 10 per trade free).
+- OWNER TO DO: about 60 leftover test files in Supabase Storage (buckets partner-docs, advert-photos, job-photos,
+  job-records): every file there now belongs to a deleted test account, so each bucket can be emptied in the Storage page.
+- From now on: test with a NEW login only if needed, and delete it straight after, or it takes a founding place.
+
 ## DONE 3 Dec 2026: Vercel Web Analytics on the main address
 - Switched on in the Vercel project by the owner (REF TMC-UPD-20261203-A); counting confirmed with a test visit.
 - Code: the VISIT COUNTING script at the top of index.html (and a short one in business.html). Main address only; no
