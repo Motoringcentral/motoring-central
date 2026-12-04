@@ -2,7 +2,7 @@
 // Facts as the site works today: own prices per rim size and per exact size, extras, call-out in and out of hours,
 // mobile / garage / both, booking by the exact tyre size, paid in full when booked, 10% + VAT per completed job,
 // paid weekly, the first 10 fitters approved are founding partners.
-const build=K=>require('./roadside.js')(K,{aud:'mobile tyre fitters',pick:'Tyre fitter',url:'https://preview.motoringcentral.co.uk/#tyres',date:'1 December 2026',
+const build=K=>require('./roadside.js')(K,{aud:'mobile tyre fitters',pick:'Tyre fitter',url:'https://motoringcentral.co.uk/?src=pdf-tyres#tyres',date:'4 December 2026',
  h1a:'More tyre jobs.',h1b:'Your prices, paid up front.',
  lead:'Drivers near you book new tyres, puncture repairs and fitting at your own prices, by their exact tyre size. They pay in full when they book, and the job lands on your dashboard with directions to the car.',
  list:'MOTs, servicing and repairs, tyres, valeting, bodywork, recovery, electric car charging, and cars and vans for sale',
@@ -29,7 +29,7 @@ const build=K=>require('./roadside.js')(K,{aud:'mobile tyre fitters',pick:'Tyre 
   ['They pay in full.','The job appears on your dashboard with the exact tyre size, the address and the customer\'s phone number, and you get an email.'],
   ['Tap "On my way".','The customer gets an email straight away. Navigate opens directions to the spot they pinned on the map.'],
   ['Fit the tyres and tap "Job done".','The customer is asked to leave you a review.'],
-  ['You are paid.','Weekly, straight to your bank. Your statement lists every job and every payment.']],
+  ['You are paid.','Every week, to your bank: automatically through Stripe or by bank transfer, your choice. Your statement lists every job and every payment.']],
  dash:['Every booked job with the tyre size, the address and the phone number','Navigate, Call and Message buttons on each job','Your full price list: rim sizes, exact sizes, extras and call-outs','Upload your price list as a spreadsheet, or download a template','Base postcode, travel distance, working days and hours','Weekly payout statements'],
  cust:['Messages: you and the customer can message each other about the job, and each of you is emailed','The customer is emailed when you are on the way and when the job is done','Your own profile page with reviews from customers','Quote requests for sizes you have not priced'],
  tipH:'Do you also have a garage or unit?',tipP:'Choose "Both" when you join. Drivers can then book you at your garage in your opening hours, with your address and a map pin, as well as at their home or work.',
@@ -41,7 +41,7 @@ const build=K=>require('./roadside.js')(K,{aud:'mobile tyre fitters',pick:'Tyre 
  before:'start work on a car',
  job:200,jobName:'A £200.00 tyre job',
  need:['Your business name, base postcode and phone number','Whether you are mobile, at a garage or both, and your garage address','Your prices: call-out, fitting and extras, and the tyres you sell','Your trade insurance certificate','Your public liability insurance certificate','A photo ID: passport, UK driving licence or national ID card'],
- qa:[['Who sets the price?','You do, for every size, type and extra. Customers see your fitted price before they choose you.'],['Who supplies the tyres?','You do, from your van stock or your wholesaler, at the prices you set.'],['When am I paid?','Weekly, straight to your bank. Every job is paid for when it is booked.'],['Am I tied in?','No. There is no contract and no monthly fee. Leave whenever you like.']]});
+ qa:[['Who sets the price?','You do, for every size, type and extra. Customers see your fitted price before they choose you.'],['Who supplies the tyres?','You do, from your van stock or your wholesaler, at the prices you set.'],['When am I paid?','Every week, to your bank: automatically through Stripe or by bank transfer, your choice. Every job is paid for when it is booked.'],['Am I tied in?','No. There is no contract and no monthly fee. Leave whenever you like.']]});
 module.exports=build;
 if(require.main===module)(async()=>{const fs=require('fs');const {chromium}=require('playwright');const K=require('./build.js');
  const html=build(K);fs.writeFileSync(__dirname+'/tyres.html',html);

@@ -1,5 +1,5 @@
 module.exports=function(K){const T=7,F='A proposal for MOT test stations · The Motoring Central',tag='For MOT test stations';
-const URL='https://preview.motoringcentral.co.uk/#mot-station';
+const URL='https://motoringcentral.co.uk/?src=pdf-mot#mot-station';
 const p1=`<section class="page"><div class="cover">
  <div class="brand"><div class="lg">${K.LOGO}</div><div><b>The Motoring Central</b><small>Buy. Fix. Clean. Rescue.</small></div></div>
  <p class="kick">A proposal for MOT test stations</p>
@@ -20,7 +20,7 @@ const p2=`<section class="page t1">${K.head(tag)}
  <div class="card"><h3>Booked 24 hours a day</h3><p>Drivers book and pay online at any time. You open up in the morning and the new bookings are already in your diary.</p></div>
  <div class="card"><h3>A free live diary</h3><p>Online MOTs drop straight into your MOT bays with the customer, the vehicle and the registration. Add your own walk-ins and phone bookings too.</p></div>
  <div class="card"><h3>Never double booked</h3><p>When you add a walk-in or block out time, that slot closes online straight away. Two people can never book the same time.</p></div>
- <div class="card"><h3>Paid up front</h3><p>The customer pays in full when they book. Nothing to collect at the counter and no chasing payments. You are paid weekly, straight to your bank.</p></div>
+ <div class="card"><h3>Paid up front</h3><p>The customer pays in full when they book. Nothing to collect at the counter and no chasing payments. You are paid every week to your bank, automatically through Stripe or by bank transfer, your choice.</p></div>
  <div class="card"><h3>Your hours, your gaps</h3><p>You choose the days you test, your first and last test, and 30, 45 or 60 minutes per MOT, for up to 3 MOT bays.</p></div>
  <div class="card"><h3>No price war</h3><p>Every station on our network charges the same price: the official maximum fee. Customers choose you for your location, your reviews and your free times.</p></div>
  <div class="card"><h3>Fewer no-shows</h3><p>Customers have already paid, and we email them a confirmation straight away and a reminder the day before their test.</p></div>
@@ -45,7 +45,7 @@ const p3=`<section class="page">${K.head(tag)}
  <div class="step"><p><b>They book and pay in full.</b> The time is held in your diary the moment they pay. You and the customer each get a confirmation by email.</p></div>
  <div class="step"><p><b>The booking is in your diary.</b> You see the customer's name and phone number, the vehicle and the registration. If they need a different time, you move the booking and they are told automatically.</p></div>
  <div class="step"><p><b>You carry out the test.</b> The customer arrives and shows their registration. You test the vehicle as you always do and mark it as tested in your diary.</p></div>
- <div class="step"><p><b>You are paid.</b> Your money is paid weekly to your bank account. Your monthly statement lists every test and every payment.</p></div></div>
+ <div class="step"><p><b>You are paid.</b> Your money is paid every week to your bank, automatically through Stripe or by bank transfer, your choice. Your monthly statement lists every test and every payment.</p></div></div>
  <div class="two"><div class="card"><h3>In your dashboard</h3><ul class="tick" style="margin:1.5mm 0 0;font-size:9.6pt">
  <li>Booking diary by day, as a timeline or a list</li><li>Add walk-ins and phone bookings, and block out time</li><li>Move an online booking to another day, time or bay</li><li>Tested and No-show buttons for each booking</li><li>Print today's test sheet</li><li>Monthly statement of tests and payouts</li></ul></div>
  <div class="card"><h3>Working with your customers</h3><ul class="tick" style="margin:1.5mm 0 0;font-size:9.6pt">
@@ -77,8 +77,8 @@ const p4=`<section class="page">${K.head(tag)}
  <b>What if a customer needs to change the time?</b><p>Move the booking in your diary. They are told the new time by email.</p>
  <b>What if a booking has to be cancelled?</b><p>Contact us. We free the slot and refund the customer.</p>
  <b>Am I tied in?</b><p>No. There is no contract and you can leave at any time.</p></div></div>
- <div class="contact"><div><h2>Join the network</h2><p>Scan the code or go to <b>preview.motoringcentral.co.uk</b> and choose For partners, then MOT test station.</p>
+ <div class="contact"><div><h2>Join the network</h2><p>Scan the code or go to <b>motoringcentral.co.uk</b> and choose Join the network, then MOT test station.</p>
  <p>Call <b>020 4542 3325</b> &nbsp;·&nbsp; WhatsApp <b>07364 144974</b></p><p>Monday to Friday 8am to 6pm, Saturday 9am to 1pm</p><p>Email <b>partners@motoringcentral.co.uk</b></p></div><div class="qr">${K.qr(URL)}</div></div>
  <div class="sign"><div>Your contact at The Motoring Central</div><div>Date</div></div>
- ${K.foot('Prices and terms are correct at 21 November 2026 and may change. MOT fees shown are the official DVSA maximums.',7,T)}</section>`;
+ ${K.foot('Prices and terms are correct at 4 December 2026 and may change. MOT fees shown are the official DVSA maximums.',7,T)}</section>`;
 return K.doc('The Motoring Central: for MOT test stations',[p1,p2,p3,pS,pG,pP,p4])};

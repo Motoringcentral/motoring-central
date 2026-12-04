@@ -1,4 +1,4 @@
-module.exports=K=>require('./roadside.js')(K,{aud:'recovery and vehicle transport companies',pick:'Recovery and transport',url:'https://preview.motoringcentral.co.uk/#recovery',
+module.exports=K=>require('./roadside.js')(K,{aud:'recovery and vehicle transport companies',pick:'Recovery and transport',url:'https://motoringcentral.co.uk/?src=pdf-recovery#recovery',date:'4 December 2026',
  h1a:'More recovery jobs.',h1b:'Your price, paid up front.',
  lead:'Breakdown, accident and vehicle transport jobs sent straight to your drivers. The customer sees your price, books you and pays before you set off.',
  list:'recovery and transport, MOTs, servicing and repairs, tyres, valeting, bodywork, electric car charging, and cars and vans for sale',
@@ -25,7 +25,7 @@ module.exports=K=>require('./roadside.js')(K,{aud:'recovery and vehicle transpor
   ['They book and pay in full.','The job appears on your dashboard with every detail, and you get an email.'],
   ['Tap "I\'m on my way".','The customer is told straight away and can see your phone number. Then tap Arrived when you reach them.'],
   ['Do the job and tap "Job done".','The customer is asked to leave you a review.'],
-  ['You are paid.','Your money is paid weekly to your bank account. Your monthly statement lists every job and every payment.']],
+  ['You are paid.','Your money is paid every week to your bank, automatically through Stripe or by bank transfer, your choice. Your monthly statement lists every job and every payment.']],
  dash:['Go available for 4, 12 or 24 hours, or stop at any time','Automatic bookings by your weekly hours','Depot postcode, travel distance and trucks','Your rates: call-out, per mile and winching','Each job with Map and Directions links','Printable monthly statement'],
  cust:['Messages: you and the customer can message each other about the job, and each of you is emailed','The customer follows your progress: booked, on the way, with the vehicle, done','Your own profile page with reviews from customers you have helped','"I can\'t do this job" hands it back and the customer is refunded in full'],
  tipH:'Do you also move vehicles for dealers?',tipP:'Car and van dealers on our network need stock delivered to buyers. Tick "Vehicle transport" when you join and those jobs come to you as well.',
@@ -36,4 +36,4 @@ module.exports=K=>require('./roadside.js')(K,{aud:'recovery and vehicle transpor
  before:'load a vehicle',
  job:120,jobName:'A £120.00 recovery',breakeven:13,
  need:['Your company name, depot postcode and dispatch phone number','The trucks you run: flatbed, wheel-lift, winch, van or trailer','Your call-out fee and price per mile','Your trade insurance certificate','Your public liability insurance certificate','A photo ID: passport, UK driving licence or national ID card'],
- qa:[['Who sets the price?','You do. Customers see your price before they choose you.'],['When am I paid?','Weekly, straight to your bank. Every job is paid for when it is booked.'],['What if I am too busy?','Stop taking call-outs with one tap, or hand a job back and the customer is refunded.'],['Am I tied in?','No. There is no contract. No monthly fee either. Leave whenever you like.']]});
+ qa:[['Who sets the price?','You do. Customers see your price before they choose you.'],['When am I paid?','Every week, to your bank: automatically through Stripe or by bank transfer, your choice. Every job is paid for when it is booked.'],['What if I am too busy?','Stop taking call-outs with one tap, or hand a job back and the customer is refunded.'],['Am I tied in?','No. There is no contract. No monthly fee either. Leave whenever you like.']]});

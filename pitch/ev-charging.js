@@ -1,4 +1,4 @@
-module.exports=K=>require('./roadside.js')(K,{aud:'mobile EV charging companies',pick:'Mobile EV charging',url:'https://preview.motoringcentral.co.uk/#evcharging',
+module.exports=K=>require('./roadside.js')(K,{aud:'mobile EV charging companies',pick:'Mobile EV charging',url:'https://motoringcentral.co.uk/?src=pdf-evcharge#evcharging',date:'4 December 2026',
  h1a:'Get paid to rescue stranded EVs.',h1b:'Your price, paid up front.',
  lead:'Out-of-charge call-outs and booked top-ups sent straight to your vans. The driver sees your price, books you and pays before you set off.',
  list:'electric car charging, recovery, MOTs, servicing and repairs, tyres, valeting, bodywork, and cars and vans for sale',
@@ -25,7 +25,7 @@ module.exports=K=>require('./roadside.js')(K,{aud:'mobile EV charging companies'
   ['They book and pay in full.','The job appears on your dashboard with every detail, and you get an email.'],
   ['Tap "I\'m on my way".','The customer is told straight away and can see your phone number. Then tap Arrived when you reach them.'],
   ['Charge the car and tap "Job done".','The customer is asked to leave you a review.'],
-  ['You are paid.','Your money is paid weekly to your bank account. Your monthly statement lists every job and every payment.']],
+  ['You are paid.','Your money is paid every week to your bank, automatically through Stripe or by bank transfer, your choice. Your monthly statement lists every job and every payment.']],
  dash:['Go available for 4, 12 or 24 hours, or stop at any time','Automatic bookings by your weekly hours','Depot postcode, travel distance and number of vans','Your chargers and connectors','Each job with a Map link, plug type and battery level','Printable monthly statement'],
  cust:['Messages: you and the customer can message each other about the job, and each of you is emailed','The customer follows your progress: booked, on the way, with the vehicle, done','Your own profile page with reviews from customers you have helped','"I can\'t do this job" hands it back and the customer is refunded in full'],
  tipH:'A growing market, and nobody owns it yet',tipP:'More electric cars on the road every month means more drivers caught short. Being one of the first charging companies on our network puts your vans in front of them from day one.',
@@ -36,4 +36,4 @@ module.exports=K=>require('./roadside.js')(K,{aud:'mobile EV charging companies'
  before:'connect to a customer\'s vehicle',
  job:150,jobName:'A £150.00 charging job',breakeven:10,
  need:['Your company name, depot postcode and dispatch phone number','Your charging vans and equipment','The connectors you carry: Type 2, CCS, CHAdeMO and so on','Your call-out charge, price per kWh and price per mile','Your trade insurance and public liability insurance certificates','A photo ID: passport, UK driving licence or national ID card'],
- qa:[['Who sets the price?','You do. Customers see your price before they choose you.'],['When am I paid?','Weekly, straight to your bank. Every job is paid for when it is booked.'],['What if all my vans are out?','We stop offering you for jobs needed now and offer your next free time.'],['Am I tied in?','No. There is no contract. No monthly fee either. Leave whenever you like.']]});
+ qa:[['Who sets the price?','You do. Customers see your price before they choose you.'],['When am I paid?','Every week, to your bank: automatically through Stripe or by bank transfer, your choice. Every job is paid for when it is booked.'],['What if all my vans are out?','We stop offering you for jobs needed now and offer your next free time.'],['Am I tied in?','No. There is no contract. No monthly fee either. Leave whenever you like.']]});

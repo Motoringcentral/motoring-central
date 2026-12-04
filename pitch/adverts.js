@@ -75,13 +75,13 @@ const PCSS = `.ap h1{font-size:24pt}.ap h2{font-size:14pt;margin-top:5mm}.ap tab
 .ap .pics small{display:block;font-size:7.6pt;color:#5A6B82;margin-top:1mm}.ap .copy{border:.8pt solid #C9D3E0;border-radius:2.6mm;padding:3.4mm 3.8mm;font-size:9.2pt;line-height:1.42}
 .ap .lab{font-size:7.6pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#0B6FA4;margin:3mm 0 .8mm}.ap .lab:first-child{margin-top:0}.ap .mono{font-size:8.4pt;word-break:break-all;color:#22344D}`;
 const hd = tag => `<div class="hd"><div class="brand"><div class="lg">${B.LOGO}</div><div><b>The Motoring Central</b><small>Buy. Fix. Clean. Rescue.</small></div></div><div class="tag">${tag}</div></div>`;
-const ft = `<div class="ft"><span>The Motoring Central &nbsp;&middot;&nbsp; advert pack &nbsp;&middot;&nbsp; not to be used until the company is registered</span><span>22 November 2026</span></div>`;
+const ft = `<div class="ft"><span>The Motoring Central &nbsp;&middot;&nbsp; advert pack &nbsp;&middot;&nbsp; signing up partners now</span><span>4 December 2026</span></div>`;
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function plan() {
-  return `<section class="page ap">${hd('Advert pack: recruiting partners')}<p class="kick">Ready for when the company is registered</p><h1>Adverts to recruit partners</h1>
+  return `<section class="page ap">${hd('Advert pack: recruiting partners')}<p class="kick">Signing up partners now</p><h1>Adverts to recruit partners</h1>
  <p class="lead">A picture in two shapes and the wording for each trade, plus a small paid test to see which trades answer.</p>
  <h2>The test</h2><table>
- <tr><td>When</td><td>Only after the company is registered and motoringcentral.co.uk opens the live site. Nothing here should be posted or paid for before then.</td></tr>
+ <tr><td>When</td><td>Now: motoringcentral.co.uk is open for businesses to sign up. Adverts say &ldquo;signing up now&rdquo; and never give a launch date.</td></tr>
  <tr><td>Where</td><td>Facebook and Instagram, run from one Meta Ads account. Square picture for the feeds; upright picture or the short video (about 23 seconds, with voice) for Stories and Reels.</td></tr>
  <tr><td>Budget</td><td>&pound;300 to &pound;500 in total over 14 days. Suggested: four trades at &pound;7 a day each (&pound;392).</td></tr>
  <tr><td>Which trades first</td><td>MOT test stations, valeters, driving instructors, and body shops. Add the others once you see which of these work.</td></tr>

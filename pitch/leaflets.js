@@ -10,7 +10,7 @@ const fs = require('fs'); const { chromium } = require('playwright'); const B = 
 const SITE = 'https://motoringcentral.co.uk/', PREVIEW = 'https://preview.motoringcentral.co.uk/';
 const UP = '<b>Every job is paid up front.</b> The customer pays when they book. No chasing, no bad debts.',
   FEE = '<b>One flat fee: 10% + VAT.</b> No monthly fee, no membership, no joining fee.',
-  WK = '<b>Paid every week,</b> straight to your bank.',
+  WK = '<b>Paid every week</b> to your bank: automatically through Stripe or by bank transfer, your choice.',
   LEADS = '<b>No paying for leads.</b> You only pay our fee on work you actually do.',
   AREA = '<b>Local customers only.</b> You set the area you cover, and we only show you to customers you can reach.';
 const fnd = who => `The first 10 ${who} we approve get a <b>&ldquo;Founding partner&rdquo; badge</b> on their listing, and <b>first place in customers&rsquo; results</b> in their area for three months after launch.`;
@@ -19,6 +19,12 @@ const T = [
   { key: 'mot', hash: 'mot-station', file: 'MOT-Stations', img: 'mot-network.webp', who: 'For MOT test stations', h1: 'Fill your MOT bays. <em>Free to join.</em>', sub: 'Drivers book and pay online, any time, straight into your free live diary.',
     pts: ['<b>&pound;49.85 paid to you for every car MOT.</b> The official fee, less a flat &pound;5.', '<b>No monthly fee, no commission, no contract.</b>', '<b>Booked and paid online, 24/7,</b> even when you are closed.', '<b>A free live diary.</b> Online MOTs drop straight into your bays, and your walk-ins go in the same diary.', '<b>Your hours, your classes.</b> You choose the days, times and MOT classes you test.', WK],
     cost: { big: '&pound;49.85', txt: 'paid to you for every car MOT. The customer pays the official fee of &pound;54.85 and we keep a flat &pound;5. Every station charges the same, so nobody can undercut you.' }, fnd: fnd('MOT test stations') },
+  { key: 'carwash', hash: 'car-washes', file: 'Hand-Car-Washes', img: 'carwash-800.webp', pos: 'center 0%', who: 'For hand car washes', h1: 'More cars through your bays, <em>paid up front.</em>', sub: 'Drivers and business fleets pay on their phone before they arrive. No cash to handle.',
+    pts: ['<b>You set your own prices</b> for each wash and each size of vehicle. Drivers pay exactly that, with no booking fee.', UP, FEE, WK, '<b>Business fleets too.</b> Company drivers pay at your car wash from their business account.', '<b>Proof videos.</b> Film each car before and after the wash. The clip is kept with the pass, to protect you against unfair claims and reviews.'],
+    cost: { big: '10% + VAT', txt: 'per wash. On a &pound;20 wash you keep &pound;17.60. Drivers pay no booking fee, so your price is the price they see.' }, fnd: fnd('hand car washes') },
+  { key: 'tyres', hash: 'tyres', file: 'Tyre-Fitters', img: 'tyre.webp', who: 'For tyre fitters', h1: 'A full diary, <em>paid up front.</em>', sub: 'Mobile, at your own garage, or both. Tyres, fitting and puncture repairs booked and paid before the job.',
+    pts: ['<b>You set your own prices</b> for each tyre size, fitting and extras. Customers see them before they book.', '<b>Booked by the exact tyre size,</b> filled in from the driver&rsquo;s registration, so you know what to bring.', UP, FEE, WK, '<b>Mobile, at your garage, or both.</b> Open or close your diary whenever you like.'],
+    cost: cost('On a &pound;200 tyre job you keep &pound;176.'), fnd: fnd('tyre fitters') },
   { key: 'valet', hash: 'valets', file: 'Valeters', img: 'valet.webp', who: 'For valeters', h1: 'A full diary of valets, <em>paid up front.</em>', sub: 'Customers book your full valet online. Mobile, at your premises, or both.',
     pts: ['<b>You set your own prices</b> for each size of car. Customers see them before they book.', UP, FEE, WK, '<b>Work when you want.</b> You choose your days and hours, and customers can only book inside them.', AREA],
     cost: cost('On a &pound;99 valet you keep &pound;87.12.'), fnd: fnd('valeters') },
@@ -56,7 +62,7 @@ const CSS = `
 const uri = f => 'data:image/' + (f.endsWith('.jpg') ? 'jpeg' : 'webp') + ';base64,' + fs.readFileSync(f.includes('/') ? f : __dirname + '/../img/' + f).toString('base64');
 function leaflet(t) {
   const url = SITE + '?src=leaflet-' + t.key + '#' + t.hash;
-  return `<section class="page lf"><div class="lfban" style="background-image:url(${uri(t.img === 'instructor-strip.jpg' ? __dirname + '/img/instructor-strip.jpg' : t.img)})"><div class="brand"><div class="lg">${B.LOGO}</div><div><b>The Motoring Central</b><small>Buy. Fix. Clean. Rescue.</small></div></div></div>
+  return `<section class="page lf"><div class="lfban" style="background-image:url(${uri(t.img === 'instructor-strip.jpg' ? __dirname + '/img/instructor-strip.jpg' : t.img)})${t.pos ? ';background-position:' + t.pos : ''}"><div class="brand"><div class="lg">${B.LOGO}</div><div><b>The Motoring Central</b><small>Buy. Fix. Clean. Rescue.</small></div></div></div>
  <p class="kick">${t.who}</p><h1>${t.h1}</h1><p class="lead">${t.sub}</p>
  <ul class="tick">${t.pts.map(x => '<li>' + x + '</li>').join('')}</ul>
  <div class="two"><div class="card navy"><h3>What it costs</h3><p class="big">${t.cost.big}</p><p>${t.cost.txt}</p></div>

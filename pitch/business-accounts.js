@@ -1,7 +1,7 @@
 // proposal for businesses that run vans or cars: the business account (a customer pitch, not a partner pitch,
 // so it is NOT in build.js NAMES and not in the combined partner proposals PDF). Build: node business-accounts.js
 module.exports=function(K){const T=4,F='A proposal for businesses with vans and cars · The Motoring Central',tag='Business accounts';
-const URL='https://preview.motoringcentral.co.uk/business.html';
+const URL='https://motoringcentral.co.uk/business.html?src=pdf-business';
 const p1=`<section class="page c2"><div class="cover">
  <div class="brand"><div class="lg">${K.LOGO}</div><div><b>The Motoring Central</b><small>Buy. Fix. Clean. Rescue.</small></div></div>
  <p class="kick">A proposal for businesses with vans and cars</p>
@@ -73,7 +73,7 @@ const p4=`<section class="page t3">${K.head(tag)}
  <div class="step"><p><b>Your statement</b> lists every job for the month, ready for your accounts.</p></div></div>
  <div class="two"><div><p class="kick">Try it first</p><h2>A sample account you can use now</h2>
  <p>Our demo runs the real account on a made-up firm. Book a valet, accept a repair quote, approve a booking and read the statement. Nothing is saved or charged.</p>
- <p><b>preview.motoringcentral.co.uk/business.html?demo=1</b></p>
+ <p><b>motoringcentral.co.uk/business.html?demo=1</b></p>
  <p class="kick" style="margin-top:4mm">What you need to apply</p><ul class="tick"><li>Your business name and address</li><li>Your company number, if you are a limited company</li><li>The registrations of your vehicles</li></ul></div>
  <div class="qa"><p class="kick">Common questions</p>
  <b>Is there a contract?</b><p>No. There is no monthly fee, no booking fee and no minimum spend. You can close the account once the balance is zero.</p>
@@ -81,9 +81,9 @@ const p4=`<section class="page t3">${K.head(tag)}
  <b>What if there is no partner near one of my vans yet?</b><p>The site tells you before you book. Contact us and we will look for one in that area.</p>
  <b>Who gives the warranty on the work?</b><p>The partner who does the work gives any warranty on it.</p>
 </div></div>
- <div class="contact"><div><h2>Open a business account</h2><p>Scan the code or go to <b>preview.motoringcentral.co.uk</b> and choose Business accounts.</p>
+ <div class="contact"><div><h2>Business accounts open soon</h2><p>Scan the code or go to <b>motoringcentral.co.uk/business.html</b> to see how it works and try the demo account.</p>
  <p>Call <b>020 4542 3325</b> &nbsp;·&nbsp; WhatsApp <b>07364 144974</b></p><p>Monday to Friday 8am to 6pm, Saturday 9am to 1pm</p><p>Email <b>hello@motoringcentral.co.uk</b></p></div><div class="qr">${K.qr(URL)}</div></div>
- ${K.foot('Prices and terms are correct at 1 December 2026 and may change.',4,T)}</section>`;
+ ${K.foot('Prices and terms are correct at 4 December 2026 and may change.',4,T)}</section>`;
 return K.doc('The Motoring Central: business accounts',[p1,p2,p3,p4])};
 if(require.main===module)(async()=>{const fs=require('fs');const {chromium}=require('playwright');const K=require('./build.js');
  const html=module.exports(K);fs.writeFileSync(__dirname+'/business-accounts.html',html);
