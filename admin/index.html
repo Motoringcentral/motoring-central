@@ -125,7 +125,7 @@ function appFetch(input,init){return fetch(input,init).then(function(res){if(!re
  return res.clone().text().then(function(t){if(!/recheck_needed/.test(t||''))return res;RC=0;return recheck().then(function(){return fetch(input,init)},function(){return res})},function(){return res})})}
 function rpc(fn,a){return sb.rpc(fn,a||{}).then(function(r){if(r.error)throw r.error;return r.data})}
 function q(p){return p.then(function(r){if(r.error)throw r.error;return r})}
-function fn(name,body){return sb.functions.invoke(name,{body:body,region:REGION}).then(function(r){if(r.error){return (r.error.context&&r.error.context.json?r.error.context.json():Promise.reject(r.error)).then(function(j){var e=new Error((j&&j.error)||'failed');e.data=j;throw e})}return r.data})}
+function fn(name,body){return sb.functions.invoke(name,/^ai-/.test(name)?{body:body,region:REGION}:{body:body}).then(function(r){if(r.error){return (r.error.context&&r.error.context.json?r.error.context.json():Promise.reject(r.error)).then(function(j){var e=new Error((j&&j.error)||'failed');e.data=j;throw e})}return r.data})}
 function errText(e){var m=String((e&&(e.message||e.code))||'');if(/recheck_needed/.test(m))return 'Please enter your password again and try once more.';if(/not_staff|permission|denied|JWT/i.test(m))return 'You are not allowed to do that, or you have been signed out. Sign in again.';if(/fetch|network|offline|Failed/i.test(m))return 'Check your connection and try again.';return 'That did not work. Please try again.'}
 
 /* ---------- sign in: staff only, password then the 6-digit code ---------- */

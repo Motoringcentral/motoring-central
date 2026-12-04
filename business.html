@@ -10,7 +10,7 @@
    staff member signed in, and show a button back to the app. Nothing here shows on the public site for anyone else. */
 window.MCappMode=function(){try{return sessionStorage.getItem('tmc_app')==='1'}catch(e){return false}};
 if(window.MCappMode())document.addEventListener('DOMContentLoaded',function(){var a=document.createElement('a');a.href='/admin/';a.textContent='‹ Back to TMC Admin';
- a.style.cssText='position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9000;background:#0B1C35;color:#fff;font:700 15px/1 system-ui,Arial,sans-serif;padding:14px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)';document.body.appendChild(a)});
+ a.style.cssText='display:block;background:#0B1C35;color:#fff;font:700 16px/1.2 system-ui,Arial,sans-serif;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;text-decoration:none;border-bottom:2px solid #38BDF8';document.body.insertBefore(a,document.body.firstChild)});
 </script>
 <script>/* visit counting on the main address (Vercel Web Analytics, no cookies): only "/business" and the advert tags are sent */
 (function(){if(!/^(www\.)?motoringcentral\.co\.uk$/.test(location.hostname))return;window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};

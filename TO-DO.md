@@ -69,6 +69,9 @@ This file has three parts:
   fee, VAT on business top ups, the dealer invoice VAT wording.
 
 ## D. For Claude to build or do (no one else needed)
+- Admin phone app, stage 2 (REF TMC-UPD-20261204-C, C6): an email to the business mailbox when something new is
+  waiting, with a link straight to it in the app; then, if the owner wants them, phone notifications. See
+  "ADMIN PHONE APP" in PART 2.
 - Insurance expiry reminders (not built): partners.ins_trade_expires and ins_pl_expires are now filled by the
   document reader. Later: email the partner (and Admin) 30 and 7 days before either date, and flag expired ones.
 - Keep app_settings "services" (live / soon lists used by the search assistant) in step with MCLAUNCH.LIVE in
@@ -548,6 +551,50 @@ This file has three parts:
 - FCA: car finance stays switched off until full permission is granted.
 
 # PART 2: THE CURRENT HANDOVER
+
+## ADMIN PHONE APP (4 Dec 2026, REF TMC-UPD-20261204-C). Stage 1 (C1 to C5 and C7) built and published
+The Admin console as an app on the owner's phone, for staff only. Address: /admin/ (preview:
+preview.motoringcentral.co.uk/admin/). Separate from the partner app planned for after launch.
+- Install. iPhone: open the address in Safari > Share > Add to Home Screen. Android: open it in Chrome > the three
+  dots > Install app (or Add to Home screen). The icon is the round M logo (favicon.svg; taken to be "Option D").
+- Hidden from the public: nothing on the public pages links to it; /admin/ sends "noindex" to search engines (meta
+  tag and X-Robots-Tag in vercel.json); its manifest is only on /admin/; it is not in sitemap.xml. robots.txt is not
+  changed on purpose (listing /admin/ there would tell people where it is).
+- Files: admin/index.html (sign-in, two-step code, menu, devices, password re-check), admin/screens.js (home tiles,
+  lists, items, documents, approve and reject), admin/manifest.webmanifest, admin/sw.js, admin/icon-*.png,
+  vendor/pdfjs (pdf.js 6.5.438, Apache-2.0, shows PDFs inside the app with pinch zoom).
+- Offline: the service worker keeps nothing (it deletes any cache). With no signal the app shows "No connection" and
+  clears the screen; nothing from the admin area is stored on the phone.
+- Stay signed in: in the app, staff are not signed out after 15 minutes (the website still does that). A staff
+  session not used for 30 days is ended every night (cron "staff-idle-sessions", 03:23). Customers and partners are
+  not affected. Supabase's own inactivity setting needs a paid plan, so it is done in the database instead.
+- Signing out on one device now signs out only that device (signOut scope "local" on index.html and business.html).
+  Menu > "Sign out of all devices" ends every session for that person (lost phone).
+- Menu > "Where I am signed in": each signed-in phone or computer with its device type, and recent sign-ins. The
+  record is private.staff_signins, filled by two triggers on auth.sessions (Supabase's own log table is empty).
+  The Team page's "Recent" list uses it too. Kept for a year (cron "staff-signins-tidy").
+- Password again (C7): before refunds, partner payouts, weekly payout lists, auto payouts, adding or removing staff,
+  business account credit and adjustments, closing a business account, and cancellations with a refund, the app (and
+  the website console) asks for the password again. It lasts 5 minutes, for that device only; 5 wrong tries in 15
+  minutes stops it for a while. On the phone, the password box offers Face ID or fingerprint through the phone's
+  saved passwords. Supabase has no passkeys yet, so passkeys are not used. Checked in the database
+  (private.need_recheck) and in the pay-refund (v6) and partner-payouts (v7) functions, so it cannot be skipped.
+  The site has no "delete account" action; closing a business account is the nearest and is covered.
+- "Everything else" in the menu opens the full console on the phone (one tab at a time, with "Back to TMC Admin" at
+  the top). Jobs have no approval step on the site, so the adverts tile covers new and reported adverts only.
+- Database: migration 20261204j_admin_app.sql is APPLIED (4 Dec 2026). Do not re-apply.
+- Tested 4 Dec 2026 at iPhone (390 wide) and Android (412 wide) sizes, with test data: tiles and counts, every list,
+  application with documents (PDF and photo), the document reader summary, approve needs the five ticks, reject with
+  a ready-made reason, refund asks for the password (wrong one refused, right one goes through), messages, devices,
+  offline screen, "Staff only" for a non-staff account, full console with no sideways scrolling. The password
+  re-check was also tested on the live database with a test session (wrong password refused, action blocked,
+  right one allowed). Still to try on the owner's real phone: install, still signed in the next day, approve and
+  reject a test application, sign out of all devices.
+- Stage 2 (not built): C6 email alert with a link (existing Resend set-up), then phone notifications. Phone
+  notifications for a home-screen web app work on Android (Chrome) and on iPhone from iOS 16.4, only after the app
+  is added to the Home Screen and the owner taps "Allow". Explain this to the owner before building it.
+- Note for the owner: there is a Supabase function called "ai-key-test" that is not in this repo. Ask whether it can
+  be deleted.
 
 ## CLAUDE FEATURES (4 Dec 2026, REF TMC-UPD-20261204-A). Built and published, switched OFF until the key is added
 Three features use the Claude API. Each has an on/off switch in Admin > Automated assistant (owners only). If a
