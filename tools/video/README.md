@@ -38,7 +38,7 @@ DVSA (picture d9: an advert's MOT box), and a new slide on the trade section (pi
 The Forecourt (27 Nov): the 60-second cut of the dealer story, told by the same voice in the third person, labelled
 "An illustrative story" at the start and "Illustrative story. Not a real dealer. Results vary." at the end. Picture d11 is
 the test dealer's message card with the test names swapped for the story's (picture only).
-Hand car wash pitch (4 Dec 2026): 17 lines, 4 minutes 9 (security slide has 4 cards, incl. proof videos). Pictures are the pitch PDF's screenshots (pitch/img/cw-*.jpg).
+Hand car wash pitch (4 Dec 2026): 17 lines, 4 minutes 16 (proof videos on the kiosk slide, picture cw-kiosk-video, the security slide and the closing demo line). Pictures are the pitch PDF's screenshots (pitch/img/cw-*.jpg).
 Facts: 10% + VAT only on washes marked Done, examples £10 -> £8.80, £18 -> £15.84, £30 -> £26.40; card fees and payout
 costs are paid by us; partners choose Stripe payouts or bank transfer (never say we never see their bank details); no booking fee for drivers; the plans slide (partner app, bundles and memberships, quiet-time offers,
 more fleets) is labelled "Plans, not yet built".
