@@ -18,7 +18,7 @@ Each folder has `script.json` (what is said, the caption, and `b`: the points in
 the slide appears) and `slides.html`. The shared tools are in `common/`:
 
 1. `voice.py DIR` makes one sound file per line. Every line is voiced IN ONE GO (short sentences voiced alone get a
-   stray sound on the end). Write numbers and the web address in words in `say`; write "MOT" as MOT.
+   stray sound on the end). Write numbers and the web address in words in `say`. Say "MOT test" or "MOT station", never "MOT" or "MOTs" on its own (the voice reads those as the word "mot").
 2. `check-voice.py DIR` listens to each line with speech recognition and prints where it differs from the script. Extra
    words mean a stray sound. The recogniser is American, so "MOT", "buyers", "enquiries" and "VAT" always show as
    differences: that is the recogniser, not the voice.
