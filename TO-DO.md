@@ -2487,7 +2487,9 @@ Option to consider: a soft launch taking quote requests only, before full bookin
 - New sections: 6 Hand car washes and wash passes, 12 Breakdown cover from the RAC, 13 Business accounts; car wash and
   "before we open" parts in the partner terms; quotes and messages in section 1. Sections renumbered 1 to 19.
 - All [bracketed] placeholders removed, using the values the site actually uses. Decisions made in the wording, for the owner to
-  confirm: under-18 learners need a parent or guardian to book; EV charge shortfall is refunded; business account balances are
-  refunded to the business bank account on closing (within about 14 days).
-- Before bookings open: have a solicitor check the terms, and ask whether holding prepaid business balances needs e-money
+  confirmed by the owner (4 Dec 2026): under-18 learners need a parent or guardian to book; an EV charge shortfall refunds
+  only the undelivered kWh; business account balances are refunded on closing less a £25 + VAT admin fee (no fee on a zero
+  balance; full refund if we close it for a reason other than a breach). Build the admin fee into the close-account
+  payout when business account refunds are built.
+- Before bookings open (owner: OK, to do): have a solicitor check the terms, and ask whether holding prepaid business balances needs e-money
   authorisation or a safeguarding arrangement (FCA).
