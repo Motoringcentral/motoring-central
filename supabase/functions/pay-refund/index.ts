@@ -15,6 +15,10 @@
 //   { ref: "PAY-..." }      what is left on a payment that was never used (Card payments page);
 //   { booking: "<id>" }     the refund owed on a cancelled booking (Refunds due page): sends the amount owed back
 //                           to the card and marks the booking refunded (pay_srv_refund_booking_hold / _undo).
+//   { auto: "wash" }        the database's own call (x-cron-key, checked by notify_cron_ok), no member of staff:
+//                           every wash pass refund that is due (a pass the driver cancelled, one not used in time, or
+//                           one staff refunded) goes back to the card (pay_srv_refund_wash_hold / pay_srv_refund_booking_undo).
+//                           Terms section 6 promises these refunds without anyone pressing a button.
 //   { job: "<id>" }         the fee of a job advert that has been taken down (Job adverts page): an owner's choice,
 //                           once per advert (pay_srv_refund_job_hold / _undo, then _done emails the partner).
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -42,6 +46,7 @@ Deno.serve(async (req) => {
   if (!/^sk_(test|live)_/.test(SK)) return json(req, { error: "card_payments_off" });
   let b: any = {};
   try { b = await req.json(); } catch (_) { return json(req, { error: "bad_request" }, 400); }
+  if (b.auto === "wash") return json(req, await autoWash(req));
   const booking = String(b.booking || "").trim().toLowerCase();
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   const byBooking = UUID.test(booking);
@@ -100,3 +105,37 @@ Deno.serve(async (req) => {
   if (byJob) { try { await admin.rpc("pay_srv_refund_job_done", { p_job: job }); } catch (_) { /* the refund has gone; only the email is missed */ } }
   return json(req, { ok: true, ref: h.ref, amount: h.amount, stripe_refund: j.id, test: !h.livemode });
 });
+
+// wash pass refunds, sent by the database (see the header). Each one: hold in the database, ask Stripe, undo if refused.
+async function autoWash(req: Request) {
+  const { data: okKey } = await admin.rpc("notify_cron_ok", { p_key: req.headers.get("x-cron-key") || "" });
+  if (okKey !== true) return { error: "not_allowed" };
+  const { data: ids, error } = await admin.rpc("pay_srv_wash_refunds_due");
+  if (error) { console.error("pay-refund wash list", error.message); return { error: "server_error" }; }
+  let sent = 0, failed = 0;
+  for (const id of (ids as string[]) || []) {
+    const hold = await admin.rpc("pay_srv_refund_wash_hold", { p_booking: id });
+    if (hold.error) { console.error("pay-refund wash hold", id, hold.error.message); failed++; continue; }
+    const h = hold.data as any;
+    const body = new URLSearchParams({ payment_intent: h.stripe_pi, amount: String(Math.round(Number(h.amount) * 100)), reason: "requested_by_customer" });
+    body.append("metadata[ref]", h.ref); body.append("metadata[booking]", id); body.append("metadata[by]", "wash-pass-auto");
+    try {
+      const r = await fetch("https://api.stripe.com/v1/refunds", {
+        method: "POST", body,
+        headers: { Authorization: `Bearer ${SK}`, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": `refund-wash-${id}` },
+      });
+      const j = await r.json();
+      if (!r.ok || !j?.id || j.status === "failed" || j.status === "canceled") {
+        await admin.rpc("pay_srv_refund_booking_undo", { p_booking: id, p_ref: h.ref, p_amount: h.amount });
+        console.error("pay-refund wash refused", id, String(j?.error?.code || j?.status || r.status));
+        failed++;
+      } else sent++;
+    } catch (e) {
+      // Stripe could not be reached: the refund may or may not have gone. The hold stays, so it is never sent twice;
+      // it shows as refunded in our records and staff check it in Stripe if the driver says otherwise.
+      console.error("pay-refund wash stripe unreachable", id, String(e));
+      failed++;
+    }
+  }
+  return { ok: true, sent, failed };
+}

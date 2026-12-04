@@ -558,18 +558,22 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   [{n, p:[small, medium, large or 4x4, van]}], up to 10 wash types), opening hours (details.hours, also the area week),
   lanes, vehicles, worker declaration (details.workers, required: right to work and minimum wage), optional Responsible
   Car Wash Scheme badge (details.rcws). Dashboard: prices card. Join the network: chip and card. 10 founding places.
-- STAGE 2 (to build): wash passes. Driver picks a car wash and a wash, pays (no booking fee), gets a pass: 4-digit code,
-  QR and plate, for that site only, valid to the end of the next day, used once. Site screen "Today's wash passes": tap
-  Done, type the code or scan. Payout weekly for passes marked done (price less 10% + VAT). Unused passes refunded
-  automatically. Driver asked "Did you get your wash?": a no holds that payout and opens a complaint. Admin: every pass,
-  and flags (odd hours, many "no"s, passes marked done in bulk).
-  The kiosk screen "Today's wash passes" is BUILT in the dashboard (index.html, var WP: rpc my_wash_passes and
-  redeem_wash_pass {p_id} -> {done_at}, error 'used'). Real car washes see an explanation until stage 2: switch wpLive() to the
-  server once those two functions exist. The try-it demo (part 'carwash' in private.demo_kit) answers them with sample cars.
-  TERMS (section 6, updated 4 Dec 2026) promise drivers: cancel an unused pass in My account for a full refund; unused passes
-  refunded automatically at the end of the day after purchase; refund if a pass was marked done but no wash. Build these in stage 2.
-  Show the car wash's own logo (partners.logo / logoUrl, already uploaded at sign-up or in Set-up, Logo and website) at the top of the
-  driver's wash pass and of the kiosk screen: the pitch PDF (pitch/carwash.js) shows them that way as previews.
+- STAGE 2 (BUILT 4 Dec 2026, owner's "yes"): wash passes. Migrations 20261204b_wash_passes + 20261204c (ALREADY APPLIED).
+  Driver page #wash (home tile "Hand car wash"): postcode -> approved car washes within 15 miles (partners_near), choose
+  wash + size + plate, pay with GGpay (no booking fee), rpc buy_wash_pass -> pass (4-digit code, QR "MCW:<id>", plate,
+  car wash logo from details.logoUrl), valid to the end of the next day. A pass = bookings row kind 'Car wash'
+  (details code/reg/wash/size/valid_until/done_at/ok/held). Passes cannot be bought in sign-up mode (not_open).
+  My account card "Your wash passes" (my_wash_passes_customer): Cancel and refund (cancel_wash_pass), "Did you get your
+  wash?" Yes/No (wash_pass_answer; a No within 48 h holds the payout and sends a support message to the team).
+  Kiosk (car wash dashboard): live from launch (wpLive), my_wash_passes / redeem_wash_pass; Scan QR uses the camera where
+  the browser can read QR codes (Chrome on Android), else type the code or plate.
+  Payouts: week_lines counts a pass only when done and not held, in the week it was used (slot_day = day marked done).
+  Refunds: cron 'wash-pass-expiry' every 15 min cancels unused passes after valid_until; cancelled passes get refund due
+  and the pay-refund function ({auto:'wash'}, cron key) refunds the card at once. If Stripe is off they wait in Refunds due.
+  Emails: the pass (code), "Did you get your wash?", refund. Admin > Bookings > Car wash passes: warnings (driver said no,
+  done at night, outside opening hours, many done at once, 3+ "no" in 30 days); owner buttons Refund the driver / pay
+  the car wash (staff_wash_resolve).
+  TEST AT LAUNCH with Stripe test keys: buy, kiosk Done, cancel, expiry refund, a "No" answer, then the Monday payout.
 - STAGE 3 (to build): business accounts pay at car washes: which vans, which wash types, a limit per van per week,
   optional "after" photo with the plate when the site taps Done, every wash on the monthly statement.
 
