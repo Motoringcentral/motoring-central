@@ -574,8 +574,19 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   done at night, outside opening hours, many done at once, 3+ "no" in 30 days); owner buttons Refund the driver / pay
   the car wash (staff_wash_resolve).
   TEST AT LAUNCH with Stripe test keys: buy, kiosk Done, cancel, expiry refund, a "No" answer, then the Monday payout.
-- STAGE 3 (to build): business accounts pay at car washes: which vans, which wash types, a limit per van per week,
-  optional "after" photo with the plate when the site taps Done, every wash on the monthly statement.
+- STAGE 3 BUILT 4 Dec 2026 (20261204d_fleet_wash.sql and 20261204e_wash_staff_photo.sql APPLIED): business fleets pay
+  at car washes. business.html has a "Car washes" tab: a booker picks a fleet vehicle and a car wash near a postcode and
+  buys a wash pass from the balance (no booking fee, balance only, not card). Same pass as drivers: 4-digit code + plate,
+  shown on the car wash's kiosk with "Fleet: <name>"; the person who bought it also sees the QR in My account.
+  Rules (admins, business_accounts.wash): which vehicles = "Hand car wash" ticked in each vehicle's services and in
+  Settings; which washes = any / only the cheapest at each car wash / any up to £X (wash names differ per site, so by
+  price); limit per vehicle per week (Mon-Sun); one unused pass per vehicle at a time; "after" photo on or off.
+  Money: set aside when bought, taken when the site taps Done, back to the balance if cancelled or not used in time
+  (existing business booking trigger). Staff "Refund" after Done puts it back with an adjustment (private.wash_cancel).
+  Photo: kiosk shows "Photo and Done" (phone camera, shrunk to a small JPEG) or "Done, no photo"; "Add photo" for 2
+  hours after Done. Stored in public.wash_photos (no direct access; read through biz_wash_photo / staff_wash_photo).
+  Statement and CSV show the wash, when it was washed and whether there is a photo. Terms section 13 and privacy updated.
+  TEST AT LAUNCH: a real business account buys a pass, the car wash taps Photo and Done, check balance and statement.
 
 ## FRESH START 3 Dec 2026 (owner's decision): every sign-up from now on is a real business
 - Deleted with the owner's final yes: every test login (the vimen+ partners and Test Customer, the unfinished
