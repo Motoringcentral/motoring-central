@@ -12,6 +12,7 @@ site, the same British female voice (Kokoro `bf_emma`, en-gb), captions from the
 | Recovery | `video/recovery.mp4` | step 2 of the recovery join page | `recovery/` (its own older copies of the scripts) |
 | Driving instructors | `video/instructors.mp4` | step 2 of the instructor join page | `instructors/` |
 | Hand car washes (pitch, 4 min) | not on the site (sent to the owner 4 Dec 2026) | sales pitch for car washes | `carwash/` |
+| Trade advert (upright 1080x1920, 25 s) | not on the site (sent to the owner 4 Dec 2026) | Facebook / Instagram advert for garages, mechanics and car washes; link motoringcentral.co.uk/?src=fb-trade-ad#network | `trade-ad/` |
 | The Forecourt (dealer story, 60 s) | not on the site (sent to the owner 27 Nov) | marketing, after the company is registered | `forecourt/` |
 
 Each folder has `script.json` (what is said, the caption, and `b`: the points in each line where the next part of
@@ -24,6 +25,8 @@ the slide appears) and `slides.html`. The shared tools are in `common/`:
    differences: that is the recogniser, not the voice.
 3. `render.js DIR` draws the slides and reports anything that does not fit or any missing picture.
 4. `compose.py DIR NAME` makes `NAME.mp4` and `NAME.vtt`.
+   Upright adverts: `VW=1080 VH=1920 node render.js DIR`, then `VW=1080 VH=1920 LEAD=0.3 GAP=0.5 TAIL=2.2 FADEIN=0 python3 compose.py DIR NAME`
+   (starts straight on the message, no fade from black). Without these settings everything is as before (1280x720).
 
 Not kept in the repo: the screen pictures (taken from the preview site with the test accounts, test names swapped
 for sample names), the fonts, the voice model and the speech recogniser. To change a video, ask Claude.

@@ -1,10 +1,12 @@
 # python compose.py DIR NAME : the finished video DIR/NAME.mp4 with captions DIR/NAME.vtt, from the slide pictures,
 # the voice files (cueNN.wav) and script.json. Each line of the script can carry "b": the points in the line (0 to 1)
 # where the next part of its slide appears. The opening slide zooms in slowly.
-import json, subprocess, sys, numpy as np, soundfile as sf
+# Optional settings (for adverts): VW, VH (size, default 1280x720), LEAD, GAP, TAIL (seconds), FADEIN (0 = start on the picture).
+import json, os, subprocess, sys, numpy as np, soundfile as sf
 from PIL import Image
 D,NAME=sys.argv[1],sys.argv[2]
-FPS=25; SR=48000; LEAD=1.8; GAP=0.8; TAIL=2.6; W,H=1280,720
+E=lambda k,d: float(os.environ.get(k,d))
+FPS=25; SR=48000; LEAD=E('LEAD',1.8); GAP=E('GAP',0.8); TAIL=E('TAIL',2.6); W,H=int(E('VW',1280)),int(E('VH',720)); FADEIN=E('FADEIN',0.5)
 durs=json.load(open(D+'/durs.json')); cues=json.load(open(D+'/script.json'))
 t=LEAD; starts=[]
 for d in durs: starts.append(t); t+=d+GAP
@@ -44,7 +46,7 @@ for f in range(n):
         _,pi,pj,_=ev[ei-1]; prev=banner(pj,tt) if pi==0 else img(pi,pj)
         a=a*a*(3-2*a); fr=prev*(1-a)+cur*a
     else: fr=cur
-    if tt<0.5: fr=fr*(tt/0.5)
+    if tt<FADEIN: fr=fr*(tt/FADEIN)
     if tt>total-0.5: fr=fr*max(0,(total-tt)/0.5)
     ff.stdin.write(np.clip(fr,0,255).astype(np.uint8).tobytes())
 ff.stdin.close(); ff.wait()

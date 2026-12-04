@@ -739,6 +739,14 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   job-records): every file there now belongs to a deleted test account, so each bucket can be emptied in the Storage page.
 - From now on: test with a NEW login only if needed, and delete it straight after, or it takes a founding place.
 
+## DONE 4 Dec 2026: Facebook advert fixes (owner's "Imagine" advert: 30 clicks, no sign-ups in 3 days)
+- Imagine enlarged from 576x1024 to 1080x1920 (Facebook flagged it as blurry); sent to the owner. Not kept in the repo.
+- New 25-second trade advert (tools/video/trade-ad): opens on "Want more work? No monthly fee.", ends on "Signing up
+  now. Join free. motoringcentral.co.uk". Words on screen carry it (feeds play muted). Sent to the owner.
+- Link to use in the advert: https://motoringcentral.co.uk/?src=fb-trade-ad#network (opens the join page; the tag is
+  saved on applications as "Came from" and counted in Vercel Analytics).
+- Owner to do in Ads Manager: age 25 to 55, business-owner / car trade interests, website link with the tag above.
+
 ## DONE 3 Dec 2026: Vercel Web Analytics on the main address
 - Switched on in the Vercel project by the owner (REF TMC-UPD-20261203-A); counting confirmed with a test visit.
 - Code: the VISIT COUNTING script at the top of index.html (and a short one in business.html). Main address only; no
