@@ -587,6 +587,10 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   hours after Done. Stored in public.wash_photos (no direct access; read through biz_wash_photo / staff_wash_photo).
   Statement and CSV show the wash, when it was washed and whether there is a photo. Terms section 13 and privacy updated.
   TEST AT LAUNCH: a real business account buys a pass, the car wash taps Photo and Done, check balance and statement.
+- Car wash location (owner, 4 Dec 2026; 20261204f_site_address.sql APPLIED): the map pin is now REQUIRED at sign-up
+  (address was already required). Dashboard Set-up > "Address and map pin" lets a car wash change its address and pin
+  (set_work_area takes siteAddr/siteLoc; tyre fitters with a garage get it too). Drivers see a small map of the chosen
+  car wash and Directions (to the pin, or to the address if an older sign-up has no pin), on the pass too.
 
 ## FRESH START 3 Dec 2026 (owner's decision): every sign-up from now on is a real business
 - Deleted with the owner's final yes: every test login (the vimen+ partners and Test Customer, the unfinished

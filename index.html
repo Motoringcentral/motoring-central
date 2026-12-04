@@ -4131,7 +4131,7 @@ window.MCwash.SZ.forEach(function(z,k){var l=document.createElement('label');l.c
 function calc(){var a=+$('cw-avg').value;$('cw-av').textContent='£'+a;$('cw-f1').textContent='£'+a.toFixed(2);$('cw-f2').textContent='−£'+(a*0.12).toFixed(2);$('cw-f3').textContent='£'+(a*0.88).toFixed(2)}
 $('cw-avg').addEventListener('input',calc);calc();
 $('cw-top').addEventListener('click',function(){$('cw-apply').scrollIntoView({behavior:'smooth'});$('cw-co').focus({preventScroll:true})});
-(function pin(){if(!window.MCpin){document.addEventListener('DOMContentLoaded',pin);return}MCpin.attach('cwbase','cw-post',{who:'driver'});var w=document.querySelector('[data-pinw="cwbase"]');if(w){var b=w.querySelector('p.note');if(b)b.innerHTML='<b>Your car wash on the map (optional).</b> Drivers get directions straight to it. Type your postcode first.'}})();
+(function pin(){if(!window.MCpin){document.addEventListener('DOMContentLoaded',pin);return}MCpin.attach('cwbase','cw-post',{who:'driver'});var w=document.querySelector('[data-pinw="cwbase"]');if(w){var b=w.querySelector('p.note');if(b)b.innerHTML='<b>Pin your car wash on the map.</b> Drivers get directions straight to your entrance. Type your postcode, tap <b>Pin it on a map</b> and drag the pin onto your entrance (or tap <b>Use my location</b> if you are there now).'}})();
 $('cw-form').addEventListener('submit',function(e){
 e.preventDefault();
 var co=$('cw-co').value.trim(),n=$('cw-name').value.trim(),t=$('cw-tel').value.replace(/\D/g,''),m=$('cw-mail').value.trim(),p=$('cw-post').value.replace(/\s/g,''),msg='';
@@ -4141,6 +4141,7 @@ else if(t.length<7)msg='Enter a mobile number.';
 else if(!/^\S+@\S+\.\S+$/.test(m))msg='Enter a valid email address.';
 else if($('cw-addr').value.trim().length<8)msg='Enter your car wash address, so drivers can find you.';
 else if(p.length<5)msg='Enter your car wash postcode.';
+else if(!(window.MCpin&&MCpin.get('cwbase')))msg='Pin your car wash on the map, so drivers can navigate to you.';
 else if(!$('cw-days').querySelector('input:checked'))msg='Tick the days you are open.';
 else if(!window.MCwash.read('cw').w.length)msg='Enter at least one wash type with a price.';
 else if(!$('cw-sizes').querySelector('input:checked'))msg='Tick the vehicles you can wash.';
@@ -6217,7 +6218,7 @@ window.MCmap=(function(){var P=null,KEEP={};
  function show(el,o){return load().then(function(L){if(el._mcm){try{el._mcm.remove()}catch(e){}el._mcm=null}
   var m=L.map(el,{scrollWheelZoom:false,zoomControl:true});el._mcm=m;
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(m);
-  var a=L.marker([o.from.lat,o.from.lng],{icon:pin(L,'#C62828','A'),draggable:!!o.drag,title:o.drag?'Drag me to where the vehicle is':'Where the vehicle is',zIndexOffset:500}).addTo(m);
+  var a=L.marker([o.from.lat,o.from.lng],{icon:pin(L,'#C62828',o.label||'A'),draggable:!!o.drag,title:o.title||(o.drag?'Drag me to where the vehicle is':'Where the vehicle is'),zIndexOffset:500}).addTo(m);
   if(o.drag)a.on('dragend',function(){var ll=a.getLatLng();o.drag({lat:Math.round(ll.lat*1e5)/1e5,lng:Math.round(ll.lng*1e5)/1e5})});
   if(o.to){L.marker([o.to.lat,o.to.lng],{icon:pin(L,'#0B1C35','B'),title:'Where it is going'}).addTo(m);L.polyline([[o.from.lat,o.from.lng],[o.to.lat,o.to.lng]],{color:'#0B1C35',weight:3,dashArray:'6 8',opacity:.7}).addTo(m);m.fitBounds([[o.from.lat,o.from.lng],[o.to.lat,o.to.lng]],{padding:[36,36],maxZoom:16})}
   else m.setView([o.from.lat,o.from.lng],o.zoom||16);
@@ -6235,9 +6236,9 @@ window.MCmap=(function(){var P=null,KEEP={};
 window.MCpin=(function(){var V={},O={};
  function E2(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function note(k,t){var n=document.getElementById('pinn-'+k);if(n)n.textContent=t}
- function said(k){var v=V[k];return v?'Pinned'+(v.acc?' from your phone (to within about '+v.acc+' metres)':'')+'. The partner gets directions to this exact spot. Drag the pin or tap the map to move it.':''}
+ function said(k){var v=V[k];return v?'Pinned'+(v.acc?' from your phone (to within about '+v.acc+' metres)':'')+'. '+((O[k]||{}).who==='driver'?'Drivers get':'The partner gets')+' directions to this exact spot. Drag the pin or tap the map to move it.':''}
  function html(k,o){o=o||{};O[k]=Object.assign(O[k]||{},o);
-  return '<div class="mcpinw" data-pinw="'+E2(k)+'"><p class="note" style="margin:8px 0 4px"><b>Exact spot (optional).</b> Helps the '+E2(o.who||'partner')+' find you: they get directions straight to it.</p>'
+  return '<div class="mcpinw" data-pinw="'+E2(k)+'"><p class="note" style="margin:8px 0 4px">'+(o.lead||'<b>Exact spot (optional).</b> Helps the '+E2(o.who||'partner')+' find you: they get directions straight to it.')+'</p>'
    +'<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn sm ghost" data-pinmap="'+E2(k)+'">'+(V[k]?'Show my pin':'Pin it on a map')+'</button><button type="button" class="btn sm ghost" data-pingps="'+E2(k)+'">Use my location</button><button type="button" class="btn sm ghost" data-pinclr="'+E2(k)+'"'+(V[k]?'':' hidden')+'>Remove pin</button></div>'
    +'<div class="mcmap sm" id="pinmap-'+E2(k)+'" hidden aria-label="Map: drag the pin to the exact spot"></div><p class="note" id="pinn-'+E2(k)+'" role="status" style="margin:4px 0 0">'+E2(said(k))+'</p></div>'}
  function pcOf(k){var o=O[k]||{},x=o.pc?document.getElementById(o.pc):null;return String(x?x.value:o.pcv||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
@@ -6268,7 +6269,8 @@ window.MCpin=(function(){var V={},O={};
   var host=x.closest('.grid')||x;host.insertAdjacentHTML('afterend',html(k,o));var w=document.querySelector('[data-pinw="'+k+'"]');
   var up=function(){w.hidden=o.show?!o.show():false};up();document.addEventListener('change',up);x.addEventListener('input',function(){if(!V[k]){var el=document.getElementById('pinmap-'+k);if(el)el.hidden=true}})}
  function get(k){var w=document.querySelector('[data-pinw="'+k+'"]');if(w&&w.hidden)return null;return V[k]?{lat:V[k].lat,lng:V[k].lng}:null}
- return {html:html,attach:attach,get:get}})();
+ function put(k,ll){if(ll&&isFinite(+ll.lat)&&isFinite(+ll.lng))V[k]={lat:+ll.lat,lng:+ll.lng};else delete V[k]}
+ return {html:html,attach:attach,get:get,put:put}})();
 /* where the partner is going: Google Maps opens the phone's maps app with directions */
 window.MCnav=function(d){d=d||{};var l=d.loc||(d.from&&d.from.lat!=null?d.from:null);
  if(l&&isFinite(+l.lat)&&isFinite(+l.lng))return 'https://www.google.com/maps/dir/?api=1&destination='+(+l.lat)+','+(+l.lng);
@@ -6297,7 +6299,7 @@ function cfg(u){var r=u.role;
   rev:function(d){return d==='diary'?['diary','']:d==='docs'?['setup','docs']:['jobs','']}};}
  var rec=r==='recovery',road=rec||r==='evcharge',P=rec?['prices','Fleet and prices','Your trucks, call-out, price per mile and extras']:r==='evcharge'?['prices','Your prices','Your call-out, price per kWh and price per mile']:['prices','Your prices',r==='body'?'Labour rate and alloy wheel prices':r==='valet'?'Your price for each size of car':r==='carwash'?'Your wash types and prices, and opening hours':r==='tyres'?'Call-outs, tyre prices, exact sizes and extras':'Your fitting and repair prices'];
  return {tabs:[['jobs','Jobs'],['money','Money'],['setup','Set-up'],['tools','Tools']],
-  secs:[P].concat(road?[['hours','Opening hours','Your weekly hours, or open 24 hours'],['area',rec?'Area you cover':'Area and connectors',rec?'Your depot postcode and how far you travel':'Your base, how far you travel and the plugs you can charge']]:[['area','Area and working days','Your postcode, how far you travel and the days you work']]).concat([S_BRAND,S_BILL,S_DOCS,S_DET]),dt:function(){return null},rev:function(){return ['jobs','']}}}
+  secs:[P].concat(road?[['hours','Opening hours','Your weekly hours, or open 24 hours'],['area',rec?'Area you cover':'Area and connectors',rec?'Your depot postcode and how far you travel':'Your base, how far you travel and the plugs you can charge']]:[r==='carwash'?['area','Address and map pin','Where drivers find you and get directions to']:['area','Area and working days','Your postcode, how far you travel and the days you work']]).concat([S_BRAND,S_BILL,S_DOCS,S_DET]),dt:function(){return null},rev:function(){return ['jobs','']}}}
 function hasSvc(u){try{return !!$('mc-svc-card')||!!(window.MCSVC&&window.MCSVC.card&&window.MCSVC.card(u))}catch(e){return false}}
 function done(u,k){if(k==='area'&&/^(mechanic|valet|body|tyres)$/.test(u.role)){var am=window.MCareaMe?window.MCareaMe():undefined;return am===undefined?null:!!am}
  if(u.role==='instructor'){var im=window.MCinstMe?window.MCinstMe():null,ii=im&&im.details&&im.details.inst;if(k==='prices')return !im?null:!!(im.rates&&(+im.rates.manual>0||+im.rates.auto>0));if(k==='hours')return !im?null:!!(ii&&ii.week&&ii.week.some(function(x){return x}));if(k==='area')return !im?null:!!(ii&&ii.lat!=null)}
@@ -11228,19 +11230,23 @@ function fndJoin(){var h=(location.hash||'').replace('#',''),key=FNDH[h]||'',vie
 setInterval(function(){try{fndJoin()}catch(e){}},1500);
 /* the partner's own "Area" page (dashboard card #mc-area, Set-up > Area) */
 var AR={uid:null,me:undefined,town:'',at:0,dirty:false};
-function arU(){var u=window.GGuser;return u&&u.sbid&&/^(mechanic|valet|body|tyres)$/.test(u.role)?u:null}
+function arU(){var u=window.GGuser;return u&&u.sbid&&/^(mechanic|valet|body|tyres|carwash)$/.test(u.role)?u:null}
 window.MCareaMe=function(){var u=arU();return u&&AR.uid===u.sbid?AR.me:undefined};
 function arMobile(u){var s=String(u.sub||'').toLowerCase();return u.role==='carwash'?false:u.role==='valet'?s!=='own premises':u.role==='body'?/mobile/.test(s):u.role==='tyres'?(u.tyreAt||'mobile')!=='shop':u.sub==='mobile'||(u.sub==='autoelec'&&u.aeWhere!=='Workshop only')}
 function arSite(u){var s=String(u.sub||'').toLowerCase();return u.role==='carwash'?true:u.role==='valet'?/premises/.test(s):u.role==='body'?/workshop/.test(s):u.role==='tyres'?(u.tyreAt||'mobile')!=='mobile':u.sub==='garage'||(u.sub==='autoelec'&&u.aeWhere!=='Mobile only')}
-function arHours(u){return u.role==='valet'||u.role==='body'||u.role==='tyres'||u.role==='carwash'}
-function arPull(){var u=arU();if(!u)return;AR.at=Date.now();sb.from('partners').select('details,town').eq('id',u.sbid).maybeSingle().then(function(r){if(r.error||!r.data)return;var d=r.data.details||{};AR.me=d.area&&d.area.lat!=null?d.area:null;AR.town=r.data.town||'';arDraw(!AR.dirty)})}
+function arPin(u){return !!window.MCpin&&(u.role==='carwash'||(u.role==='tyres'&&(u.tyreAt||'mobile')!=='mobile'))}
+function arHours(u){return u.role==='valet'||u.role==='body'||u.role==='tyres'}
+function arPull(){var u=arU();if(!u)return;AR.at=Date.now();sb.from('partners').select('details,town').eq('id',u.sbid).maybeSingle().then(function(r){if(r.error||!r.data)return;var d=r.data.details||{};AR.me=d.area&&d.area.lat!=null?d.area:null;AR.town=r.data.town||'';AR.site=d.siteAddr||'';AR.loc=d.siteLoc||null;if(!AR.dirty&&window.MCpin)MCpin.put('arsite',AR.loc);arDraw(!AR.dirty)})}
 ['input','change'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target;if(t&&t.closest&&t.closest('#mc-area'))AR.dirty=true})});
 function arHtml(u){var A=AR.me||{},mob=arMobile(u),site=arSite(u),wk=A.week&&A.week.length===7?A.week:null,pc=A.post||(nearPc(AR.town)?AR.town:'');
- var h='<div class="card" id="mc-area"><h2>'+(arHours(u)?'Your area and working days':'The area you cover')+'</h2><p class="note" style="margin:0 0 8px">Customers are only shown partners who cover their postcode, so this decides who can find and book you.</p>'
+ var h='<div class="card" id="mc-area"><h2>'+(u.role==='carwash'?'Where your car wash is':arHours(u)?'Your area and working days':'The area you cover')+'</h2><p class="note" style="margin:0 0 8px">Customers are only shown partners who cover their postcode, so this decides who can find and book you.</p>'
   +(AR.me?'':'<div class="rsp-on"><div><b>Customers cannot find you yet</b><small>Check the postcode below and save. It takes a minute.</small></div></div>')
   +'<div class="two"><div><label class="f" for="ar-pc" style="margin-top:0">'+(site?'Postcode of your premises':'Your base postcode')+'</label><input type="text" id="ar-pc" maxlength="9" style="text-transform:uppercase" autocomplete="postal-code" value="'+E(pc)+'"></div>'
   +(mob?'<div><label class="f" for="ar-rad" style="margin-top:0">How far you travel to customers</label><select id="ar-rad">'+[5,10,15,20,30,50].map(function(g){return '<option value="'+g+'"'+((+A.radius||10)===g?' selected':'')+'>'+g+' miles</option>'}).join('')+'</select></div>':'')+'</div>'
   +'<p class="note" style="margin:6px 0 0">'+(mob&&site?'Mobile jobs come from customers inside that distance. Customers who bring their vehicle to you can find you up to 25 miles away.':mob?'You are offered to customers whose postcode is inside that distance.':'Customers up to 25 miles away can find you, nearest first.')+'</p>';
+ if(arPin(u))h+='<h3 class="mt-h">'+(u.role==='carwash'?'Your car wash address and map pin':'Your garage address and map pin')+'</h3>'+(AR.loc?'':'<div class="rsp-on"><div><b>Pin your '+(u.role==='carwash'?'car wash':'garage')+' on the map</b><small>So drivers get directions straight to your entrance.</small></div></div>')
+  +'<label class="f" for="ar-addr" style="margin-top:0">Address (drivers see it)</label><input type="text" id="ar-addr" maxlength="200" autocomplete="street-address" value="'+E(AR.site||'')+'" placeholder="e.g. Unit 2, Station Road, Dartford">'
+  +window.MCpin.html('arsite',{who:'driver',pc:'ar-pc',lead:'<b>Your entrance on the map.</b> Tap <b>Pin it on a map</b> and drag the pin onto your entrance, or tap <b>Use my location</b> if you are there now. Drivers get directions straight to it.'});
  if(arHours(u))h+='<h3 class="mt-h">The days and hours you work</h3><p class="note" style="margin:0 0 6px">Customers can only choose days you work, and start times inside these hours.</p><table class="rsp-wk"><tbody>'
   +INSD.map(function(x){var v=wk?wk[x[0]]:(x[0]===0?null:['08:00','18:00']);return '<tr><td><label class="chk"><input type="checkbox" data-arwon="'+x[0]+'"'+(v?' checked':'')+'><span>'+x[1]+'</span></label></td><td><input type="time" data-arwf="'+x[0]+'" value="'+(v?v[0]:'08:00')+'" aria-label="'+x[1]+' from"></td><td>to</td><td><input type="time" data-arwt="'+x[0]+'" value="'+(v?v[1]:'18:00')+'" aria-label="'+x[1]+' to"></td></tr>'}).join('')+'</tbody></table>';
  return h+'<div class="dtools"><button type="button" class="btn sm" data-arsave>Save</button></div></div>'}
@@ -11255,8 +11261,10 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  if($('ar-rad'))body.radius=+$('ar-rad').value;
  if(arHours(u)){var wk=[null,null,null,null,null,null,null],bad=false,any=false;for(var i=0;i<7;i++){var on=q('[data-arwon="'+i+'"]');if(!on||!on.checked)continue;var f=q('[data-arwf="'+i+'"]').value,to=q('[data-arwt="'+i+'"]').value;if(!/^\d\d:\d\d$/.test(f)||!/^\d\d:\d\d$/.test(to)||f>=to){bad=true;break}wk[i]=[f,to];any=true}
   if(bad){toast('Check the start and finish times. The finish must be after the start.',true);return}if(!any){toast('Tick at least one day you work.',true);return}body.week=wk}
+ if(arPin(u)&&$('ar-addr')){var sa=$('ar-addr').value.trim(),sl=MCpin.get('arsite');if(sa.length<8){toast('Enter your address, so drivers can find you.',true);return}
+  if(!sl&&u.role==='carwash'){toast('Pin your car wash on the map, so drivers can navigate to you.',true);return}body.siteAddr=sa;if(sl)body.siteLoc=sl}
  t.disabled=true;dlGeo($('ar-pc').value).then(function(g){if(!g){t.disabled=false;toast('We could not find that postcode. Enter your full postcode, for example DA1 1DE.',true);return}body.post=g.pc;body.lat=g.lat;body.lng=g.lng;
-  return sb.rpc('set_work_area',{p:body}).then(function(r){t.disabled=false;if(r.error){toast('That was not saved. Try again.',true);return}AR.me=r.data;AR.dirty=false;toast('Saved. Customers near you can now find you.');arDraw(true);if(window.MCpt)window.MCpt.apply()})})});
+  return sb.rpc('set_work_area',{p:body}).then(function(r){t.disabled=false;if(r.error){toast('That was not saved. Try again.',true);return}AR.me=r.data;if(body.siteAddr){AR.site=body.siteAddr;AR.loc=body.siteLoc||AR.loc}AR.dirty=false;toast('Saved. Customers near you can now find you.');arDraw(true);if(window.MCpt)window.MCpt.apply()})})});
 
 /* staff: driving lessons, the other services' bookings, and every refund that is due (admin pages "les", "oth", "ref").
    The admin page shows each box only on its own page (#admin-body[data-at]); window.MCadmCounts feeds its numbers. */
@@ -11844,6 +11852,7 @@ function wshFrom(x){var lo=0;((x.rates&&x.rates.w)||[]).forEach(function(w){(w.p
 function wshHours(h){if(!h||!h.from)return '';var D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],d=(h.days||[]).map(Number).sort(function(a,b){return ((a+6)%7)-((b+6)%7)});
  var txt=d.length===7?'Every day':d.length?d.map(function(k){return D[k]}).join(', '):'';return (txt?txt+', ':'')+h.from+' to '+h.to}
 function wshLogo(src,name){return src&&/^https:\/\//.test(src)?'<img class="wps-logo" src="'+E(src)+'" alt="'+E(name)+' logo" loading="lazy">':'<span class="wps-logo wps-ini" aria-hidden="true">'+E(String(name||'?').charAt(0).toUpperCase())+'</span>'}
+function wshNav(loc,addr){return loc&&loc.lat!=null?'https://www.google.com/maps/dir/?api=1&destination='+loc.lat+','+loc.lng:addr?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(addr):''}
 function wshPlate(r){r=String(r||'').toUpperCase();return r.length>4?r.slice(0,r.length-3)+' '+r.slice(-3):r}
 function wshDay(t){return new Date(new Date(t).getTime()-60000).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}
 function wshTime(t){return new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
@@ -11860,7 +11869,9 @@ function wshFind(){var pc=String(($('wsh-pc')||{}).value||'').trim();WSH.pc=pc;W
 function wshBuyHtml(x){var W=(x.rates&&x.rates.w)||[],sizes=WSZ.map(function(z,k){return W.some(function(w,i){return wshPrice(x,i,k)>0})?k:-1}).filter(function(k){return k>-1});
  if(sizes.indexOf(WSH.size)<0)WSH.size=sizes[0];if(!wshPrice(x,WSH.wi,WSH.size)){WSH.wi=0;W.some(function(w,i){if(wshPrice(x,i,WSH.size)){WSH.wi=i;return true}return false})}
  var p=wshPrice(x,WSH.wi,WSH.size);
- return '<div class="wsh-buy"><label class="f" for="wsh-size">Your vehicle</label><select id="wsh-size">'+sizes.map(function(k){return '<option value="'+k+'"'+(k===WSH.size?' selected':'')+'>'+WSZ[k]+'</option>'}).join('')+'</select>'
+ var I=x.info||{},nav=wshNav(I.siteLoc,I.siteAddr?I.siteAddr+(x.town&&I.siteAddr.indexOf(x.town)<0?', '+x.town:''):'');
+ return '<div class="wsh-buy">'+(I.siteLoc&&I.siteLoc.lat!=null?'<div class="mcmap sm" data-wshmap="'+(+I.siteLoc.lat)+','+(+I.siteLoc.lng)+'" aria-label="Map showing where '+E(x.name)+' is"></div>':'')
+  +(nav?'<p style="margin:4px 0 10px"><a class="pg-link" href="'+E(nav)+'" target="_blank" rel="noopener">Directions to '+E(x.name)+'</a></p>':'')+'<label class="f" for="wsh-size">Your vehicle</label><select id="wsh-size">'+sizes.map(function(k){return '<option value="'+k+'"'+(k===WSH.size?' selected':'')+'>'+WSZ[k]+'</option>'}).join('')+'</select>'
   +'<fieldset class="wsh-ws"><legend class="f">Choose your wash</legend>'+W.map(function(w,i){var v=wshPrice(x,i,WSH.size);if(!v)return '';return '<label class="wsh-w'+(i===WSH.wi?' on':'')+'"><input type="radio" name="wsh-wi" value="'+i+'"'+(i===WSH.wi?' checked':'')+'><span>'+E(w.n)+'</span><b>&pound;'+v.toFixed(2)+'</b></label>'}).join('')+'</fieldset>'
   +'<label class="f" for="wsh-reg">Number plate</label><input type="text" id="wsh-reg" class="wsh-reg" maxlength="9" autocomplete="off" placeholder="AB12 CDE" value="'+E(WSH.reg)+'">'
   +'<p class="note" style="margin:6px 0 0">The car wash checks the plate, so the pass only works for this vehicle. If the vehicle is bigger than the size you pay for, they may turn it away and we refund you.</p>'
@@ -11871,13 +11882,13 @@ function wshBuyHtml(x){var W=(x.rates&&x.rates.w)||[],sizes=WSZ.map(function(z,k
 function wshListHtml(){if(WSH.busy)return '<div class="card"><p class="note" style="margin:0">Finding car washes near '+E(WSH.pc.toUpperCase())+'&hellip;</p></div>';
  if(WSH.near===null)return '';
  if(!WSH.near.length)return '<div class="card"><h2>No car washes near '+E(WSH.pc.toUpperCase())+' yet</h2><p>We are signing up checked hand car washes now. Try a nearby postcode, or come back soon.</p><p class="note">Own a hand car wash? <a href="#car-washes">Join the network</a>.</p></div>';
- return WSH.near.map(function(x){var I=x.info||{},on=WSH.open===x.id,maps=I.siteLoc?'https://www.google.com/maps/dir/?api=1&destination='+I.siteLoc.lat+','+I.siteLoc.lng:'';
+ return WSH.near.map(function(x){var I=x.info||{},on=WSH.open===x.id,maps=wshNav(I.siteLoc,I.siteAddr?I.siteAddr+(x.town&&I.siteAddr.indexOf(x.town)<0?', '+x.town:''):'');
   return '<div class="card wsh-site'+(on?' on':'')+'"><div class="wsh-top">'+wshLogo(I.logo,x.name)+'<div class="wsh-nm"><h2>'+E(x.name)+'</h2><small>'+E(I.siteAddr||x.town||'')+' &middot; '+x.mi.toFixed(1)+' miles</small>'
    +(I.hours?'<small>Open '+E(wshHours(I.hours))+'</small>':'')+(I.rcws?'<span class="wsh-badge">Responsible Car Wash Scheme member</span>':'')+(I.founding?'<span class="wsh-badge f">Founding partner</span>':'')+'</div>'
    +'<div class="wsh-from"><small>from</small><b>&pound;'+wshFrom(x).toFixed(2)+'</b></div></div>'
    +(on?wshBuyHtml(x):'<div class="wsh-acts"><button type="button" class="pg-btn" data-wshopen="'+E(x.id)+'">Choose this car wash</button>'+(maps?'<a class="pg-link" href="'+E(maps)+'" target="_blank" rel="noopener">Directions</a>':'')+'</div>')+'</div>'}).join('')}
 /* one pass, as the driver shows it at the car wash */
-function wpassHtml(p){var live=p.status==='confirmed',maps=p.siteLoc&&p.siteLoc.lat!=null?'https://www.google.com/maps/dir/?api=1&destination='+p.siteLoc.lat+','+p.siteLoc.lng:'',ask=p.status==='done'&&p.ok==null&&p.done_at&&Date.now()-Date.parse(p.done_at)<48*36e5;
+function wpassHtml(p){var live=p.status==='confirmed',maps=wshNav(p.siteLoc,p.site),ask=p.status==='done'&&p.ok==null&&p.done_at&&Date.now()-Date.parse(p.done_at)<48*36e5;
  var h='<div class="wpass'+(live?'':' off')+'" data-wpass="'+E(p.id)+'"><div class="wpass-hd">'+wshLogo(p.logo,p.partner)+'<div><b>'+E(p.partner)+'</b><small>'+E(p.site||'')+'</small></div></div>';
  if(live)h+='<div class="wpass-body"><div class="wpass-qr" data-wqr="MCW:'+E(p.id)+'"></div><div class="wpass-txt"><small>Wash pass code</small><span class="wpass-code">'+E(p.code)+'</span><span class="wp-plate">'+E(wshPlate(p.reg))+'</span></div></div>'
   +'<p class="wpass-w"><b>'+E(p.wash)+'</b> &middot; '+E(p.size)+' &middot; &pound;'+(+p.price).toFixed(2)+' paid</p><p class="wpass-v">Valid until the end of '+E(wshDay(p.valid_until))+'. Show this screen or say the code at the car wash.</p>'
@@ -11898,7 +11909,10 @@ function wshDraw(){var b=$('wsh-body');if(!b||location.hash!=='#wash')return;var
  b.innerHTML=(WSH.fresh?'<div class="card wsh-fresh" role="status"><h2>&#10003; Paid. Here is your wash pass.</h2><p>Show it at '+E(WSH.fresh)+'. We have emailed it to you too.</p></div>':'')+wshMineHtml()
   +'<div class="card"><h2>Find a hand car wash</h2><form id="wsh-form" novalidate><label class="f" for="wsh-pc">Your postcode</label><div class="wsh-row"><input type="text" id="wsh-pc" autocomplete="postal-code" maxlength="9" placeholder="e.g. DA1 1DE" value="'+E(WSH.pc)+'"><button class="pg-btn" type="submit">Find car washes</button></div></form>'
   +'<p class="err" role="alert">'+E(WSH.err)+'</p>'+(window.MC_SIGNUP?'<p class="note" style="margin:4px 0 0">We are signing up hand car washes now. You can see them here, and buy wash passes from the day we open to the public.</p>':'')+'</div>'+wshListHtml();
- wpassFill(b);if(keep){var k=$(keep);if(k){k.focus();try{if(pos!=null)k.setSelectionRange(pos,pos)}catch(x){}}}}
+ wpassFill(b);wshMaps(b);if(keep){var k=$(keep);if(k){k.focus();try{if(pos!=null)k.setSelectionRange(pos,pos)}catch(x){}}}}
+/* the chosen car wash on a small map (its own pin, set when it signed up) */
+function wshMaps(b){if(!window.MCmap)return;[].forEach.call(b.querySelectorAll('[data-wshmap]'),function(el){var a=el.getAttribute('data-wshmap').split(',');
+ window.MCmap.show(el,{from:{lat:+a[0],lng:+a[1]},zoom:16,label:'W',title:'The car wash'}).then(null,function(){el.hidden=true})})}
 window.MCwashPage=function(){if(!WSH.pc&&window.GGuser&&window.GGuser.post)WSH.pc=window.GGuser.post;if(WSH.pc&&WSH.near===null&&!WSH.busy){wshDraw();wshFind();return}wshDraw()};
 window.addEventListener('hashchange',function(){if(location.hash==='#wash')window.MCwashPage();else WSH.fresh=null});
 document.addEventListener('submit',function(e){if(e.target.id!=='wsh-form')return;e.preventDefault();wshFind()});

@@ -816,7 +816,7 @@ function washHtml(){var st=S.st,a=st.account,r=rank(me()),on=a.services.indexOf(
  return h}
 function wsSitesInner(){if(WS.busy)return '<p class="note">Finding car washes&hellip;</p>';if(WS.sites===null)return '';
  if(!WS.sites.length)return '<p class="note">No hand car washes within 25 miles have a wash your rules allow for this vehicle yet. We are signing up car washes now: try another postcode, or check your car wash rules below.</p>';
- return '<div class="list">'+WS.sites.map(function(x){var op=WS.open===x.id,maps=x.siteLoc?'https://www.google.com/maps/dir/?api=1&destination='+x.siteLoc.lat+','+x.siteLoc.lng:'';
+ return '<div class="list">'+WS.sites.map(function(x){var op=WS.open===x.id,maps=x.siteLoc?'https://www.google.com/maps/dir/?api=1&destination='+x.siteLoc.lat+','+x.siteLoc.lng:x.site?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(x.site):'';
   var h='<div class="it" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+E(x.name)+'</b><small>'+E(x.site||x.town||'')+' · '+(+x.miles).toFixed(1)+' miles</small></div>'
    +(op?'':'<div class="acts"><button class="btn sm" type="button" data-wsopen="'+E(x.id)+'">Choose</button>'+(maps?'<a class="btn sm ghost" href="'+E(maps)+'" target="_blank" rel="noopener">Directions</a>':'')+'</div>')+'</div>';
   if(op){if(WS.wi==null||!x.washes.some(function(w){return w.i===WS.wi}))WS.wi=x.washes[0].i;var cur=x.washes.filter(function(w){return w.i===WS.wi})[0];
