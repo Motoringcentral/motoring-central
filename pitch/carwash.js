@@ -106,7 +106,7 @@ const p5=`<section class="page t3">${K.head(tag)}
  ${row('New customers','Drivers and fleets near you who did not know you were there')}
  ${row('Paid up front','Every pass is paid before the car arrives')}
  ${row('Your prices','You set them. Drivers pay no booking fee on top')}
- ${row('A simple screen','Type the code or the plate, wash, tap Done')}
+ ${row('A simple screen','Find the car, wash, tap Done. Add a proof video if you like')}
  ${row('Weekly payouts','To your bank, with a statement. Stripe or bank transfer: you choose')}
  ${row('Your logo and reviews','Drivers see who you are and what others thought')}
  ${row('No tie-in','No contract, no monthly fee. Leave when you like')}</table></div>

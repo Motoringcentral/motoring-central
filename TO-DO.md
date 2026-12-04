@@ -691,6 +691,27 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   hours after Done. Stored in public.wash_photos (no direct access; read through biz_wash_photo / staff_wash_photo).
   Statement and CSV show the wash, when it was washed and whether there is a photo. Terms section 13 and privacy updated.
   TEST AT LAUNCH: a real business account buys a pass, the car wash taps Photo and Done, check balance and statement.
+- PROOF VIDEOS (owner, 4 Dec 2026: "a quick video the car wash adds to the completed job as proof of wash and vehicle
+  condition, logged with the QR code, protecting partners from unfair reviews and claims"). DONE.
+  Kiosk: each pass has "Video before the wash" (until 2 hours after Done) and, once Done, "Video after the wash" (for 2
+  hours). Filmed in the page (camera, NO sound, up to 20 seconds, about 1 MB a second so 2-3 MB a clip); phones that
+  cannot film in the page use the phone's own camera (20 MB limit). Optional. A new clip of the same stage replaces the
+  old one. Saved to the private bucket "wash-videos" (<car wash id>/<pass id>/<stage>-<time>.<ext>) and recorded in
+  public.wash_videos with the server's time, the plate, and whether the pass was found by QR scan or by typing.
+  Who can watch: the car wash that filmed it (tap the tick on the kiosk) and staff (Admin > Bookings > Car wash passes
+  "Watch videos"; Admin > Reviews "Watch proof videos" on a review whose job has one), through 10-minute links. Drivers
+  cannot. Kept 90 days, or 1 year if the driver said no wash, the payout is held, or the job has a 1-2 star review;
+  then the daily job "wash-videos-tidy" (04:35, only when something is due) calls the function wash-videos-tidy (v1,
+  x-cron-key) which deletes the files and records. Wording added: driver terms ("Videos of your vehicle"), partner
+  terms (film only the vehicle, not people or inside), both "how it works" lists, privacy policy, pitch PDF row.
+  Migration 20261204m_wash_videos.sql APPLIED 4 Dec 2026 (do not re-apply). Tested in the database (rolled back): the car
+  wash saves its own clip; an "after" clip before Done is refused; another car wash cannot upload into its folder, for
+  its pass, or watch; staff list and view show both clips with QR/typed; a replaced clip goes on the delete list. The
+  tidy function answers 200 with the key and 401 without. Page tested in Chrome with a stand-in camera: films, counts
+  to 20, stops, and keeps the clip with "Try again" when the upload fails. NOT YET TESTED: a real upload from a phone
+  (iPhone Safari films MP4, Android Chrome films MP4 or WebM): test with the test car wash account on the preview.
+  Storage: about 5 MB per wash with both clips; 1,000 washes a month kept 90 days is about 15 GB (well inside the
+  Supabase Pro plan's 100 GB).
 - Car wash location (owner, 4 Dec 2026; 20261204f_site_address.sql APPLIED): the map pin is now REQUIRED at sign-up
   (address was already required). Dashboard Set-up > "Address and map pin" lets a car wash change its address and pin
   (set_work_area takes siteAddr/siteLoc; tyre fitters with a garage get it too). Drivers see a small map of the chosen
