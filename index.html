@@ -1749,7 +1749,7 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 <li>The customer pays a separate booking fee on top, so it never comes out of your price</li>
 <li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total)</li>
 <li>No paying for leads you don't win</li>
-<li>Paid weekly, straight to your bank</li>
+<li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li>
 <li>Parts ordered and ready to collect</li>
 </ul>
 <p class="note">Uses the average job value from the slider above. Example figures.</p>
@@ -1757,7 +1757,7 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 
 <h2 class="sec" data-m="all mobile-mechanic garage auto-electrician">Simple pricing</h2>
 <div class="plans" data-m="all mobile-mechanic garage auto-electrician" style="grid-template-columns:1fr">
-<div class="card plan pro"><b class="pn">One flat fee</b><div class="pp">10% <small>+ VAT per completed job</small></div><ul class="perks"><li><b>No monthly fee, no membership and no sign-up fee</b></li><li>Only pay when you earn</li><li>The customer pays a separate &pound;9.99 booking fee, so it never comes out of your price</li><li>Paid weekly, straight to your bank</li></ul></div>
+<div class="card plan pro"><b class="pn">One flat fee</b><div class="pp">10% <small>+ VAT per completed job</small></div><ul class="perks"><li><b>No monthly fee, no membership and no sign-up fee</b></li><li>Only pay when you earn</li><li>The customer pays a separate &pound;9.99 booking fee, so it never comes out of your price</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul></div>
 </div>
 <p class="note" data-m="all mobile-mechanic garage auto-electrician">Example: a &pound;150 job costs you &pound;15 plus VAT (&pound;18 in total). You keep &pound;132.</p>
 <h2 class="sec" id="mot-pricing" data-m="mot-station garage" hidden>How MOT pricing works</h2>
@@ -1772,7 +1772,7 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 </table>
 <ul class="perks">
 <li>A flat &pound;5 booking fee per online MOT, and no monthly fee<span data-m="garage">. MOTs are not part of the 10% fee, which only covers repairs and servicing</span></li>
-<li>Paid weekly, straight to your bank</li>
+<li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li>
 <li>You choose which MOT classes you test, and customers only see you for those</li>
 <li>Online bookings go straight into your free live diary</li>
 <li data-m="mot-station">Free to join: no joining fee and no contract</li>
@@ -1895,7 +1895,7 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 <input type="range" id="r-avg" min="60" max="400" step="10" value="120" style="width:100%;accent-color:var(--brand)">
 <div class="bar" style="margin-top:12px" role="img" aria-label="You keep 88 percent. Our fee is 12 percent, including VAT."><span class="you">You keep 88%</span><span class="us">12%</span></div>
 <table class="ft"><tr><td>Job price (customer pays)</td><td id="r-f1">&pound;120.00</td></tr><tr><td>Our fee (10% + VAT)</td><td id="r-f2">&minus;&pound;14.40</td></tr><tr class="k"><td>You keep</td><td id="r-f3">&pound;105.60</td></tr></table>
-<ul class="perks"><li>The driver pays a separate booking fee on top, never from your price</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total)</li><li>Paid weekly, straight to your bank</li></ul>
+<ul class="perks"><li>The driver pays a separate booking fee on top, never from your price</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total)</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul>
 <p class="note">Example figures only.</p>
 </div>
 </div>
@@ -1970,7 +1970,7 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 <input type="range" id="in-hrs" min="1" max="40" step="1" value="15" style="width:100%;accent-color:var(--brand)">
 <div class="bar" style="margin-top:12px" role="img" aria-label="You keep 88 percent. Our fee is 12 percent, including VAT."><span class="you">You keep 88%</span><span class="us">12%</span></div>
 <table class="ft"><tr><td>Learners pay, each week</td><td id="in-f1">&pound;570.00</td></tr><tr><td>Our fee (10% + VAT)</td><td id="in-f2">&minus;&pound;68.40</td></tr><tr class="k"><td>You keep</td><td id="in-f3">&pound;501.60</td></tr></table>
-<ul class="perks"><li>The learner pays no booking fee: they pay your price and nothing more</li><li>No sign-up fee and no monthly fee</li><li>Every lesson is paid for before you teach it</li><li>Paid weekly, straight to your bank</li></ul>
+<ul class="perks"><li>The learner pays no booking fee: they pay your price and nothing more</li><li>No sign-up fee and no monthly fee</li><li>Every lesson is paid for before you teach it</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul>
 <p class="note">Example figures only.</p>
 </div>
 <h2 class="sec" id="in-apply">Apply to join</h2>
@@ -2030,12 +2030,12 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 <input type="range" id="ev-avg" min="60" max="300" step="5" value="150" style="width:100%;accent-color:var(--brand)">
 <div class="bar" style="margin-top:12px" role="img" aria-label="You keep 88 percent. Our fee is 12 percent, including VAT."><span class="you">You keep 88%</span><span class="us">12%</span></div>
 <table class="ft"><tr><td>Job price (customer pays)</td><td id="ev-f1">&pound;150.00</td></tr><tr><td>Our fee (10% + VAT)</td><td id="ev-f2">&minus;&pound;18.00</td></tr><tr class="k"><td>You keep</td><td id="ev-f3">&pound;132.00</td></tr></table>
-<ul class="perks"><li>The driver pays a separate booking fee on top, never from your price</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total)</li><li>Paid weekly, straight to your bank</li></ul>
+<ul class="perks"><li>The driver pays a separate booking fee on top, never from your price</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total)</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul>
 <p class="note">Example figures only.</p>
 </div>
 <h2 class="sec">Simple pricing</h2>
 <div class="plans" style="grid-template-columns:1fr">
-<div class="card plan pro"><b class="pn">One flat fee</b><div class="pp">10% <small>+ VAT per completed job</small></div><ul class="perks"><li><b>No monthly fee, no membership and no sign-up fee</b></li><li>Only pay when you earn</li><li>The customer pays a separate &pound;9.99 booking fee, so it never comes out of your price</li><li>Paid weekly, straight to your bank</li></ul></div>
+<div class="card plan pro"><b class="pn">One flat fee</b><div class="pp">10% <small>+ VAT per completed job</small></div><ul class="perks"><li><b>No monthly fee, no membership and no sign-up fee</b></li><li>Only pay when you earn</li><li>The customer pays a separate &pound;9.99 booking fee, so it never comes out of your price</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul></div>
 </div>
 <p class="note">Example: a &pound;150 job costs you &pound;15 plus VAT (&pound;18 in total). You keep &pound;132.</p>
 <h2 class="sec" id="ev-apply">Apply to join</h2>
@@ -2099,12 +2099,12 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 <input type="range" id="bs-avg" min="60" max="2000" step="10" value="350" style="width:100%;accent-color:var(--brand)">
 <div class="bar" style="margin-top:12px" role="img" aria-label="You keep 88 percent. Our fee is 12 percent, including VAT."><span class="you">You keep 88%</span><span class="us">12%</span></div>
 <table class="ft"><tr><td>Job price (customer pays)</td><td id="bs-f1">&pound;350.00</td></tr><tr><td>Our fee (10% + VAT)</td><td id="bs-f2">&minus;&pound;42.00</td></tr><tr class="k"><td>You keep</td><td id="bs-f3">&pound;308.00</td></tr></table>
-<ul class="perks"><li>The customer pays a separate booking fee on top, never from your price</li><li>Quote requests are free to receive and reply to</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total)</li><li>Paid weekly, straight to your bank</li></ul>
+<ul class="perks"><li>The customer pays a separate booking fee on top, never from your price</li><li>Quote requests are free to receive and reply to</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total)</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul>
 <p class="note">Example figures only. On insurance jobs where the insurer pays you directly, you are billed the fee on the job price.</p>
 </div>
 <h2 class="sec">Simple pricing</h2>
 <div class="plans" style="grid-template-columns:1fr">
-<div class="card plan pro"><b class="pn">One flat fee</b><div class="pp">10% <small>+ VAT per completed job</small></div><ul class="perks"><li><b>No monthly fee, no membership and no sign-up fee</b></li><li>Only pay when you earn</li><li>The customer pays a separate &pound;9.99 booking fee, so it never comes out of your price</li><li>Paid weekly, straight to your bank</li></ul></div>
+<div class="card plan pro"><b class="pn">One flat fee</b><div class="pp">10% <small>+ VAT per completed job</small></div><ul class="perks"><li><b>No monthly fee, no membership and no sign-up fee</b></li><li>Only pay when you earn</li><li>The customer pays a separate &pound;9.99 booking fee, so it never comes out of your price</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul></div>
 </div>
 <p class="note">Example: a &pound;150 job costs you &pound;15 plus VAT (&pound;18 in total). You keep &pound;132.</p>
 <h2 class="sec" id="bs-apply">Apply to join</h2>
@@ -2184,12 +2184,12 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 <input type="range" id="t-avg" min="30" max="600" step="10" value="180" style="width:100%;accent-color:var(--brand)">
 <div class="bar" style="margin-top:12px" role="img" aria-label="You keep 88 percent. Our fee is 12 percent, including VAT."><span class="you">You keep 88%</span><span class="us">12%</span></div>
 <table class="ft"><tr><td>Job price (customer pays)</td><td id="t-f1">&pound;180.00</td></tr><tr><td>Our fee (10% + VAT)</td><td id="t-f2">&minus;&pound;21.60</td></tr><tr class="k"><td>You keep</td><td id="t-f3">&pound;158.40</td></tr></table>
-<ul class="perks"><li>The customer pays a separate booking fee on top, never from your price</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total)</li><li>Paid weekly, straight to your bank</li></ul>
+<ul class="perks"><li>The customer pays a separate booking fee on top, never from your price</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total)</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul>
 <p class="note">Example figures only.</p>
 </div>
 <h2 class="sec">Simple pricing</h2>
 <div class="plans" style="grid-template-columns:1fr">
-<div class="card plan pro"><b class="pn">One flat fee</b><div class="pp">10% <small>+ VAT per completed job</small></div><ul class="perks"><li><b>No monthly fee, no membership and no sign-up fee</b></li><li>Only pay when you earn</li><li>The customer pays a separate &pound;9.99 booking fee, so it never comes out of your price</li><li>Paid weekly, straight to your bank</li></ul></div>
+<div class="card plan pro"><b class="pn">One flat fee</b><div class="pp">10% <small>+ VAT per completed job</small></div><ul class="perks"><li><b>No monthly fee, no membership and no sign-up fee</b></li><li>Only pay when you earn</li><li>The customer pays a separate &pound;9.99 booking fee, so it never comes out of your price</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul></div>
 </div>
 <p class="note">Example: a &pound;150 job costs you &pound;15 plus VAT (&pound;18 in total). You keep &pound;132.</p>
 <h2 class="sec" id="t-apply">Apply to join</h2>
@@ -2247,12 +2247,12 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 <input type="range" id="va-avg" min="60" max="200" step="5" value="110" style="width:100%;accent-color:var(--brand)">
 <div class="bar" style="margin-top:12px" role="img" aria-label="You keep 88 percent. Our fee is 12 percent, including VAT."><span class="you">You keep 88%</span><span class="us">12%</span></div>
 <table class="ft"><tr><td>Job price (customer pays)</td><td id="va-f1">&pound;110.00</td></tr><tr><td>Our fee (10% + VAT)</td><td id="va-f2">&minus;&pound;13.20</td></tr><tr class="k"><td>You keep</td><td id="va-f3">&pound;96.80</td></tr></table>
-<ul class="perks"><li>The customer pays a separate booking fee on top, never from your price</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total)</li><li>Paid weekly, straight to your bank</li></ul>
+<ul class="perks"><li>The customer pays a separate booking fee on top, never from your price</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total)</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul>
 <p class="note">Example figures only.</p>
 </div>
 <h2 class="sec">Simple pricing</h2>
 <div class="plans" style="grid-template-columns:1fr">
-<div class="card plan pro"><b class="pn">One flat fee</b><div class="pp">10% <small>+ VAT per completed job</small></div><ul class="perks"><li><b>No monthly fee, no membership and no sign-up fee</b></li><li>Only pay when you earn</li><li>The customer pays a separate &pound;9.99 booking fee, so it never comes out of your price</li><li>Paid weekly, straight to your bank</li></ul></div>
+<div class="card plan pro"><b class="pn">One flat fee</b><div class="pp">10% <small>+ VAT per completed job</small></div><ul class="perks"><li><b>No monthly fee, no membership and no sign-up fee</b></li><li>Only pay when you earn</li><li>The customer pays a separate &pound;9.99 booking fee, so it never comes out of your price</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul></div>
 </div>
 <p class="note">Example: a &pound;150 job costs you &pound;15 plus VAT (&pound;18 in total). You keep &pound;132.</p>
 <h2 class="sec" id="va-apply">Apply to join</h2>
@@ -2312,7 +2312,7 @@ window.MCLAUNCH={LIVE:['mot','valet','recovery','evcharge','body','autoelec','ty
 <input type="range" id="cw-avg" min="5" max="60" step="1" value="15" style="width:100%;accent-color:var(--brand)">
 <div class="bar" style="margin-top:12px" role="img" aria-label="You keep 88 percent. Our fee is 12 percent, including VAT."><span class="you">You keep 88%</span><span class="us">12%</span></div>
 <table class="ft"><tr><td>Your price (driver pays)</td><td id="cw-f1">&pound;15.00</td></tr><tr><td>Our fee (10% + VAT)</td><td id="cw-f2">&minus;&pound;1.80</td></tr><tr class="k"><td>You keep</td><td id="cw-f3">&pound;13.20</td></tr></table>
-<ul class="perks"><li>No booking fee for drivers: they pay your price and nothing more</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total), only on washes you do</li><li>Paid weekly, straight to your bank</li></ul>
+<ul class="perks"><li>No booking fee for drivers: they pay your price and nothing more</li><li>No sign-up fee and no monthly fee</li><li>Our fee is 10% plus VAT (12% in total), only on washes you do</li><li>Paid weekly to your bank: automatically through Stripe or by bank transfer, your choice</li></ul>
 <p class="note">Example figures only.</p>
 </div>
 <h2 class="sec" id="cw-apply">Apply to join</h2>
@@ -6144,7 +6144,7 @@ if(LIVEJ)LIST=[];fill();draw();drawPost();window.GGjobs={refresh:function(){draw
 (function(){function $(i){return document.getElementById(i)}
 function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
 function E(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var FEE='<b>One flat fee: 10% + VAT.</b> No monthly fee, no membership, no joining fee.',UP='<b>Every job is paid up front.</b> The customer pays when they book. No chasing, no bad debts.',WK='<b>Paid every week,</b> straight to your bank.',LEADS='<b>No paying for leads.</b> You only pay our fee on work you actually do.';
+var FEE='<b>One flat fee: 10% + VAT.</b> No monthly fee, no membership, no joining fee.',UP='<b>Every job is paid up front.</b> The customer pays when they book. No chasing, no bad debts.',WK='<b>Paid every week</b> to your bank: automatically through Stripe or by bank transfer, your choice.',LEADS='<b>No paying for leads.</b> You only pay our fee on work you actually do.';
 var MECH={h1:'Mechanics and garages: booked jobs, paid up front.',sub:'Join as a mobile mechanic, a garage, an MOT test station or an auto electrician. We bring you the work.',
   pts:['<b>You set your own rates.</b> Customers see your price before they choose you.',UP,FEE,WK,'<b>Work when you want.</b> Open or close your diary whenever you like.','<b>Parts sorted.</b> The right parts for the car, ready to collect.']};
 var C=[
@@ -6162,7 +6162,7 @@ var C=[
   pts:['<b>You set your own prices</b> for each size of car. Customers see them before they book.',UP,FEE,WK,'<b>Work when you want.</b> Mobile, at your own premises, or both.',LEADS]},
  {view:'v-carwash',role:'carwash',hash:'car-washes',form:'cw-form',ok:'cw-ok',mail:'cw-mail',pass:'cw-pass',calc:/^Where the money goes/,
   h1:'Hand car washes: more cars through your bays, paid up front.',sub:'Drivers and business fleets pay on their phone before they arrive. No cash to handle, and no booking fee for drivers.',
-  pts:['<b>You set your own prices</b> for each wash and each size of vehicle. Drivers pay exactly that.',UP,FEE,WK,'<b>Business fleets too.</b> Company drivers pay at your car wash from their business account.',LEADS]},
+  pts:['<b>You set your own prices</b> for each wash and each size of vehicle. Drivers pay exactly that.',UP,FEE,WK,'<b>Business fleets too.</b> Company drivers pay at your car wash from their business account.','<b>Proof videos.</b> Film each car before and after the wash. The clip is kept with the pass, to protect you against unfair claims and reviews.']},
  {view:'v-body',role:'body',hash:'bodyshop',form:'bs-form',ok:'bs-ok',mail:'bs-mail',pass:'bs-pass',calc:/^Where the money goes/,
   h1:'Body shops and alloy wheel specialists: more repairs, no chasing.',sub:'Bodywork quoted from the customer’s photos, and alloy refurbs booked at your prices.',
   pts:['<b>You name the price.</b> Quote bodywork from the customer’s photos. Alloy refurbs are booked at your own fixed prices.','<b>Paid up front.</b> The customer pays when they accept your quote or book. No chasing.',FEE,WK,'<b>Mobile, workshop or both.</b> Insurance-approved repairers welcome.',LEADS]},
