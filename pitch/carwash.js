@@ -58,14 +58,13 @@ const p3=`<section class="page t1">${K.head(tag)}
  <p class="note" style="margin-top:-1mm">These are example prices. Yours are your own, and you can change them at any time from your dashboard.</p>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:5mm;align-items:start;margin-top:2mm">
  <div>${shotP('cw-prices','Your prices in your dashboard, live now. Each size of vehicle has a picture.')}</div>
- <div><h3>What each wash earns you</h3><table><tr><th>Example</th><th class="n">Amount</th></tr>
- <tr><td>Inside and out, medium car: driver pays</td><td class="n">&pound;18.00</td></tr>
- <tr><td>Our fee: 10% + VAT</td><td class="n">&minus;&pound;2.16</td></tr>
- <tr class="hl"><td>You keep</td><td class="n">&pound;15.84</td></tr>
- <tr><td>A Saturday with 20 cars at &pound;15</td><td class="n">&pound;300.00</td></tr>
- <tr><td>Our fee</td><td class="n">&minus;&pound;36.00</td></tr>
- <tr class="hl"><td>You keep</td><td class="n">&pound;264.00</td></tr></table>
- <p class="note">Our fee is only taken on washes you mark Done. No monthly fee and no sign-up fee.</p></div></div>
+ <div><h3>What each wash earns you</h3><table><tr><th>Driver pays</th><th class="n">Our fee: 10% + VAT</th><th class="n">You keep</th></tr>
+ <tr><td>&pound;10.00</td><td class="n">&minus;&pound;1.20</td><td class="n"><b>&pound;8.80</b></td></tr>
+ <tr><td>&pound;18.00</td><td class="n">&minus;&pound;2.16</td><td class="n"><b>&pound;15.84</b></td></tr>
+ <tr><td>&pound;30.00</td><td class="n">&minus;&pound;3.60</td><td class="n"><b>&pound;26.40</b></td></tr>
+ <tr class="hl"><td>A Saturday: 20 cars at &pound;15</td><td class="n">&minus;&pound;36.00</td><td class="n">&pound;264.00</td></tr></table>
+ <p style="font-size:9.4pt;margin-top:2mm"><b>Card fees and payouts: we pay them.</b> The card fee on every payment and the cost of your weekly payout come out of our fee, not yours. You keep exactly what the table shows.</p>
+ <p class="note">Our fee is only taken on washes you mark Done. No monthly or sign-up fee. VAT registered? Claim back the VAT on our fee.</p></div></div>
  <div class="card yel" style="margin-top:1mm"><h3>Your regulars stay yours</h3><p>Customers who walk in and pay you at the kiosk carry on exactly as now. We charge nothing on them. Our fee is only on cars that come to you through us.</p></div>
  ${K.foot(F,3,T)}</section>`;
 
