@@ -46,6 +46,7 @@ const p2=`<section class="page t1">${K.head(tag)}
  ${card('Only paid cars','A pass only appears once the driver has paid. It works once, at your car wash only, and runs out at the end of the next day.')}
  ${card('Nothing to chase','You are paid for every pass marked Done. A pass that is never used is refunded to the driver automatically, so nobody argues at the kiosk.')}
  ${card('Busy? Still easy','Passes come in through the day and do not book a time slot. Cars queue like any other customer, so your bays run as they always do.')}</div>
+ <div class="card sky" style="margin-top:3mm"><h3>Proof videos: protection against unfair claims and reviews</h3><p>Tap <b>Video before</b> to film the car as it arrives, showing any marks it already has, and <b>Video after</b> to show the finished wash. Up to 20 seconds, no sound. Each clip is kept with the pass, its number plate and the time, for 90 days (a year if there is a claim). Only you and our team can watch it, so a wrong claim or an unfair review can be checked. Optional.</p></div>
  ${K.foot(F,2,T)}</section>`;
 
 const W=[['outside','Outside wash','Hand wash, rinse and dry',[8,10,12,15]],['inside','Inside and out','Outside wash, hoover and wipe down inside',[15,18,20,25]],['valet','Mini valet','Inside and out, plus tyres, glass and a shine',[25,30,35,40]]];
