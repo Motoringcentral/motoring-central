@@ -25,16 +25,10 @@ This file has three parts:
 - Repairs pricing and the repair subscription: the owner is thinking it over. Nothing is to be built until he says.
 - Auction section: trade-only or public, auction length, buyer fee. Not for at least a year (the site needs traffic first); nothing built.
 - Old demo copy on GitHub: ask GitHub Support to remove it, or leave it until the repository is made private.
-- Claude features (4 Dec 2026, TMC-UPD-20261204-A): confirm the daily limits (search 5 a day for visitors, 20 for
-  signed-in customers, 8 messages each; 3 description drafts per advert), the wording for repair faults ("Mechanics
-  and garages are coming soon" with "Tell me when this is available"), and the monthly spend limit in the Claude
-  Console (start low). Limits can be changed in Admin > Automated assistant > Limits.
 
 ## B. For the owner to do
-- Claude features: the ANTHROPIC_API_KEY secret appears to be in Supabase already (a one-off check function,
-  "ai-key-test", was run against it on 4 Dec and is now switched off; it can be deleted). The three features are
-  still switched OFF and have not been used. Left: confirm the limits and wording in section A, and that a monthly
-  spend limit is set in the Claude Console; then Claude switches each feature on in Admin and tests it live.
+- Claude features: try the two that need a signed-in account (Claude cannot sign in as you): the description writer
+  when placing an advert, and the document reader on a partner application in Admin. See CLAUDE FEATURES below.
 - Update the phone number (020 4542 3325) on Facebook and Google Business Profile.
 - bOnline: set opening hours, an out-of-hours message, and how calls are answered (the automated assistant). Then
   tell Claude what it does on a call, so the privacy wording can be written (job 4, on hold until then).
@@ -606,7 +600,14 @@ preview.motoringcentral.co.uk/admin/). Separate from the partner app planned for
 - Note for the owner: there is a Supabase function called "ai-key-test" that is not in this repo. Ask whether it can
   be deleted.
 
-## CLAUDE FEATURES (4 Dec 2026, REF TMC-UPD-20261204-A). Built and published, switched OFF until the key is added
+## CLAUDE FEATURES (4 Dec 2026, REF TMC-UPD-20261204-A). Switched ON 4 Dec 2026 (owner confirmed limits and wording)
+- 4 Dec 2026: the owner confirmed the limits (search 5 a day for visitors, 20 for signed-in customers, 8 messages
+  each; 3 description drafts per advert), the repair wording and a monthly spend limit in the Claude Console. All
+  three switched on in app_settings "ai" (shared by preview and live). Smart search tested for real from the database
+  (4 questions: brake grinding -> safety warning and recovery; warning light -> repair waitlist; diesel estate under
+  £8,000 -> car search with filters; breakdown cover -> RAC page). About 2,700 tokens in and 200 out per message.
+  The description writer and document reader need a signed-in seller or staff account, so the owner tries those.
+  The test function "ai-key-test" can be deleted.
 Three features use the Claude API. Each has an on/off switch in Admin > Automated assistant (owners only). If a
 switch is off, the key is missing or Claude fails, the site works exactly as before; nothing blocks a booking,
 advert or application. Customer and document text is treated as information only; nothing can change data,
