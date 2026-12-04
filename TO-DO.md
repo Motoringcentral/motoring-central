@@ -31,9 +31,10 @@ This file has three parts:
   Console (start low). Limits can be changed in Admin > Automated assistant > Limits.
 
 ## B. For the owner to do
-- Claude features: create a Claude Console account, add a small credit, set a low monthly spend limit, create an
-  API key and save it in Supabase > Edge Functions > Secrets as ANTHROPIC_API_KEY (never in chat). Then tell Claude,
-  who switches each feature on in Admin and tests it. See CLAUDE FEATURES below.
+- Claude features: the ANTHROPIC_API_KEY secret appears to be in Supabase already (a one-off check function,
+  "ai-key-test", was run against it on 4 Dec and is now switched off; it can be deleted). The three features are
+  still switched OFF and have not been used. Left: confirm the limits and wording in section A, and that a monthly
+  spend limit is set in the Claude Console; then Claude switches each feature on in Admin and tests it live.
 - Update the phone number (020 4542 3325) on Facebook and Google Business Profile.
 - bOnline: set opening hours, an out-of-hours message, and how calls are answered (the automated assistant). Then
   tell Claude what it does on a call, so the privacy wording can be written (job 4, on hold until then).
@@ -69,9 +70,8 @@ This file has three parts:
   fee, VAT on business top ups, the dealer invoice VAT wording.
 
 ## D. For Claude to build or do (no one else needed)
-- Admin phone app, stage 2 (REF TMC-UPD-20261204-C, C6): an email to the business mailbox when something new is
-  waiting, with a link straight to it in the app; then, if the owner wants them, phone notifications. See
-  "ADMIN PHONE APP" in PART 2.
+- Admin phone app, phone notifications (REF TMC-UPD-20261204-C, C6, last part): only if the owner wants them after
+  trying the email alerts. See "ADMIN PHONE APP" in PART 2.
 - Insurance expiry reminders (not built): partners.ins_trade_expires and ins_pl_expires are now filled by the
   document reader. Later: email the partner (and Admin) 30 and 7 days before either date, and flag expired ones.
 - Keep app_settings "services" (live / soon lists used by the search assistant) in step with MCLAUNCH.LIVE in
@@ -590,7 +590,17 @@ preview.motoringcentral.co.uk/admin/). Separate from the partner app planned for
   re-check was also tested on the live database with a test session (wrong password refused, action blocked,
   right one allowed). Still to try on the owner's real phone: install, still signed in the next day, approve and
   reject a test application, sign out of all devices.
-- Stage 2 (not built): C6 email alert with a link (existing Resend set-up), then phone notifications. Phone
+- Email alerts (C6, DONE 4 Dec 2026): the owner's existing emails (sent by private.mail_owners through the "notify"
+  function and Resend, to the owner staff account's mailbox) now have an "Open in TMC Admin" button that opens the
+  item itself: new application, documents received, application sent back (#app/<id>); adverts waiting and
+  reported adverts (#list/ads); new message, complaint and complaint reminder (#msg/<id>); new business account
+  (#biz/<id>); failed dealer payment (#payfail/<id>). New emails: refund due (#refund/<id>; not for car wash
+  passes, which refund themselves) and bank top-up to check (#list/biz). Demo requests, plan changes, name changes
+  and sign-ups started keep their old links. Signed out? Sign in and the app goes straight to the item. On iPhone a
+  link in an email opens in Safari, not in the Home Screen app, so the first time it asks to sign in there too.
+  Migration 20261204k_admin_alerts.sql APPLIED 4 Dec 2026 (do not re-apply); notify function v12. Tested with a
+  test booking in the database (rolled back): one email to the owner with the right link and wording.
+- Phone notifications (not built): Phone
   notifications for a home-screen web app work on Android (Chrome) and on iPhone from iOS 16.4, only after the app
   is added to the Home Screen and the owner taps "Allow". Explain this to the owner before building it.
 - Note for the owner: there is a Supabase function called "ai-key-test" that is not in this repo. Ask whether it can

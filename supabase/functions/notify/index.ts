@@ -21,6 +21,7 @@ function cors(req: Request) {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 function buttonText(link: string) {
+  if (/\/admin\/#/.test(link)) return "Open in TMC Admin";
   if (/#mydemo-/.test(link)) return "Open your demo";
   if (/#dashboard/.test(link)) return "Open your dashboard";
   if (/#account/.test(link)) return "Open your account";
