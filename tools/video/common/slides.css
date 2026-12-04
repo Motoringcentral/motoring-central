@@ -32,7 +32,13 @@ li:before{content:"";flex:0 0 22px;height:22px;margin-top:3px;border-radius:50%;
 /* extras for the later videos */
 .front{background:#000}.front>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .front .lt{position:absolute;left:0;right:0;bottom:0;padding:70px 64px 34px;background:linear-gradient(transparent,rgba(7,22,48,.92) 55%)}.front .lt .eye{margin-bottom:10px}.front .lt h1{font-size:44px}
+/* THE OPENING SLIDE (4 Dec 2026). The picture is shown WHOLE with the title under it: nothing is cut by the edge of the
+   screen and nothing sits on top of the picture. (.front, the old opening, filled the screen and cut the banner's own words.)
+   Leave at least 30px clear all round: compose.py zooms the opening in by 4%. */
+.open{flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:30px 56px;text-align:center}
+.open img.pic{display:block;max-width:1160px;max-height:540px;border-radius:14px;border:2px solid #2A4E8A;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.open .lt .eye{margin-bottom:10px}.open .lt h1{font-size:44px}
 .pf{background:#071630}.pf>img.bg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(26px) brightness(.42)}
-.pf .poster{position:absolute;right:28px;top:0;height:100%;box-shadow:0 0 60px rgba(0,0,0,.7)}.pf .ttl{position:absolute;left:64px;top:0;bottom:0;width:500px;display:flex;flex-direction:column;justify-content:center}.pf .ttl h1{font-size:50px}
+.pf .poster{position:absolute;right:44px;top:30px;height:660px;border-radius:10px;box-shadow:0 0 60px rgba(0,0,0,.7)}.pf .ttl{position:absolute;left:64px;top:30px;bottom:30px;width:500px;display:flex;flex-direction:column;justify-content:center}.pf .ttl h1{font-size:50px}
 .shot.tall img{max-height:600px;width:auto;margin:0 auto}.R.narrow{flex:0 0 480px}.R.wide{flex:0 0 680px}
 .plans{display:flex;gap:14px;margin-top:34px}.pl{width:200px;padding:20px 14px;border-radius:16px;background:#10294f;border:2px solid #2A4E8A}.pl small{display:block;font:600 15px/1.2 Inter;color:#C9D6E8}.pl b{display:block;font:800 40px/1.1 Outfit;margin:8px 0 4px}.pl i{font:700 17px/1.2 Inter;font-style:normal;color:#38BDF8}

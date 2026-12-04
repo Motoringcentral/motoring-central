@@ -3,7 +3,7 @@ from PIL import Image
 FPS=25; SR=48000; LEAD=1.8; GAP=0.8; TAIL=2.6; W,H=1280,720
 durs=json.load(open('durs.json')); cues=json.load(open('script.json'))
 B={0:[0.12],1:[0.18,0.55],2:[0.38,0.68],3:[0.32,0.72],4:[0.22,0.62],5:[0.28,0.5,0.78],6:[0.14,0.34,0.74],7:[0.22,0.42,0.74],
-   8:[0.14,0.22,0.47,0.56,0.64,0.76],9:[0.2,0.42,0.62],10:[0.1,0.42,0.76],11:[0.25,0.42,0.6,0.76],12:[0.12,0.24,0.5]}
+   8:[0.14,0.22,0.47,0.56,0.64,0.76],9:[0.2,0.42,0.62],10:[0.1,0.42],11:[0.25,0.42,0.6,0.76],12:[0.12,0.24,0.5]}
 t=LEAD; starts=[]
 for d in durs: starts.append(t); t+=d+GAP
 total=t-GAP+TAIL
@@ -23,7 +23,7 @@ def img(i,j):
 ban=[Image.open('f_0_0.png').convert('RGB'),Image.open('f_0_1.png').convert('RGB')]
 ban_end=starts[1]-0.45+0.5
 def banner(j,tt):
-    z=1.0+0.07*min(1,tt/ban_end); w,h=W/z,H/z; x,y=(W-w)*0.5,(H-h)*0.42
+    z=1.0+0.04*min(1,tt/ban_end); w,h=W/z,H/z; x,y=(W-w)*0.5,(H-h)*0.5  # 4% towards the middle: only the clear space round the picture leaves the screen
     return np.asarray(ban[j].resize((W,H),Image.BICUBIC,box=(x,y,x+w,y+h)),dtype=np.float32)
 # audio
 audio=np.zeros(int(total*SR)+SR,dtype=np.float32)

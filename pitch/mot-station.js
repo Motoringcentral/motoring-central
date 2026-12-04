@@ -50,7 +50,7 @@ const p3=`<section class="page">${K.head(tag)}
  <li>Booking diary by day, as a timeline or a list</li><li>Add walk-ins and phone bookings, and block out time</li><li>Move an online booking to another day, time or bay</li><li>Tested and No-show buttons for each booking</li><li>Print today's test sheet</li><li>Monthly statement of tests and payouts</li></ul></div>
  <div class="card"><h3>Working with your customers</h3><ul class="tick" style="margin:1.5mm 0 0;font-size:9.6pt">
  <li>Messages: you and the customer can message each other about a booking, and each of you is emailed</li><li>Your own profile page, with reviews from customers who booked with you</li><li>Add your logo and website so customers recognise you</li><li>Our UK team is on hand by phone, email and message</li></ul></div></div>
- <div class="card yel" style="margin-top:5mm"><h3>Do you also do servicing and repairs?</h3><p>Join as a garage and take MOTs in the same way, with repair and servicing bookings as well. Ask us about how garages work with us.</p></div>
+ <div class="card yel" style="margin-top:5mm"><h3>Do you also do servicing and repairs?</h3><p>Join now as an MOT test station. Servicing and repair bookings for garages open in the next stage: tell us and we will contact you when they open.</p></div>
  ${K.foot(F,3,T)}</section>`;
 const pS=`<section class="page see">${K.head(tag)}
  <p class="kick">See it</p><h2>Your live booking diary</h2>
@@ -59,7 +59,7 @@ const pS=`<section class="page see">${K.head(tag)}
  <div class="two"><div class="card"><h3>What you are looking at</h3>${K.tick(['Each MOT bay is a column, and each booking shows the time, the customer, the registration and the test','The week across the top, with the number of bookings each day','Today at a glance: bookings, how full your bays are, and expected takings','Switch between a timeline and a simple list'])}</div>
  <div class="card"><h3>What you can do from it</h3>${K.tick(['+ New booking: add a walk-in or a phone booking in seconds','Block time: close a bay for lunch, holidays or training','MOT times: set your days, hours and minutes per test','Find any booking by registration or customer name','Open a booking to move it, or mark it tested or no-show'])}</div></div>
  ${K.foot(F,4,T)}</section>`;
-const pG=K.protect(tag,F,5,T,K.INSP('take a customer\'s vehicle into your bay'));
+const pG=K.protect(tag,F,5,T,K.INSP('take a customer\'s vehicle into your bay','insp-g','garage booking'));
 const pP=K.platform(tag,F,6,T,{loop:'A driver who books an MOT with you may need a repair, tyres, a valet and one day their next car. Every one of those is another business on the network, and their customers need MOTs. The more of the trade that joins, the more work there is for each member.'});
 const p4=`<section class="page">${K.head(tag)}
  <div class="two" style="margin-bottom:5mm"><div><p class="kick">What it could be worth</p><h2>An example</h2>

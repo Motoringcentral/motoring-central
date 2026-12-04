@@ -1,7 +1,7 @@
 // proposal for hand car washes (owner, 3 Dec 2026). Build: node carwash.js
 // Facts: car washes join and set their own prices by wash type and vehicle size (live now). Drivers pay in the app,
-// no booking fee for drivers, 10% + VAT per wash, paid weekly. The wash pass and the kiosk screen are stage 2
-// (being built), so their pictures are labelled as previews. The first 10 car washes approved are founding partners.
+// no booking fee for drivers, 10% + VAT per wash, paid weekly. Wash passes, the kiosk screen and proof videos are built
+// (4 Dec 2026); drivers start buying passes when the site opens to the public. The first 10 car washes approved are founding partners.
 // Never a launch date: "signing up now" and "from the day we open to the public".
 const I=require('./carwash-icons.js');
 const build=K=>{const T=6,F='A proposal for hand car washes · The Motoring Central',tag='Hand car washes';
@@ -41,7 +41,7 @@ const p2=`<section class="page t1">${K.head(tag)}
  <p class="kick">How it works for you</p><h2>One screen at your kiosk</h2>
  <p>Open <b>Today&rsquo;s wash passes</b> on a phone or tablet at your kiosk. Every car that has paid shows up there with its number plate, the wash and the price. When a car drives in, type the code or the plate, or scan the QR code. Wash the car and tap <b>Done</b>. That is all your staff need to do.</p>
  <span class="prev">Try this screen in the demo: see page 5</span>
- ${shotP('cw-kiosk','Your kiosk screen, with your own logo at the top. Sample car wash, sample cars and prices. A fleet car shows the company it belongs to.')}
+ ${shotP('cw-kiosk-video','Your kiosk screen, with your own logo at the top. Sample car wash, sample cars and prices. A fleet car shows the company it belongs to.')}
  <div class="three" style="margin-top:1mm">
  ${card('Only paid cars','A pass only appears once the driver has paid. It works once, at your car wash only, and runs out at the end of the next day.')}
  ${card('Nothing to chase','You are paid for every pass marked Done. A pass that is never used is refunded to the driver automatically, so nobody argues at the kiosk.')}
@@ -76,7 +76,7 @@ const p4=`<section class="page t1">${K.head(tag)}
  <ul class="tick"><li>Your car wash in the list drivers choose from</li><li>Your profile page with your reviews</li><li>Every wash pass a driver shows at your kiosk</li><li>The top of your kiosk screen</li></ul>
  <p>Any PNG or JPG works. We size it for you.</p>
  ${shotP('cw-logo','Adding your logo in your dashboard, live now. Shown with a sample logo.')}</div>
- <div><span class="prev">Preview</span>${shotP('cw-pass','The wash pass on the driver&rsquo;s phone, with your logo.')}</div></div>
+ <div><span class="prev">Example</span>${shotP('cw-pass','The wash pass on the driver&rsquo;s phone, with your logo.')}</div></div>
  <p class="kick" style="margin-top:2mm">Business fleets</p><h2>Vans and company cars, paid by the company</h2>
  <div class="three">
  ${card('One account, many vans','Plumbers, couriers and other firms with vans use our business accounts. Their drivers can pick your car wash, and the company pays.')}
@@ -122,7 +122,7 @@ const p5=`<section class="page t3">${K.head(tag)}
  <b>Do I need new equipment?</b><p>No. A phone or tablet at the kiosk is enough.</p>
  <b>What if a driver says the wash was poor?</b><p>They can tell us after the wash. We look at it with you before anything is decided.</p>
  <b>Can I change my prices?</b><p>Yes, at any time from your dashboard.</p></div>
- <div class="card yel"><h3>In fairness</h3><p>We are signing up car washes now, area by area. Drivers and fleets start booking and paying from the day we open to the public. Your kiosk screen works in the demo now. The driver&rsquo;s wash pass, shown as a preview, is being built, and we cannot promise you a number of cars. What we can promise: your prices, no cost until a car is washed, and your money every week.</p></div></div>
+ <div class="card yel"><h3>In fairness</h3><p>We are signing up car washes now, area by area. Drivers and fleets start booking and paying from the day we open to the public. Your kiosk screen and the driver&rsquo;s wash pass are built, and you can try the kiosk in the demo now. We cannot promise you a number of cars. What we can promise: your prices, no cost until a car is washed, and your money every week.</p></div></div>
  <div class="contact"><div><h2>Join as a founding car wash</h2><p>Scan the code or go to <b>motoringcentral.co.uk/#car-washes</b></p><p>Questions? Email <b>partners@motoringcentral.co.uk</b></p></div><div class="qr">${K.qr(URL)}</div></div>
  <div class="sign"><div>Car wash name</div><div>Date</div></div>
  ${K.foot(F,6,T)}</section>`;

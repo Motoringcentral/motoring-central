@@ -1,7 +1,8 @@
 /* Short upright advert videos (about 20 seconds, 1080 x 1920) for recruiting partners. NOT to be used until the company is
    registered. Two steps:
      node shorts.js DIR          draws, for each trade, DIR/<trade>/o0.png o1.png o2.png (the three screens, see-through where
-                                 the photo goes), photo.png and script.json (the three lines the voice says)
+                                 the photo goes), photo.png, script.json (the three lines the voice says) and zoom.json
+                                 (how far the photo zooms and towards where, so no lettering leaves the picture)
      python shorts.py DIR OUT    voices each line and makes OUT/<trade>-short.mp4 (run with the voice tools, see tools/video)
    The trade wording comes from adverts.js so the pictures and the videos always say the same thing. */
 const fs = require('fs'); const { chromium } = require('playwright'); const A = require('./adverts.js'); const B = require('./build.js');
@@ -24,7 +25,7 @@ const brand = `<div class="br"><div class="lg">${B.LOGO}</div><div><b>The Motori
 function screen(t, n) {
   const sw = n === 0 ? `<div class="line">${t.line}</div>` : n === 1 ? `<ul>${t.ticks.map(x => '<li>' + x + '</li>').join('')}</ul>`
     : `<div class="pill">${t.pill}</div><div class="join">Join in about five minutes</div><div class="url">motoringcentral<span>.co.uk</span></div>`;
-  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><style>${CSS}</style></head><body><div class="ad"><div class="top"></div><div class="bot"></div><div class="ph"></div>${brand}
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><style>${CSS}</style></head><body><div class="ad"><div class="top"></div><div class="bot"></div><div class="ph" style="${A.fadeCss(t)}"></div>${brand}
  <div class="tx"><div class="kick">${t.who}</div><h1${t.sm ? ' class="sm"' : ''}>${t.h}</h1><div class="sw">${sw}</div></div></div></body></html>`;
 }
 (async () => {
@@ -37,10 +38,11 @@ function screen(t, n) {
       await p.screenshot({ path: d + '/o' + n + '.png', omitBackground: true }); await p.close();
     }
     // the photo, cut to the advert's crop at twice the size so the slow zoom stays sharp
-    const [x0, y0, x1, y1] = t.box; const p = await b.newPage({ viewport: { width: 2160, height: 1080 }, deviceScaleFactor: 1 });
+    const [x0, y0, x1] = t.box; const p = await b.newPage({ viewport: { width: 2160, height: 1080 }, deviceScaleFactor: 1 });
     await p.setContent(`<body style="margin:0;overflow:hidden"><img id="i" src="${A.uri(t)}" style="position:absolute;transform-origin:0 0"></body>`, { waitUntil: 'load' });
     await p.evaluate(([x0, y0, x1]) => { const i = document.getElementById('i'), s = 2160 / (x1 - x0); i.style.transform = `translate(${-x0 * s}px,${-y0 * s}px) scale(${s})`; }, [x0, y0, x1]);
     await p.waitForTimeout(200); await p.screenshot({ path: d + '/photo.png' }); await p.close();
+    fs.writeFileSync(d + '/zoom.json', JSON.stringify(t.zoom || [0.10, 0.5, 0.45]));
     fs.writeFileSync(d + '/script.json', JSON.stringify(SAY[t.key].map(s => ({ say: s, cap: s })), null, 1)); console.log(t.key, 'drawn');
   }
   await b.close();

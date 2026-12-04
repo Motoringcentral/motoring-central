@@ -62,12 +62,13 @@ ul.tick li:before{content:"";position:absolute;left:0;top:1.1mm;width:3.2mm;heig
 .t2 .card{padding:3mm 3.6mm}.t2 ul.tick{font-size:9.05pt!important;line-height:1.36}.t2 li{margin-bottom:.9mm}.t2 .two{gap:3.4mm}.t2 h2{margin-bottom:2.4mm}
 .c2 .cover{padding-bottom:9mm;margin-bottom:6mm}.c2 .cover h1{font-size:29pt;margin-top:9mm}.c2 .cover .kick{margin-top:8mm}.c2 .stat b{font-size:16pt;margin-bottom:.6mm}.c2 .stats{margin-bottom:5.5mm}.c2 h2{font-size:15pt}.c2 p{font-size:10pt}
 .t4 table{font-size:9.3pt;margin-bottom:2mm}.t4 td,.t4 th{padding:1.6mm 2.4mm}.t4 h2{margin-bottom:2.2mm}.t4 h3{font-size:10.2pt}.t4 ul.tick li{margin-bottom:.8mm}.t4 .qa b{margin-top:1.4mm}.t4 .sign{margin-top:2mm}
-.page>.shot{flex-shrink:1;min-height:60mm}.page>.shot+.cap,.page>.two,.page>p,.page>h2{flex-shrink:0}.see .two{margin-bottom:4mm}
+.page>.shot{flex-shrink:1;min-height:60mm;display:flex;justify-content:center;align-items:flex-start;border:0;background:none;border-radius:0;overflow:visible}.page>.shot img{width:auto;max-width:100%;height:auto;max-height:100%;box-sizing:border-box;border:.8pt solid #0B1C35;border-radius:2.6mm}.page>.shot+.cap,.page>.two,.page>p,.page>h2{flex-shrink:0}.see .two{margin-bottom:4mm}
 .shot{margin:0 0 3mm;border:.8pt solid #0B1C35;border-radius:2.6mm;overflow:hidden;background:#0B1C35}.shot img{display:block;width:100%}
 .cap{font-size:8.2pt;color:#5A6B82;margin:0 0 3mm}
 .pill{display:inline-block;background:#0B1C35;color:#fff;border-radius:99px;padding:.8mm 3mm;font-size:8.4pt;font-weight:700;margin:0 1.2mm 1.4mm 0}
 .pill.y{background:#FFD43B;color:#0B1C35}.pill.s{background:#E6F6FE;color:#0B1C35;border:.6pt solid #9BDCFB}
-.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin:1mm auto 3mm;width:144mm}.phone{border:.8pt solid #9FB0C6;border-radius:3mm;overflow:hidden;background:#F1F5F9}.phone img{display:block;width:100%}.phones figure{margin:0}.phones figcaption{font-size:8.6pt;color:#22344D;margin-top:1.6mm;line-height:1.35}.phones figcaption b{display:block;font-size:9.4pt;color:#0B1C35}
+.pl2{display:grid;grid-template-columns:1fr 1fr;column-gap:5mm;margin-bottom:3mm;align-items:start}.pl2 h3{margin-bottom:1.5mm}.pl2 .shot{margin:0 0 2mm;width:88%}.pl2 p{font-size:9.5pt;margin:0}
+.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin:1mm auto 3mm;width:136mm;align-items:start}.phone{border:.8pt solid #9FB0C6;border-radius:3mm;overflow:hidden;background:#F1F5F9}.phone img{display:block;width:100%}.phones figure{margin:0}.phones figcaption{font-size:8.6pt;color:#22344D;margin-top:1.6mm;line-height:1.35}.phones figcaption b{display:block;font-size:9.4pt;color:#0B1C35}
 .t3 .steps{gap:1.9mm}.t3 .step p{font-size:9.5pt;line-height:1.4}.t3 .qa p,.t3 ul.tick{font-size:9.3pt}.t3 .qa b{margin-top:1.8mm}.t3 .contact{padding:4mm 6mm;margin-top:3mm}
 `;
 const head=(tag)=>`<div class="hd"><div class="brand"><div class="lg">${LOGO}</div><div><b>The Motoring Central</b><small>Buy. Fix. Clean. Rescue.</small></div></div><div class="tag">${tag}</div></div>`;
@@ -83,9 +84,11 @@ function platform(tag,F,n,T,o){o=o||{};return `<section class="page">${head(tag)
  <p style="margin-bottom:1.5mm"><b>What drivers come to us for:</b></p>
  <div style="margin-bottom:3mm"><span class="pill">MOT</span><span class="pill">Servicing and repairs</span><span class="pill">Mobile mechanics</span><span class="pill">Auto electrics</span><span class="pill">Tyres</span><span class="pill">Valeting</span><span class="pill">Bodywork and alloys</span><span class="pill">Recovery</span><span class="pill">EV charging</span><span class="pill">Cars for sale</span><span class="pill">Vans for sale</span><span class="pill">Breakdown cover</span></div>
  <div class="card sky" style="margin-bottom:4mm"><p>${o.loop||'A driver who books an MOT with us needs tyres, a repair, a valet and one day their next car. Every one of those is another business on the network. The more of the trade that joins, the more work there is for each member.'}</p></div>
- <div class="two" style="gap:5mm;margin-bottom:3mm">
- <div><h3>Trade cars and vans</h3>${shot('trade-c')}<p style="font-size:9.5pt;margin:0">A trade-only market for every partner, not only dealers. Sell a part exchange, a non-runner or surplus stock to other businesses on the network, sold as seen, with a minimum price or offers invited. ${o.trade||'A trade listing is £9.99 + VAT.'}</p></div>
- <div><h3>Work in the motor trade</h3>${shot('jobs-c')}<p style="font-size:9.5pt;margin:0">Our jobs board for the industry: technicians, MOT testers, valeters, recovery drivers, sales staff and apprentices. Free to search and apply. Any partner can advertise a vacancy for £9.99 + VAT, live for 90 days.</p></div></div>
+ <div class="pl2">
+ <h3>Trade cars and vans</h3><h3>Work in the motor trade</h3>
+ ${shot('trade-c')}${shot('jobs-c')}
+ <p>A trade-only market for every partner, not only dealers. Sell a part exchange, a non-runner or surplus stock to other businesses on the network, sold as seen, with a minimum price or offers invited. ${o.trade||'A trade listing is £9.99 + VAT.'}</p>
+ <p>Our jobs board for the industry: technicians, MOT testers, valeters, recovery drivers, sales staff and apprentices. Free to search and apply. Any partner can advertise a vacancy for £9.99 + VAT, live for 90 days.</p></div>
  <div class="three" style="gap:3mm;margin-bottom:3mm">
  <div class="card navy"><h3>Paid every week</h3><p>${o.pay||'Once you are set up, we pay out every week, to every partner we take payment for. No waiting for month end.'}</p></div>
  <div class="card"><h3>One Messages panel</h3><p>Customers, other traders and our team in one place, with an email each time someone writes to you.</p></div>
@@ -100,14 +103,14 @@ function protect(tag,F,n,T,o){const ph=(f,b,c)=>`<figure><div class="phone"><img
  <div class="phones">${o.shots.map(x=>ph(x[0],x[1],x[2])).join('')}</div>
  <div class="two" style="gap:5mm"><div class="card"><h3>What it records</h3>${tick(o.records)}</div>
  <div><div class="card navy" style="margin-bottom:3mm"><h3>Why it matters</h3><p>${o.why}</p></div>${o.extra?'<div class="card yel"><p>'+o.extra+'</p></div>':''}</div></div>
- <p class="cap" style="margin:3mm 0 0">Screens are from our preview site, filled in with a sample ${o.sample}.</p>
+ <p class="cap" style="margin:3mm 0 0">Screens are from our preview site, filled in with a sample ${o.sample}.${o.note?' '+o.note:''}</p>
  ${foot(F,n,T)}</section>`}
-const INSP=(when)=>({h:'The vehicle inspection report: your record before work starts',
+const INSP=(when,set,sample,note)=>({h:'The vehicle inspection report: your record before work starts',
  intro:'Every partner gets this free. Before you '+when+', record the vehicle\'s condition on your phone. It takes about 3 minutes. If a customer later says you caused damage, you have a dated record, made before you started, that both of you signed.',
- shots:[['insp-1-c','1. It fills itself in','The job, the customer and the vehicle come straight from the booking.'],['insp-2-c','2. Mark existing damage','Tap the car to add a numbered pin, then choose scratch, dent, chip, crack, scuff, rust or missing, and its size.'],['insp-4-c','3. Both sign','You and the customer sign on the screen. Then save the report as a PDF.']],
+ shots:[[(set||'insp')+'-1-c','1. It fills itself in','The job, the customer and the vehicle come straight from the booking.'],[(set||'insp')+'-2-c','2. Mark existing damage','Tap the car to add a numbered pin, then choose scratch, dent, chip, crack, scuff, rust or missing, and its size.'],[(set||'insp')+'-4-c','3. Both sign','You and the customer sign on the screen. Then save the report as a PDF.']],
  records:['The job number, date and time, and who inspected the vehicle','Registration, make and model, mileage and fuel or charge level','Every mark on the bodywork, by panel, type and size','Quick checks: windscreen, each alloy wheel, lights, mirrors, interior, warning lights, valuables left in the vehicle and keys received','Photos: front, back, both sides, each damage and the mileage','Your notes, and both signatures','If the customer is not there: photos taken as the record instead'],
  why:'Damage that was already on the vehicle is on record, with photos, before you start. That protects you against a claim that you caused it, and it protects the customer too, because both of you agreed the condition at the start.',
- extra:'It is built into every job: tap <b>Start vehicle inspection</b> on a booking and the details are already there.',sample:'job'});
+ extra:'It is built into every job: tap <b>Start vehicle inspection</b> on a booking and the details are already there.',sample:sample||'job',note:note||''});
 const PDI={h:'The pre-delivery inspection: your record of every handover',
  intro:'Included for every dealer. Before a vehicle leaves you, complete the PDI on your phone from your stock book. It records exactly what the buyer received and the condition they accepted, so you have the evidence if there is ever a dispute after the sale.',
  shots:[['pdi-1-c','1. It fills itself in','The vehicle, price and stock number come from your stock book. Add the buyer and the warranty you are giving.'],['pdi-2-c','2. Work through the checklist','Mark each item OK, Fixed, Advise or N/A: documents, exterior, interior, under the bonnet, brakes and suspension, road test.'],['pdi-4-c','3. The buyer signs','The buyer confirms they have seen the vehicle, received the documents and keys, and accept its condition as recorded.']],

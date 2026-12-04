@@ -1,0 +1,26 @@
+/* The picture at the top of the hand car wash leaflet: the "Today's wash passes" screen, drawn whole at a shape that
+   suits the leaflet (three passes, nothing cut off). Sample names and prices only.
+     node tools/cw-leaflet-pic.js     (from pitch/)  ->  img/cw-kiosk-leaflet.jpg  */
+const pw = require('playwright'); const path = require('path');
+const LOGO = '<svg viewBox="0 0 120 120" width="34" height="34"><rect width="120" height="120" rx="30" fill="#0B1C35"/><path d="M30.3 89.7 A42 42 0 1 1 89.7 89.7" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/><polyline points="38,82 38,46 60,68 82,46 82,82" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="68" r="8" fill="#FFD43B"/></svg>';
+const CWL = h => `<svg viewBox="0 0 186 60" height="${h}"><circle cx="30" cy="30" r="27" fill="#0E7490"/><path d="M30 12 q-11 15 -11 21 a11 11 0 0 0 22 0 q0 -6 -11 -21Z" fill="#fff"/><text x="64" y="29" font-family="Arial" font-weight="800" font-size="21" fill="#0E7490">SAMPLE</text><text x="64" y="47" font-family="Arial" font-weight="700" font-size="12.5" fill="#334155" letter-spacing="1">HAND CAR WASH</text></svg>`;
+const rows = [['AB12 CDE', 'Inside and out', 'Medium car', 18, '09:14', '10:02', '', ['ok:&#10003; Video before &middot; watch', 'ok:&#10003; Video after &middot; watch']],
+  ['KX19 LMN', 'Outside wash', 'Van', 15, '09:40', '10:21', 'Fleet: Kent Plumbing Ltd'],
+  ['LS68 HGB', 'Outside wash', 'Small car', 8, '10:31', '', '', ['rec:&#9679; Video before the wash']]];
+const done = rows.filter(r => r[5]);
+const html = `<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#0B1C35;color:#fff}
+.plate{display:inline-block;background:#FFD43B;color:#111;font-weight:800;letter-spacing:.08em;border-radius:6px;padding:5px 11px;font-family:Arial,sans-serif;font-size:17px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:#FFD43B;color:#0B1C35}
+.tb{width:780px;padding:22px 24px}.hd{display:flex;justify-content:space-between;align-items:center}.h1{font-size:26px;font-weight:800}.sub{color:#B9C7DA;font-size:15px}
+.find{display:flex;gap:8px;margin:16px 0 13px}.in{flex:1;background:#0F2747;border:2px solid #2B4A72;border-radius:12px;padding:12px 15px;color:#8FA6C4;font-size:17px}.btn{background:#38BDF8;color:#06213a;font-weight:800;border-radius:12px;padding:12px 18px;font-size:16px;white-space:nowrap}
+.row{display:grid;grid-template-columns:132px 1fr 92px 122px;gap:10px;align-items:center;background:#0F2747;border:1px solid #23446C;border-radius:12px;padding:11px 13px;margin-bottom:9px}
+.w{font-weight:700;font-size:17px}.m{font-size:14px;color:#B9C7DA;margin-top:2px}.pr{font-weight:800;text-align:right;font-size:18px}.done{background:#2ecc71;color:#06213a;font-weight:800;border-radius:10px;padding:10px 0;text-align:center;font-size:16px}.ok{color:#7DDBA3;font-weight:700;font-size:14.5px;text-align:center}
+.vids{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.v{font-size:14.5px;font-weight:700;border-radius:99px;padding:5px 13px;border:2px solid #2B4A72;background:#0B1C35}.v.ok{border-color:#2ecc71;color:#c9f5da}.v.rec{border-color:#ef5350;color:#ffcdd2}
+.ft{margin-top:13px;display:flex;justify-content:space-between;color:#D5DEEA;font-size:15px}</style></head><body><div class="tb">
+<div class="hd"><div style="display:flex;align-items:center;gap:16px"><div style="background:#fff;border-radius:12px;padding:7px 11px">${CWL(48)}</div><div><div class="h1">Today&rsquo;s wash passes</div><div class="sub">Sample Hand Car Wash &middot; Saturday</div></div></div><div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#B9C7DA">with ${LOGO}</div></div>
+<div class="find"><div class="in">Type the 4-digit code or the number plate</div><div class="btn">Scan QR</div></div>
+${rows.map(r => `<div class="row"><div><span class="plate">${r[0]}</span></div><div><div class="w">${r[1]} &middot; ${r[2]}</div><div class="m">Paid ${r[4]}${r[6] ? ' &middot; <span class="tag">' + r[6] + '</span>' : ''}</div></div><div class="pr">&pound;${r[3].toFixed(2)}</div>${r[5] ? `<div class="ok">&#10003; Done ${r[5]}</div>` : '<div class="done">Done</div>'}${r[7] ? '<div class="vids">' + r[7].map(v => { const [k, t] = v.split(/:(.+)/); return '<span class="v ' + k + '">' + t + '</span>'; }).join('') + '</div>' : ''}</div>`).join('')}
+<div class="ft"><span>${rows.length} paid today &middot; ${done.length} done</span><span>Done so far: <b>&pound;${done.reduce((a, r) => a + r[3], 0).toFixed(2)}</b>, paid to you next week</span></div></div></body></html>`;
+(async () => { const b = await pw.chromium.launch(); const p = await b.newPage({ viewport: { width: 780, height: 400 }, deviceScaleFactor: 2 }); await p.setContent(html); await p.waitForTimeout(300);
+  const el = await p.$('body > div'); const bx = await el.boundingBox(); await el.screenshot({ path: path.join(__dirname, '../img/cw-kiosk-leaflet.jpg'), type: 'jpeg', quality: 92 });
+  console.log('cw-kiosk-leaflet.jpg', Math.round(bx.width * 2) + 'x' + Math.round(bx.height * 2), 'shape', (bx.width / bx.height).toFixed(2)); await b.close(); })();

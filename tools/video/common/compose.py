@@ -27,7 +27,7 @@ nb=len(cues[0].get('b',[]))+1
 ban=[Image.open(f'{D}/f_0_{j}.png').convert('RGB') for j in range(nb)]
 ban_end=starts[1]-0.45+0.5
 def banner(j,tt):
-    z=1.0+0.07*min(1,tt/ban_end); w,h=W/z,H/z; x,y=(W-w)*0.5,(H-h)*0.42
+    z=1.0+0.04*min(1,tt/ban_end); w,h=W/z,H/z; x,y=(W-w)*0.5,(H-h)*0.5  # 4% towards the middle: only the clear space round the picture leaves the screen
     return np.asarray(ban[j].resize((W,H),Image.BICUBIC,box=(x,y,x+w,y+h)),dtype=np.float32)
 audio=np.zeros(int(total*SR)+SR,dtype=np.float32)
 for i,s in enumerate(starts):

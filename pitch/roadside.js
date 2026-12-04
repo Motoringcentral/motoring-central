@@ -38,7 +38,7 @@ const pS=`<section class="page see">${K.head(tag)}
  <div class="two"><div class="card"><h3>What you are looking at</h3>${K.tick(o.seeA)}</div><div class="card"><h3>What you can do from it</h3>${K.tick(o.seeB)}</div></div>
  ${o.see2||''}
  ${K.foot(F,4,T)}</section>`;
-const pG=K.protect(tag,F,5,T,K.INSP(o.before));
+const pG=K.protect(tag,F,5,T,K.INSP(o.before,o.inspSet,o.inspSample,o.inspNote));
 const pP=K.platform(tag,F,6,T,{loop:o.loop});
 const p4=`<section class="page t3 t4">${K.head(tag)}
  <p class="kick">What it costs</p><h2>One flat fee. No monthly fee.</h2>

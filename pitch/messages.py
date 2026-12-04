@@ -32,6 +32,8 @@ T = [
       wafee=' Paid every week.', wa='£49.85 paid to you for every car MOT test, booked and paid online, even when you are closed. No commission and no monthly fee'),
  dict(key='dealer', hash='dealers', who='car and van dealers', biz='dealership', title='Car and van dealers',
       subj='Your stock in front of local buyers: try it free for 30 days',
+      # dealers pay a monthly plan after the trial, so never tell them it is "free to join"
+      free='Your first 30 days are free: cancel in that time and you pay nothing.', wajoin='Start your 30 days free. Join in about 5 minutes:',
       hook='Your cars and vans in front of local buyers, with the tools to run your forecourt.',
       pts=['30 days free on every plan, with 3 vehicle history checks included. Your free days start when the site opens to buyers.',
            'No commission on the cars you sell.',
@@ -148,7 +150,7 @@ Hello [name],
 Just following up on my email last week. We're still signing up founding {t['who']} in your area.
 {t['fnd']}
 
-It's free to join and there's no contract. You can join here in about five minutes:
+{t.get('free', "It's free to join and there's no contract.")} You can join here in about five minutes:
 {join}
 
 Or try the free demo first:
@@ -165,7 +167,7 @@ Kind regards,
 ==================================================================
 Hi [name], it's The Motoring Central. We're a new website for drivers, and we're signing up {t['who']} now.
 For your {t['biz']}: {t['wa']}.{t.get('wafee', ' 10% + VAT only on work you do, paid every week.')}
-Join free in about 5 minutes: {wjoin}
+{t.get('wajoin', 'Join free in about 5 minutes:')} {wjoin}
 Or ask for a free demo first: {wdemo}
 
 ==================================================================

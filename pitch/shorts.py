@@ -1,7 +1,8 @@
 # python shorts.py DIR OUT [trade ...] : makes OUT/<trade>-short.mp4 from the screens drawn by shorts.js.
 # Run it from the voice tools folder with their Python (the one that has kokoro_onnx), after voicing each trade with
 # tools/video/common/voice.py DIR/<trade>, which writes cue00.wav, cue01.wav, cue02.wav and durs.json.
-# The photo zooms in slowly for the whole video; the words under it change with each line the voice says.
+# The photo zooms in slowly for the whole video (by the amount and towards the point in zoom.json, set per trade in
+# adverts.js so that no sign or word leaves the picture); the words under it change with each line the voice says.
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
 from PIL import Image
@@ -14,6 +15,7 @@ os.makedirs(OUT, exist_ok=True)
 for key in KEYS:
     d = f'{DIR}/{key}'
     durs = json.load(open(d + '/durs.json'))
+    ZA, FX, FY = json.load(open(d + '/zoom.json')) if os.path.isfile(d + '/zoom.json') else (0.10, 0.5, 0.45)
     starts, t = [], LEAD
     for x in durs: starts.append(t); t += x + GAP
     total = t - GAP + TAIL
@@ -37,7 +39,7 @@ for key in KEYS:
     nfr = int(total * FPS)
     for k in range(nfr):
         tt = k / FPS
-        z = 1.0 + 0.10 * (tt / total); w, h = PW / z, PHH / z; x, y = (PW - w) * 0.5, (PHH - h) * 0.45
+        z = 1.0 + ZA * (tt / total); w, h = PW / z, PHH / z; x, y = (PW - w) * FX, (PHH - h) * FY
         ph = np.asarray(photo.resize((W, PH), Image.BICUBIC, box=(x, y, x + w, y + h)), dtype=np.float32)
         n = max(i for i, s in enumerate(starts) if i == 0 or tt >= s - 0.25)
         fr = frame(n, ph)

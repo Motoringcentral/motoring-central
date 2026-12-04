@@ -30,7 +30,7 @@ const p2=`<section class="page t4">${K.head(tag)}
  ${row('Paperwork','A statement from each supplier','One statement a month for every job: registration, date, partner and your PO number')}
  ${row('If a phone is lost or a driver leaves','Phone the garage and ask them to stop','Pause all new bookings in one tap. We also pause the account and tell you if bookings look unusual')}</table>
  <div class="two" style="margin-top:2mm"><div class="card yel"><h3>No credit, on purpose</h3><p>You pay before the work, from a balance you control. There is no credit application, no credit limit to manage and no bill at the end of the month that nobody expected.</p></div>
- <div class="card"><h3>What you can book today</h3><p>Everything on the site: MOTs, repairs, servicing, valets, alloys, bodywork, tyres, auto electrics, recovery and EV charging. Repairs are quoted first.</p></div></div>
+ <div class="card"><h3>What you can book</h3><p>Everything on the site: MOTs, repairs, servicing, valets, alloys, bodywork, tyres, auto electrics, recovery and EV charging. Repairs are quoted first.</p></div></div>
  <div class="card navy" style="margin-top:4mm"><h3>Every pound is on record</h3><p>Every booking, top up, team change and setting change is logged with who did it. The money record can only be added to, never changed, and it is checked for tampering.</p></div>
  ${K.foot(F,2,T)}</section>`;
 const card=(h,p)=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`;

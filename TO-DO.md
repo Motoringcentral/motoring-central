@@ -739,7 +739,33 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   job-records): every file there now belongs to a deleted test account, so each bucket can be emptied in the Storage page.
 - From now on: test with a NEW login only if needed, and delete it straight after, or it takes a founding place.
 
-## DONE 4 Dec 2026: marketing pack for the owner (one zip per trade, sent in chat)
+## DONE 4 Dec 2026: marketing pack checked from end to end and re-sent as ONE folder
+The owner found pictures in the leaflets with their headings cut off or covered. Everything in the pack was then
+checked and the pack was rebuilt. THE RULE FOR EVERY PICTURE, EVERYWHERE: nothing may be cut by an edge or covered
+(no sliced sign, word, number plate, row, field or button), and nothing may be laid over the owner's banners.
+- The pack: one folder "The-Motoring-Central-Marketing" with 01 General and a folder for each trade (02 to 12, as
+  listed below). Built by `python3 pitch/pack.py OUTDIR EXTRA` (EXTRA holds the three videos not kept in the repo:
+  carwash.mp4, trade-ad.mp4, imagine.mp4). Sent to the owner as one zip in chat. It replaces the per-trade zips.
+- Leaflets (10 + all-in-one): the top picture shows the trade's banner whole (leaflets.js); the car wash leaflet uses
+  the kiosk screen picture (pitch/tools/cw-leaflet-pic.js).
+- Pitch PDFs (7 + proposals): every page viewed; all 41 screen pictures are shown whole
+  (`node pitch/tools/check-pictures.js` reports any that are cut). Pictures were retaken so each ends in clear space
+  (`pitch/tools/retake.js`, from a local copy of the site with the built-in sample accounts).
+- Advert pictures (16) and short videos (8): re-cut so no lettering is sliced; each trade's crop, fade and zoom are set
+  in pitch/adverts.js (box, fade, zoom) and the short videos read the zoom from zoom.json (shorts.js, shorts.py).
+- Emails and WhatsApp messages (11 files): wording checked against the join pages; the dealer file has its own
+  wording (monthly plans, no 10% fee). Links and tags tested.
+- Videos: the five partner videos open on the banner shown whole with the title under it; 17 screen pictures inside
+  the customer tour and four partner videos now end on a whole row; a reviewer shown as "Test" is now "Sam". Sound,
+  length and captions are unchanged. The car wash pitch video's sample pass says "Example pass". Details and the
+  tools (render.js DIR 0,3,5 and reslide.py) are in tools/video/README.md. index.html: intro.mp4?v=4, the five
+  partner videos and their posters ?v=6.
+- Left as they are, on purpose: the zoomed map in the customer tour's breakdown slide; screen pictures whose words sit
+  close to the frame (whole, not cut); the Forecourt story video (old-style opening; not in the pack).
+- Good to know: the car wash pitch PDF's demo QR code works until 2 Feb 2027 (extend with the owner's yes).
+- Still missing (offer to the owner): as listed in the entry below.
+
+## DONE 4 Dec 2026: marketing pack for the owner (first version, one zip per trade; replaced by the entry above)
 - Folders: 01 General, 02 Hand car washes, 03 MOT test stations, 04 Car and van dealers, 05 Recovery, 06 Mobile EV
   charging, 07 Tyre fitters, 08 Valeters, 09 Body shops, 10 Auto electricians, 11 Driving instructors, 12 Business
   accounts. Each: customer tour video, partner video(s), pitch PDF (where one exists), leaflet, emails + WhatsApp.
