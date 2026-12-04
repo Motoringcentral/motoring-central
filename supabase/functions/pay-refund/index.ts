@@ -62,6 +62,9 @@ Deno.serve(async (req) => {
   const me = createClient(URL_, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false }, global: { headers: { Authorization: auth } } });
   const chk = await me.rpc("staff_payments");
   if (chk.error) return json(req, { error: "not_staff" }, 403);
+  // the password again in the last 5 minutes, on this device (TMC-UPD-20261204-C): the staff app stays signed in
+  const rc = await me.rpc("staff_recheck_ok");
+  if (rc.error || rc.data !== true) return json(req, { error: "recheck_needed" }, 403);
 
   const hold = byBooking
     ? await admin.rpc("pay_srv_refund_booking_hold", { p_booking: booking, p_staff: u.user.id })

@@ -2,6 +2,12 @@
 <html lang="en" class="mcnight">
 <head>
 <meta charset="utf-8">
+<script>/* TMC-UPD-20261204-C: pages opened from the TMC Admin phone app (it sets tmc_app for this tab only). They keep the
+   staff member signed in, and show a button back to the app. Nothing here shows on the public site for anyone else. */
+window.MCappMode=function(){try{return sessionStorage.getItem('tmc_app')==='1'}catch(e){return false}};
+if(window.MCappMode())document.addEventListener('DOMContentLoaded',function(){var a=document.createElement('a');a.href='/admin/';a.textContent='‹ Back to TMC Admin';
+ a.style.cssText='position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9000;background:#0B1C35;color:#fff;font:700 15px/1 system-ui,Arial,sans-serif;padding:14px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)';document.body.appendChild(a)});
+</script>
 <script>/* THE LAUNCH SWITCH. The live site is the main address, motoringcentral.co.uk (with or without www). Every other
    address (preview.motoringcentral.co.uk, Vercel's own addresses, a computer) is the preview, with the sample data, demo
    log-ins, draft notes and "Preview" banner. So pointing motoringcentral.co.uk at this site is the launch: nothing else
@@ -5099,7 +5105,7 @@ st.user.pass=a1;st.user.mustChange=false;secLog('Password changed: '+st.user.nam
 function finishStaff(){var ok=st.user;resetStaff();st.fails=0;ok.signins=ok.signins||[];ok.signins.unshift(Date.now());ok.signins=ok.signins.slice(0,10);setUser(ok);secLog('Staff sign-in: '+ok.name);bumpIdle();location.hash='admin'}
 [['Owner','admin@demo.com'],['Reviewer','reviewer@demo.com']].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.style.cssText='all:unset;cursor:pointer;border:2px solid var(--line);border-radius:10px;padding:7px 11px;font-size:.85rem;font-weight:600';b.addEventListener('click',function(){$('st-mail').value=x[1];$('st-pass').value='demo1234'});$('st-demo').appendChild(b)});
 var idleT=null;
-function bumpIdle(){clearTimeout(idleT);if(window.GGuser&&window.GGuser.role==='admin')idleT=setTimeout(function(){if(window.GGuser&&window.GGuser.role==='admin'){setUser(null);location.hash='staff';$('st-err').textContent='You were signed out after 15 minutes of inactivity.'}},15*60*1000)}
+function bumpIdle(){clearTimeout(idleT);if(window.MCappMode&&window.MCappMode())return;if(window.GGuser&&window.GGuser.role==='admin')idleT=setTimeout(function(){if(window.GGuser&&window.GGuser.role==='admin'){setUser(null);location.hash='staff';$('st-err').textContent='You were signed out after 15 minutes of inactivity.'}},15*60*1000)}
 ['click','keydown','touchstart'].forEach(function(t){document.addEventListener(t,bumpIdle,{passive:true})});
 /* ===== Garage booking diary ===== */
 var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -9265,11 +9271,27 @@ window.MCdemo={on:function(){return DEMO?DEMO.key:''},all:function(){return !!DO
 /* A login that has run out without the page noticing (the clock on the device is wrong, or the tab was left asleep) used
    to make things fail with "that did not work". Now, when our server says the login is no longer valid, the page renews
    it and sends the same request once more. Requests made while logged out, and the login requests themselves, are left alone. */
+/* TMC-UPD-20261204-C: refunds, partner payouts, staff changes and closing accounts need the password again (the staff
+   phone app stays signed in). When the server answers "recheck_needed", ask for it here and send the request again once. */
+var mcRcGoing=null;
+function mcRecheck(client){if(mcRcGoing)return mcRcGoing;mcRcGoing=new Promise(function(res){var d=document.createElement('div');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','mcrc-h');
+ d.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(6,20,36,.85);display:flex;align-items:center;justify-content:center;padding:16px';
+ d.innerHTML='<form style="max-width:400px;width:100%;background:#fff;color:#14212a;border-radius:14px;padding:18px;font:16px/1.45 system-ui,Arial,sans-serif"><h2 id="mcrc-h" style="margin:0 0 6px;font-size:1.2rem">Enter your password</h2><p style="margin:0 0 10px;color:#587080">This is a money or account action, so we ask for your password again. You will not be asked again for 5 minutes.</p>'+
+  '<label for="mcrc-p" style="font-weight:700;display:block;margin-bottom:4px">Password</label><input type="password" id="mcrc-p" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px;border:2px solid #d2dbe0;border-radius:10px;font:inherit"><p id="mcrc-e" role="alert" style="color:#b3261e;font-weight:700;margin:8px 0 0"></p>'+
+  '<div style="display:flex;gap:8px;margin-top:12px"><button type="submit" style="flex:1;padding:12px;border:0;border-radius:10px;background:#0B1C35;color:#fff;font:inherit;font-weight:700">Confirm</button><button type="button" id="mcrc-x" style="flex:1;padding:12px;border:2px solid #d2dbe0;border-radius:10px;background:#fff;color:#14212a;font:inherit;font-weight:700">Cancel</button></div></form>';
+ document.body.appendChild(d);var p=d.querySelector('#mcrc-p'),er=d.querySelector('#mcrc-e');setTimeout(function(){p.focus()},50);
+ function done(v){d.remove();mcRcGoing=null;res(v)}
+ d.querySelector('#mcrc-x').onclick=function(){done(false)};
+ d.querySelector('form').onsubmit=function(ev){ev.preventDefault();er.textContent='';client().rpc('staff_recheck',{p_password:p.value}).then(function(r){
+  if(r.error){er.textContent=/too_many/.test(r.error.message||'')?'Too many wrong tries. Wait 15 minutes, then try again.':'We could not check it. Check your connection and try again.';return}
+  if(r.data&&r.data.ok)done(true);else{er.textContent='That password is not right.';p.value='';p.focus()}},function(){er.textContent='We could not check it. Check your connection and try again.'})}});return mcRcGoing}
+function mcRecheckRetry(client,input,init,res){if(!res||(res.status!==400&&res.status!==403)||!init||(init.body!=null&&typeof init.body!=='string'))return Promise.resolve(res);
+ return res.clone().text().then(function(t){if(!/recheck_needed/.test(t||''))return res;return mcRecheck(client).then(function(ok){return ok?fetch(input,init).catch(function(){return res}):res})},function(){return res})}
 function mcFetch(client,anon){var going=null;
  function renew(){if(!going)going=Promise.resolve().then(function(){return client().auth.refreshSession()}).then(function(r){going=null;return (r&&r.data&&r.data.session&&r.data.session.access_token)||null},function(){going=null;return null});return going}
  function heads(h){var o={};try{if(h&&typeof h.forEach==='function'&&typeof h.get==='function')h.forEach(function(v,k){o[k]=v});else if(h)Object.keys(h).forEach(function(k){o[k]=h[k]})}catch(e){}return o}
  return function(input,init){
-  return fetch(input,init).then(function(res){try{
+  return fetch(input,init).then(function(res){return mcRecheckRetry(client,input,init,res)}).then(function(res){try{
    if(!res||res.status!==401||!init)return res;
    var url=typeof input==='string'?input:(input&&typeof input.href==='string'?input.href:'');if(!url||/\/auth\/v1\//.test(url))return res;
    var h=heads(init.headers),tok='';Object.keys(h).forEach(function(k){if(k.toLowerCase()==='authorization')tok=String(h[k]).replace(/^Bearer\s+/i,'')});
@@ -9360,7 +9382,7 @@ function load(au){return Promise.all([
   sb.from('profiles').select('name,phone,postcode,news,terms_at,created_at').eq('id',au.id).maybeSingle(),
   sb.from('bookings').select('id,kind,service,summary,vehicle,made_at,status').order('made_at',{ascending:false}).limit(200),
   sb.from('enquiries').select('about,message,made_at').order('made_at',{ascending:false}).limit(200)]).then(function(r){
-  if(r[0].error)throw r[0].error;var md=au.user_metadata||{};if(!r[0].data&&md.kind==='partner'){sb.auth.signOut().catch(function(){});throw{code:'x_partner'}}var p=r[0].data||{},C=window.GGcustomers||[];
+  if(r[0].error)throw r[0].error;var md=au.user_metadata||{};if(!r[0].data&&md.kind==='partner'){sb.auth.signOut({scope:'local'}).catch(function(){});throw{code:'x_partner'}}var p=r[0].data||{},C=window.GGcustomers||[];
   var u=C.filter(function(x){return x.sbid===au.id})[0];if(!u){u={role:'customer',sbid:au.id};C.push(u)}
   u.email=au.email;u.name=p.name||md.name||String(au.email).split('@')[0];u.phone=p.phone||md.phone||'';u.post=p.postcode||md.postcode||'';
   u.news=!!p.news;u.joined=ms(p.created_at||au.created_at);u.tcAt=ms(p.terms_at||au.created_at);
@@ -9374,6 +9396,15 @@ function signUp(d,pw){d.email=tidyMail(d.email);return ready.then(function(){ret
   return{user:null}}).catch(function(e){throw fail(e)})}
 /* A staff member who logs in through the customer box is an ordinary customer there (Admin needs Staff sign in and
    its code). Tell them, and show a "Staff sign in" link in the header, so the way to Admin is never a puzzle. */
+/* TMC-UPD-20261204-C: opened from the TMC Admin phone app (Menu > Full admin console), a staff member who is still
+   signed in there (with the two-step code) goes straight into the Admin console, without signing in again. */
+function appStaff(au){return sb.from('staff').select('level,name').eq('user_id',au.id).maybeSingle().then(function(s){if(s.error||!s.data)return;
+ return sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function(a){var d=(a&&a.data)||{};if(d.nextLevel==='aal2'&&d.currentLevel!=='aal2')return;
+  var L=U(),u=L.filter(function(x){return x.sbid===au.id&&x.role==='admin'})[0];if(!u){u={role:'admin',sbid:au.id,signins:[],fails:[]};L.push(u)}
+  u.email=au.email;u.level=s.data.level;u.name=s.data.name||String(au.email).split('@')[0];u.status='approved';
+  return loadAllPartners().then(function(){if(window.GGuser)return;cur=u;window.GGsetUser(u);location.hash='admin';
+   var t='';try{t=sessionStorage.getItem('tmc_tab')||'';sessionStorage.removeItem('tmc_tab')}catch(e){}
+   if(/^[a-z]{2,10}$/.test(t))setTimeout(function(){var b=$('admin-body');if(!b)return;var x=document.createElement('button');x.type='button';x.hidden=true;x.setAttribute('data-tab',t);b.appendChild(x);x.click();x.remove()},400)})})},function(){})}
 function markStaff(u,id,say){if(!u||!id)return;sb.from('staff').select('level').eq('user_id',id).maybeSingle().then(function(s){if(!s||s.error||window.GGuser!==u||u.role!=='customer')return;if(!s.data){if(u.staff){u.staff=false;if(window.GGauthChrome)window.GGauthChrome()}return}
   u.staff=true;if(window.GGauthChrome)window.GGauthChrome();if(say)toast('You are logged in as a customer. For the Admin console, use “Staff sign in” at the top of the page.')},function(){})}
 function signIn(em,pw){em=tidyMail(em);return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
@@ -9429,12 +9460,12 @@ function partnerApply(d,files){var u=window.GGuser,det=slim(d)||{};try{if(JSON.s
   return files.reduce(function(p,f,i){return p.then(function(){return f?putDoc(u.sbid,i+1,f,d.docs[i]).catch(function(){bad=true}):null})},Promise.resolve()).then(function(){return{id:u.sbid,session:true,docsFailed:bad}})}).catch(function(e){throw fail(e)})}
 function partnerSignIn(em,pw){em=tidyMail(em);return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
   if(r.error)throw r.error;var au=r.data.user;return loadPartner(au).then(function(u){if(u){cur=u;return u}
-   return sb.from('staff').select('level').eq('user_id',au.id).maybeSingle().then(function(s){return !!(s&&s.data)},function(){return false}).then(function(isStaff){sb.auth.signOut().catch(function(){});
+   return sb.from('staff').select('level').eq('user_id',au.id).maybeSingle().then(function(s){return !!(s&&s.data)},function(){return false}).then(function(isStaff){sb.auth.signOut({scope:'local'}).catch(function(){});
     if(isStaff){setTimeout(function(){location.hash='staff';var m=document.getElementById('st-mail');if(m&&!m.value)m.value=em;toast('This is a staff account. Sign in here with your password and code.')},50);throw{code:'x_staff'}}throw{code:'x_not_partner'}})})}).catch(function(e){throw fail(e)})}
 function staffSignIn(em,pw){em=tidyMail(em);return ready.then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
   if(r.error)throw r.error;var au=r.data.user;
   return sb.from('staff').select('level,name').eq('user_id',au.id).maybeSingle().then(function(s){
-   if(s.error||!s.data){sb.auth.signOut().catch(function(){});throw{code:'invalid_credentials'}}
+   if(s.error||!s.data){sb.auth.signOut({scope:'local'}).catch(function(){});throw{code:'invalid_credentials'}}
    return mfaGate().then(function(){
    var L=U(),u=L.filter(function(x){return x.sbid===au.id&&x.role==='admin'})[0];if(!u){u={role:'admin',sbid:au.id,signins:[],fails:[]};L.push(u)}
    u.email=au.email;u.level=s.data.level;u.name=s.data.name||String(au.email).split('@')[0];u.status='approved';
@@ -9457,7 +9488,7 @@ function mfaAsk(fid,totp){return new Promise(function(res,rej){var d=document.cr
   +'<div class="dtools"><button class="btn sm" type="button" id="mfa-go">'+(totp?'Turn on and log in':'Log in')+'</button><button class="btn sm ghost" type="button" id="mfa-x">Cancel</button></div></div>';
  document.body.appendChild(d);var qi=d.querySelector('#mfa-qr');if(qi)qi.src=qr;var inp=d.querySelector('#mfa-code');setTimeout(function(){inp.focus()},50);
  function close(){d.remove()}
- d.querySelector('#mfa-x').onclick=function(){close();sb.auth.signOut().catch(function(){});rej({code:'mfa_cancel'})};
+ d.querySelector('#mfa-x').onclick=function(){close();sb.auth.signOut({scope:'local'}).catch(function(){});rej({code:'mfa_cancel'})};
  function go(){var c=inp.value.replace(/\D/g,''),er=d.querySelector('#mfa-err'),b=d.querySelector('#mfa-go');if(c.length!==6){er.textContent='Enter the 6 digits from your app.';return}b.disabled=true;er.textContent='';
   sb.auth.mfa.challengeAndVerify({factorId:fid,code:c}).then(function(r){b.disabled=false;if(r.error){er.textContent='That code is not right, or it has just changed. Try the new code.';inp.value='';inp.focus();return}close();res()},function(){b.disabled=false;er.textContent='We could not check the code. Check your connection and try again.'})}
  d.querySelector('#mfa-go').onclick=go;inp.addEventListener('keydown',function(e){if(e.key==='Enter')go()})})}
@@ -9497,7 +9528,7 @@ window.addEventListener('storage',function(e){if(!e.key||!/^sb-.*-auth-token$/.t
   var u=window.GGuser;if(!u||!u.sbid||now===u.sbid)return;try{sessionStorage.setItem('mc_swap',now?'in':'out')}catch(x){}location.reload()},700)});
 try{var sw0=sessionStorage.getItem('mc_swap');if(sw0){sessionStorage.removeItem('mc_swap');setTimeout(function(){toast(sw0==='in'?'Another tab logged in as someone else, so this page has been refreshed.':'You were logged out in another tab, so this page has been refreshed.')},1500)}}catch(e){}
 /* if the site logs someone out by itself (for example the staff time-out), end the database session too */
-setInterval(function(){if(cur&&!window.GGuser){cur=null;if(sb)sb.auth.signOut().catch(function(){})}},4000);
+setInterval(function(){if(cur&&!window.GGuser){cur=null;if(sb)sb.auth.signOut({scope:'local'}).catch(function(){})}},4000);
 window.MCdb={on:true,sb:function(){return ready.then(function(){if(!sb)throw new Error('no db');return sb})},history:history,live:function(){var u=window.GGuser;return !!(sb&&u&&u.sbid)},signUp:signUp,signIn:signIn,partnerSignUp:partnerSignUp,partnerStart:partnerStart,partnerApply:partnerApply,partnerSignIn:partnerSignIn,staffSignIn:staffSignIn,docUrl:docUrl,dealer:function(fn){return ready.then(function(){return sb.rpc(fn)})},rpc:function(fn,a){return ready.then(function(){return sb.rpc(fn,a||{})})},dealerPlan:function(i){return ready.then(function(){return sb.rpc('dealer_change_plan',{p_plan:+i})})},foundingLeft:function(){return ready.then(function(){return sb.rpc('founding_places_left')})},contact:function(o){return ready.then(function(){return sb.rpc('send_contact',{p_name:o.name,p_email:o.email,p_phone:o.phone||'',p_topic:o.topic||'',p_reference:o.reference||'',p_message:o.message,p_complaint:!!o.complaint,p_about:o.about||''})})}};
 (function(){var e=document.getElementById('dl-found-n');if(!e)return;window.MCdb.foundingLeft().then(function(r){if(r&&!r.error&&r.data!=null)e.innerHTML=r.data>0?'<b>'+r.data+' of 30 founding places left.</b>':'All 30 founding places have now gone.'},function(){})})();
 /* stay logged in when the page is opened again, and finish the "confirm your email" link */
@@ -9505,12 +9536,13 @@ ready.then(function(){return sb.auth.getSession()}).then(function(r){
   var bad=/error_code=|error=/.test(land),conf=/type=signup/.test(land);
   if(bad){toast(/otp_expired/.test(land)?'That email link has run out or was already used. Log in, or create your account again.':'That email link did not work. Please try again.',true);if(/error/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
   var s=r&&r.data&&r.data.session;if(!s||window.GGuser)return;
+  if(window.MCappMode&&window.MCappMode())return appStaff(s.user);
   var md0=s.user.user_metadata||{},asC=false;try{asC=md0.kind==='partner'&&md0.role==='instructor'&&sessionStorage.getItem('mc_mode')==='customer'}catch(e){}
   return (md0.kind==='partner'&&!asC?loadPartner(s.user):load(s.user).then(function(u){if(u&&asC)u.asInstructor=true;return u})).then(function(u){if(!u||window.GGuser||!window.GGsetUser)return;cur=u;window.GGsetUser(u);markStaff(u,s.user.id,false);
    if(conf)toast('Your email is confirmed and you are logged in.');
    var want=(String(window.MCland||land).match(/^#(dashboard|account|admin|messages)$/)||[])[0];window.MCland='';if(want&&location.hash!==want){location.hash=want;return}
    if(location.hash==='#account'&&window.GGaccount)window.GGaccount();if(location.hash==='#dashboard'&&window.GGdash)window.GGdash();if(window.GGrerender)window.GGrerender()})}).catch(function(){});
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#logout');if(b&&sb&&window.GGuser&&window.GGuser.sbid){cur=null;try{sessionStorage.removeItem('mc_mode')}catch(x){}sb.auth.signOut().catch(function(){})}},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#logout');if(b&&sb&&window.GGuser&&window.GGuser.sbid){cur=null;try{sessionStorage.removeItem('mc_mode')}catch(x){}sb.auth.signOut({scope:'local'}).catch(function(){})}},true);
 /* driving instructors are customers too (owner, 1 Dec 2026): one login, two sides. "Book for yourself" opens the customer
    side (My account, My garage, booking any service); "Back to my instructor dashboard" returns. The same person, so the
    database ties their own bookings to them as a customer and their lessons to them as an instructor. */
@@ -11566,11 +11598,14 @@ setInterval(function(){try{urvDraw(false)}catch(e){}},1500);
 
 /* ---------- owner: the real staff team (reviewers added from existing accounts) ---------- */
 var TEAM={rows:null,at:0,rm:null,msg:''};
-function teamPull(){TEAM.at=Date.now();ready.then(function(){return sb.rpc('staff_team')}).then(function(r){TEAM.rows=r.error?[]:(r.data||[]);teamDraw(true)})}
+function teamPull(){TEAM.at=Date.now();ready.then(function(){return Promise.all([sb.rpc('staff_team'),sb.rpc('staff_signin_log')])}).then(function(r){TEAM.rows=r[0].error?[]:(r[0].data||[]);TEAM.log=r[1].error?[]:(r[1].data||[]);teamDraw(true)})}
+/* the type of device from the browser's own description (TMC-UPD-20261204-C) */
+function devName(ua){ua=String(ua||'');var d=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?(/Mobile/.test(ua)?'Android phone':'Android tablet'):/Macintosh|Mac OS X/.test(ua)?'Mac':/Windows/.test(ua)?'Windows computer':/CrOS/.test(ua)?'Chromebook':/Linux/.test(ua)?'Linux computer':'unknown device';
+ var b=/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'';return d+(b?', '+b:'')}
 function dt2(t){return new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 function teamHtml(){var R=TEAM.rows;var h='<div class="card mc-form" id="mc-team"><h2>Staff team</h2><p class="note" style="margin:0 0 6px">Everyone on the team logs in with Staff log in and a code from an authenticator app (two-step log-in).</p>'+(TEAM.msg?'<p class="note"><b>'+E(TEAM.msg)+'</b></p>':'');
  if(R===null)return h+'<p class="note">Loading…</p></div>';
- h+=R.map(function(x){var me=window.GGuser&&x.user_id===window.GGuser.sbid,c=TEAM.rm===x.user_id;return '<div class="job"><div><b>'+E(x.name||x.email)+(me?' (you)':'')+'</b><small>'+(x.level==='owner'?'Owner':'Reviewer')+' · '+E(x.email)+'</small><small>Two-step log-in: '+(x.two_step?'<b>on</b>':'<b>not set up yet</b> (they set it up at their next log-in)')+'</small><small>Last log-in: '+(x.last_sign_in?dt2(x.last_sign_in):'never')+'</small>'+(x.recent_sign_ins&&x.recent_sign_ins.length?'<small>Recent: '+x.recent_sign_ins.slice(0,5).map(dt2).join(', ')+'</small>':'')+'</div>'
+ h+=R.map(function(x){var me=window.GGuser&&x.user_id===window.GGuser.sbid,c=TEAM.rm===x.user_id;return '<div class="job"><div><b>'+E(x.name||x.email)+(me?' (you)':'')+'</b><small>'+(x.level==='owner'?'Owner':'Reviewer')+' · '+E(x.email)+'</small><small>Two-step log-in: '+(x.two_step?'<b>on</b>':'<b>not set up yet</b> (they set it up at their next log-in)')+'</small><small>Last log-in: '+(x.last_sign_in?dt2(x.last_sign_in):'never')+'</small>'+((TEAM.log||[]).some(function(g){return g.user_id===x.user_id})?'<small>Recent: '+(TEAM.log||[]).filter(function(g){return g.user_id===x.user_id}).slice(0,5).map(function(g){return dt2(g.at)+' on '+E(devName(g.agent))+(g.two_step?'':' (code not entered)')}).join('; ')+'</small>':x.recent_sign_ins&&x.recent_sign_ins.length?'<small>Recent: '+x.recent_sign_ins.slice(0,5).map(dt2).join(', ')+'</small>':'')+'</div>'
   +(x.level==='reviewer'&&!me?'<div class="jb">'+(c?'<button class="btn sm" type="button" data-tmgo="'+E(x.user_id)+'">Remove now</button><button class="btn sm ghost" type="button" data-tmx="1">Keep</button>':'<button class="btn sm ghost" type="button" data-tmrm="'+E(x.user_id)+'">Remove</button>')+'</div>':'')+'</div>'}).join('');
  return h+'<h3 style="margin:14px 0 4px">Add a reviewer</h3><p class="note" style="margin:0">Ask them to create a normal customer account with their work email first (Log in, then Create an account). Then add them here.</p><label class="f" for="tm-name">Their name</label><input type="text" id="tm-name" maxlength="80"><label class="f" for="tm-mail">Their account email</label><input type="email" id="tm-mail" maxlength="200"><p class="err" id="tm-err" role="alert"></p><div class="dtools"><button class="btn sm" type="button" data-tmadd="1">Add reviewer</button></div></div>'}
 function teamDraw(force){var u=window.GGuser;if(!isStaff()||!u||u.level!=='owner'||location.hash!=='#admin')return;var b=$('admin-body');if(!b)return;if(!b.querySelector('[data-tab="staff"][aria-pressed="true"]'))return;

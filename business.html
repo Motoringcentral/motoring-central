@@ -6,6 +6,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://hctboldpuyztugpwexdy.supabase.co wss://hctboldpuyztugpwexdy.supabase.co https://api.postcodes.io; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="same-origin">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>/* TMC-UPD-20261204-C: pages opened from the TMC Admin phone app (it sets tmc_app for this tab only). They keep the
+   staff member signed in, and show a button back to the app. Nothing here shows on the public site for anyone else. */
+window.MCappMode=function(){try{return sessionStorage.getItem('tmc_app')==='1'}catch(e){return false}};
+if(window.MCappMode())document.addEventListener('DOMContentLoaded',function(){var a=document.createElement('a');a.href='/admin/';a.textContent='‹ Back to TMC Admin';
+ a.style.cssText='position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9000;background:#0B1C35;color:#fff;font:700 15px/1 system-ui,Arial,sans-serif;padding:14px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)';document.body.appendChild(a)});
+</script>
 <script>/* visit counting on the main address (Vercel Web Analytics, no cookies): only "/business" and the advert tags are sent */
 (function(){if(!/^(www\.)?motoringcentral\.co\.uk$/.test(location.hostname))return;window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
  window.va('beforeSend',function(e){try{var u=new URL(location.href),q=[];['src','utm_source','utm_medium','utm_campaign'].forEach(function(k){var v=u.searchParams.get(k);if(v&&/^[A-Za-z0-9._-]{1,60}$/.test(v))q.push(k+'='+v)});e.url=u.origin+'/business'+(q.length?'?'+q.join('&'):'')}catch(x){}return e});
@@ -130,11 +136,27 @@ footer{max-width:980px;margin:0 auto;padding:0 12px 30px;font-size:13px;color:va
 if(window.MC_BIZ_SOON)return;
 var SB_URL='https://hctboldpuyztugpwexdy.supabase.co',SB_KEY='sb_publishable_RbxYYgru3tOZZuwC5w6OcA_4alE1zBf';
 /* A login that has quietly run out (a wrong clock on the device, or a tab left asleep) is renewed and the request sent once more. */
+/* TMC-UPD-20261204-C: refunds, partner payouts, staff changes and closing accounts need the password again (the staff
+   phone app stays signed in). When the server answers "recheck_needed", ask for it here and send the request again once. */
+var mcRcGoing=null;
+function mcRecheck(client){if(mcRcGoing)return mcRcGoing;mcRcGoing=new Promise(function(res){var d=document.createElement('div');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','mcrc-h');
+ d.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(6,20,36,.85);display:flex;align-items:center;justify-content:center;padding:16px';
+ d.innerHTML='<form style="max-width:400px;width:100%;background:#fff;color:#14212a;border-radius:14px;padding:18px;font:16px/1.45 system-ui,Arial,sans-serif"><h2 id="mcrc-h" style="margin:0 0 6px;font-size:1.2rem">Enter your password</h2><p style="margin:0 0 10px;color:#587080">This is a money or account action, so we ask for your password again. You will not be asked again for 5 minutes.</p>'+
+  '<label for="mcrc-p" style="font-weight:700;display:block;margin-bottom:4px">Password</label><input type="password" id="mcrc-p" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px;border:2px solid #d2dbe0;border-radius:10px;font:inherit"><p id="mcrc-e" role="alert" style="color:#b3261e;font-weight:700;margin:8px 0 0"></p>'+
+  '<div style="display:flex;gap:8px;margin-top:12px"><button type="submit" style="flex:1;padding:12px;border:0;border-radius:10px;background:#0B1C35;color:#fff;font:inherit;font-weight:700">Confirm</button><button type="button" id="mcrc-x" style="flex:1;padding:12px;border:2px solid #d2dbe0;border-radius:10px;background:#fff;color:#14212a;font:inherit;font-weight:700">Cancel</button></div></form>';
+ document.body.appendChild(d);var p=d.querySelector('#mcrc-p'),er=d.querySelector('#mcrc-e');setTimeout(function(){p.focus()},50);
+ function done(v){d.remove();mcRcGoing=null;res(v)}
+ d.querySelector('#mcrc-x').onclick=function(){done(false)};
+ d.querySelector('form').onsubmit=function(ev){ev.preventDefault();er.textContent='';client().rpc('staff_recheck',{p_password:p.value}).then(function(r){
+  if(r.error){er.textContent=/too_many/.test(r.error.message||'')?'Too many wrong tries. Wait 15 minutes, then try again.':'We could not check it. Check your connection and try again.';return}
+  if(r.data&&r.data.ok)done(true);else{er.textContent='That password is not right.';p.value='';p.focus()}},function(){er.textContent='We could not check it. Check your connection and try again.'})}});return mcRcGoing}
+function mcRecheckRetry(client,input,init,res){if(!res||(res.status!==400&&res.status!==403)||!init||(init.body!=null&&typeof init.body!=='string'))return Promise.resolve(res);
+ return res.clone().text().then(function(t){if(!/recheck_needed/.test(t||''))return res;return mcRecheck(client).then(function(ok){return ok?fetch(input,init).catch(function(){return res}):res})},function(){return res})}
 function mcFetch(client,anon){var going=null;
  function renew(){if(!going)going=Promise.resolve().then(function(){return client().auth.refreshSession()}).then(function(r){going=null;return (r&&r.data&&r.data.session&&r.data.session.access_token)||null},function(){going=null;return null});return going}
  function heads(h){var o={};try{if(h&&typeof h.forEach==='function'&&typeof h.get==='function')h.forEach(function(v,k){o[k]=v});else if(h)Object.keys(h).forEach(function(k){o[k]=h[k]})}catch(e){}return o}
  return function(input,init){
-  return fetch(input,init).then(function(res){try{
+  return fetch(input,init).then(function(res){return mcRecheckRetry(client,input,init,res)}).then(function(res){try{
    if(!res||res.status!==401||!init)return res;
    var url=typeof input==='string'?input:(input&&typeof input.href==='string'?input.href:'');if(!url||/\/auth\/v1\//.test(url))return res;
    var h=heads(init.headers),tok='';Object.keys(h).forEach(function(k){if(k.toLowerCase()==='authorization')tok=String(h[k]).replace(/^Bearer\s+/i,'')});
@@ -420,7 +442,7 @@ try{S.acct=localStorage.getItem('mc-biz-acct')||null}catch(e){}
 
 /* ---------- sign-in state ---------- */
 function who(){var w=$('who');if(DEMO){w.innerHTML='<span class="em">Demo account<br></span><button class="btn sm ghost" type="button" data-act="signout">Leave the demo</button>';return}if(!S.user){w.innerHTML='';return}w.innerHTML='<span class="em">'+E(S.user.email)+'<br></span><button class="btn sm ghost" type="button" data-act="signout">Log out</button>'}
-var idleT;function idle(){clearTimeout(idleT);if(S.user)idleT=setTimeout(function(){sb.auth.signOut().then(function(){toast('Logged out after an hour without activity, to keep your account safe.')})},60*60*1000)}
+var idleT;function idle(){clearTimeout(idleT);if(window.MCappMode&&window.MCappMode())return;if(S.user)idleT=setTimeout(function(){sb.auth.signOut({scope:'local'}).then(function(){toast('Logged out after an hour without activity, to keep your account safe.')})},60*60*1000)}
 ['click','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,idle,{passive:true})});
 if(DEMO){dInit();S.user={id:'demo-me',email:'you@samplefleet.co.uk'};S.acct='demo-acct';S.started=true;setTimeout(function(){who();start()},0)}
 else sb.auth.onAuthStateChange(function(ev,session){var u=session&&session.user||null;var changed=(u&&u.id)!==(S.user&&S.user.id);S.user=u;who();idle();if(changed||!S.started){S.started=true;setTimeout(start,0)}});
@@ -963,7 +985,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  if(t.hasAttribute('data-mslot')){[].forEach.call(document.querySelectorAll('[data-mslot]'),function(x){x.setAttribute('aria-pressed',x===t)});S.book.partner=t.getAttribute('data-mp');S.book.mstart=+t.getAttribute('data-mslot');cardStatus().then(function(){$('b-confirm').innerHTML=confirmHtml()});return}
  if(t.hasAttribute('data-rp')){[].forEach.call(document.querySelectorAll('[data-rp]'),function(x){x.setAttribute('aria-pressed',x===t)});return}
  if(!a)return;
- if(a==='signout'){sb.auth.signOut();return}
+ if(a==='signout'){sb.auth.signOut({scope:'local'});return}
  if(a==='reload'){start();return}
  if(a==='bfind'){bfind();return}
  if(a==='rfind'){roadFind();return}
