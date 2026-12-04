@@ -563,6 +563,9 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   Done, type the code or scan. Payout weekly for passes marked done (price less 10% + VAT). Unused passes refunded
   automatically. Driver asked "Did you get your wash?": a no holds that payout and opens a complaint. Admin: every pass,
   and flags (odd hours, many "no"s, passes marked done in bulk).
+  The kiosk screen "Today's wash passes" is BUILT in the dashboard (index.html, var WP: rpc my_wash_passes and
+  redeem_wash_pass {p_id} -> {done_at}, error 'used'). Real car washes see an explanation until stage 2: switch wpLive() to the
+  server once those two functions exist. The try-it demo (part 'carwash' in private.demo_kit) answers them with sample cars.
   Show the car wash's own logo (partners.logo / logoUrl, already uploaded at sign-up or in Set-up, Logo and website) at the top of the
   driver's wash pass and of the kiosk screen: the pitch PDF (pitch/carwash.js) shows them that way as previews.
 - STAGE 3 (to build): business accounts pay at car washes: which vans, which wash types, a limit per van per week,
