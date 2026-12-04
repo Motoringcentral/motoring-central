@@ -530,6 +530,11 @@ section.why h2{font-size:clamp(1.7rem,5vw,2.4rem)!important;line-height:1.12!imp
 #v-wash .wsh-row{display:flex;gap:8px}#v-wash .wsh-row input{flex:1}#v-wash .wsh-row .pg-btn{width:auto;margin:0;padding:10px 16px}
 #v-wash .wsh-top{display:flex;gap:12px;align-items:flex-start}#v-wash .wsh-nm{flex:1;min-width:0}#v-wash .wsh-nm h2{margin:0}#v-wash .wsh-nm small{display:block;color:var(--muted)}
 #v-wash .wsh-from{text-align:right}#v-wash .wsh-from small{display:block;color:var(--muted);font-size:.75rem}#v-wash .wsh-from b{font-size:1.2rem}
+.wsh-open{display:inline-block;font-weight:700;font-size:.74rem;border-radius:999px;padding:2px 9px;margin:4px 6px 0 0}.wsh-open.y{background:#E3F5EA;color:#14733D}.wsh-open.n{background:#FDE7E7;color:#B42318}
+.wsh-busy{display:inline-block;font-weight:700;font-size:.74rem;border-radius:999px;padding:2px 9px;margin:4px 6px 0 0}.wsh-busy.q{background:#E3F5EA;color:#14733D}.wsh-busy.b{background:#FFF4D6;color:#8A5A00}.wsh-busy.v{background:#FDE7E7;color:#B42318}
+.wsh-rt{display:block;font-size:.82rem;margin:3px 0 0}.wsh-rt.none{color:var(--muted)}.wsh-st{color:#E8A400;letter-spacing:1px}
+.wsh-rvs{margin-top:14px;border-top:1px solid var(--line,#e3e8ef);padding-top:10px}.wsh-rvs h3{font-size:1rem;margin:0 0 6px}.wsh-rv{padding:6px 0}.wsh-rv small{color:var(--muted)}.wsh-rv p{margin:2px 0 0}
+.wpass-rate{margin:8px 0 0;padding:10px;border-radius:10px;background:var(--soft,#f3f6fa)}.wpr-stars{display:flex;gap:4px;margin:6px 0}.wpr-s{background:none;border:0;font-size:1.9rem;line-height:1;color:#C9CFD8;cursor:pointer;padding:0 2px}.wpr-s.on{color:#E8A400}.wpass-rate textarea{width:100%;margin:4px 0 6px;box-sizing:border-box}
 .wsh-badge{display:inline-block;background:var(--soft);color:var(--brand);font-weight:700;font-size:.72rem;border-radius:6px;padding:2px 8px;margin:4px 6px 0 0}
 #v-wash .wsh-acts{display:flex;gap:14px;align-items:center;margin-top:10px}#v-wash .wsh-acts .pg-btn{width:auto;margin:0;padding:10px 16px}#v-wash .wsh-acts .pg-link{margin:0}
 #v-wash .wsh-ws{border:0;padding:0;margin:0}#v-wash .wsh-w{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer}
@@ -600,6 +605,9 @@ h1,h2,h3,h4,.sec,.logo,.logo span,.logo small,.ukstrap,.sidetext,.launch,header 
 #mc-wash .wp-hd{display:flex;gap:14px;align-items:center;margin-bottom:12px}#mc-wash .wp-logo{flex:none;width:96px;height:56px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;padding:4px;overflow:hidden}#mc-wash .wp-logo img{max-width:100%;max-height:100%}#mc-wash .wp-nologo{border:2px dashed #9FB0C6;color:#4A5B72;font-size:.72rem;font-weight:700;line-height:1.2;cursor:pointer;text-align:center}
 #mc-wash .wp-find{display:flex;gap:8px;flex-wrap:wrap}#mc-wash .wp-find input{flex:1 1 220px;font-size:1.05rem;letter-spacing:.04em}
 #mc-wash .wp-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--soft)}#mc-wash .wp-row.wp-hit{border:2px solid #2ecc71}
+#mc-wash .wp-busy{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 4px}#mc-wash .wp-busy span{font-weight:700;margin-right:4px}#mc-wash .wp-busy small{flex-basis:100%;opacity:.8;font-size:.78rem}
+#mc-wash .wp-busy button{border:2px solid rgba(255,255,255,.35);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;font:700 14px Inter,sans-serif;cursor:pointer}
+#mc-wash .wp-busy button[aria-pressed="true"].wpb-quiet{background:#2E9E5B;border-color:#2E9E5B;color:#fff}#mc-wash .wp-busy button[aria-pressed="true"].wpb-busy{background:#E8A400;border-color:#E8A400;color:#111}#mc-wash .wp-busy button[aria-pressed="true"].wpb-very_busy{background:#D93B3B;border-color:#D93B3B;color:#fff}
 #mc-wash .wp-pb{display:flex;flex-direction:column;align-items:flex-end;gap:3px}#mc-wash .wp-nophoto{background:none;border:0;padding:2px;font:600 12px Inter,sans-serif;color:var(--muted);text-decoration:underline;cursor:pointer}#mc-wash .wp-pn{margin:-2px 0 6px;font-size:.82rem}
 #mc-wash .wp-plate{background:#FFD43B;color:#111;font-weight:800;letter-spacing:.08em;border-radius:6px;padding:4px 9px;white-space:nowrap;font-family:Arial,sans-serif}#mc-wash .wp-w small{display:block;color:var(--muted)}#mc-wash .wp-fleet{display:inline-block;background:#FFD43B;color:#0B1C35;border-radius:99px;padding:1px 8px;font-weight:700;font-size:.78rem}
 #mc-wash .wp-done{background:#2ecc71!important;color:#06213a!important;border-color:#2ecc71!important;min-width:84px}#mc-wash .wp-ok{color:#1f9d55;font-weight:700;font-size:.9rem;min-width:84px;text-align:center}#mc-wash .wp-ft{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:.92rem}
@@ -11797,7 +11805,11 @@ setInterval(function(){try{pqDraw(false)}catch(e){}},1500);
 var WP={rows:null,at:0,uid:null,q:'',err:''};
 function wpShow(u){return u&&u.sbid&&u.role==='carwash'&&u.status==='approved'}
 function wpLive(u){return !!u.demo||!window.MC_SIGNUP}
-function wpPull(){WP.at=Date.now();ready.then(function(){return sb.rpc('my_wash_passes')}).then(function(r){WP.rows=r.error?[]:(r.data||[]);wpDraw(true)})}
+function wpPull(){WP.at=Date.now();ready.then(function(){return Promise.all([sb.rpc('my_wash_passes'),sb.rpc('my_wash_busy')])}).then(function(a){var r=a[0];WP.rows=r.error?[]:(r.data||[]);if(!a[1].error)WP.busy=a[1].data||{};wpDraw(true)})}
+function wpBusyNow(){var b=WP.busy||{};return b.level&&b.at&&Date.now()-Date.parse(b.at)<3*36e5?b.level:''}
+function wpBusyHtml(){var cur=wpBusyNow(),L=[['quiet','Quiet'],['busy','Busy'],['very_busy','Very busy']];
+ return '<div class="wp-busy"><span>How busy are you?</span>'+L.map(function(x){return '<button type="button" class="wpb-'+x[0]+'" data-wpbusy="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+x[1]+'</button>'}).join('')
+  +'<small>'+(cur?'Drivers see this until '+wpTime(Date.parse(WP.busy.at)+3*36e5)+'. Tap again when it changes.':'Drivers see it next to your opening hours for 3 hours.')+'</small></div>'}
 function wpKey(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function wpMatch(x){var q=wpKey(WP.q);if(!q)return true;return /^\d{4}$/.test(q)?x.code===q:wpKey(x.reg).indexOf(q)>-1}
 function wpTime(t){return new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
@@ -11805,7 +11817,7 @@ function wpHtml(u){var logo=window.MCbrand&&window.MCbrand.logo(u),R=WP.rows||[]
  var h='<div class="card" id="mc-wash"><div class="wp-hd">'+(logo?'<span class="wp-logo">'+logo+'</span>':'<button type="button" class="wp-logo wp-nologo" data-ptgo="setup:brand">Your logo<br>goes here</button>')+'<div><h2 style="margin:0">Today&rsquo;s wash passes</h2><p class="note" style="margin:2px 0 0">'+E(u.name||'')+' &middot; '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</p></div></div>';
  if(!wpLive(u))return h+'<p style="margin:12px 0 4px">From the day we open to the public, drivers and business fleets pay for their wash in the app at your prices. Each paid car appears here with its number plate.</p><p class="note" style="margin:0">When a car drives in, type the code from the driver&rsquo;s pass or the number plate, wash the car and tap <b>Done</b>. Passes marked Done are paid to you every week.</p></div>';
  var L=R.filter(wpMatch),dn=R.filter(function(x){return x.done_at}),tot=dn.reduce(function(a,x){return a+(+x.price)},0);
- h+='<form class="wp-find" data-wpfind><input type="text" id="wp-q" inputmode="text" autocomplete="off" maxlength="12" placeholder="4-digit code or number plate" aria-label="Code or number plate" value="'+E(WP.q)+'"><button class="btn sm" type="submit">Find</button><button class="btn sm ghost" type="button" data-wpscan>Scan QR</button></form>'
+ h+=wpBusyHtml()+'<form class="wp-find" data-wpfind><input type="text" id="wp-q" inputmode="text" autocomplete="off" maxlength="12" placeholder="4-digit code or number plate" aria-label="Code or number plate" value="'+E(WP.q)+'"><button class="btn sm" type="submit">Find</button><button class="btn sm ghost" type="button" data-wpscan>Scan QR</button></form>'
   +'<p class="err" role="alert" id="wp-err" style="margin:4px 0">'+E(WP.err)+'</p>';
  if(!R.length)h+='<p class="note">No passes yet today. Paid cars appear here, newest last.</p>';
  else if(!L.length)h+='<p class="note">No pass today with that code or plate. Check it with the driver: a pass only works at the car wash it was bought for, on the day or the day after.</p>';
@@ -11822,6 +11834,8 @@ document.addEventListener('input',function(e){if(e.target.id!=='wp-q')return;WP.
 document.addEventListener('submit',function(e){if(!e.target.hasAttribute||!e.target.hasAttribute('data-wpfind'))return;e.preventDefault();var L=(WP.rows||[]).filter(wpMatch),one=L.length===1&&!L[0].done_at&&document.querySelector('[data-wpdone="'+L[0].id+'"]');WP.err='';wpDraw(true);if(one){var bt=document.querySelector('[data-wpdone="'+L[0].id+'"]');if(bt)bt.focus()}});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#mc-wash button');if(!t)return;
  if(t.hasAttribute('data-wpscan')){wpScan();return}
+ if(t.hasAttribute('data-wpbusy')){var lv=t.getAttribute('data-wpbusy');t.disabled=true;ready.then(function(){return sb.rpc('set_wash_busy',{p_level:lv})}).then(function(r){t.disabled=false;if(r.error){toast('Not saved. Check your connection and try again.',true);return}
+  WP.busy=r.data&&r.data.level?r.data:{level:lv,at:new Date().toISOString()};wpDraw(true);toast('Drivers now see: '+WBUSY[lv][0]+'.')},function(){t.disabled=false;toast('Not saved. Check your connection and try again.',true)});return}
  var add=t.getAttribute('data-wpadd');if(add){wpTake().then(function(ph){if(!ph)return;t.disabled=true;ready.then(function(){return sb.rpc('wash_pass_photo',{p_id:add,p_photo:ph})}).then(function(r){t.disabled=false;
    if(r.error){toast(/too_late/.test(r.error.message)?'Too late to add a photo to that pass.':'The photo was not saved. Try again.',true);return}var x=(WP.rows||[]).filter(function(y){return y.id===add})[0];if(x)x.photo=true;wpDraw(true);toast('Photo added.')})});return}
  var id=t.getAttribute('data-wpdone');if(!id)return;
@@ -11845,13 +11859,24 @@ setInterval(function(){try{wpDraw(false)}catch(e){}},1500);
    (MCW:<pass id>, read by the car wash's "Scan QR" button) and the number plate. The same passes, with Cancel and
    "Did you get your wash?", are in My account. Server: buy_wash_pass, my_wash_passes_customer, cancel_wash_pass,
    wash_pass_answer (migration 20261204b). Sign-up mode: the page shows car washes, and paying says it opens soon. ---------- */
-var WSH={dir:null,dirAt:0,pc:'',near:null,busy:false,err:'',open:null,wi:0,size:0,reg:'',passes:null,pAt:0,fresh:null};
+var WSH={rv:{},mine:{},dir:null,dirAt:0,pc:'',near:null,busy:false,err:'',open:null,wi:0,size:0,reg:'',passes:null,pAt:0,fresh:null};
 var WSZ=['Small car','Medium car','Large car or 4x4','Van'];
 function wshPrice(x,wi,k){var w=x&&x.rates&&Array.isArray(x.rates.w)?x.rates.w[wi]:null,v=w&&w.p?+w.p[k]:0;return v>0?v:0}
 function wshFrom(x){var lo=0;((x.rates&&x.rates.w)||[]).forEach(function(w){(w.p||[]).forEach(function(v){v=+v;if(v>0&&(!lo||v<lo))lo=v})});return lo}
 function wshHours(h){if(!h||!h.from)return '';var D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],d=(h.days||[]).map(Number).sort(function(a,b){return ((a+6)%7)-((b+6)%7)});
  var txt=d.length===7?'Every day':d.length?d.map(function(k){return D[k]}).join(', '):'';return (txt?txt+', ':'')+h.from+' to '+h.to}
 function wshLogo(src,name){return src&&/^https:\/\//.test(src)?'<img class="wps-logo" src="'+E(src)+'" alt="'+E(name)+' logo" loading="lazy">':'<span class="wps-logo wps-ini" aria-hidden="true">'+E(String(name||'?').charAt(0).toUpperCase())+'</span>'}
+/* open now: from the car wash's opening hours {days:[0-6, 0 = Sunday], from:'08:00', to:'18:00'}, in UK time */
+function wshT(hm){var a=String(hm||'').split(':'),h=+a[0],m=+a[1]||0;return (h%12||12)+(m?':'+(m<10?'0':'')+m:'')+(h<12?'am':'pm')}
+function wshOpenNow(h){if(!h||!h.from||!h.to||!Array.isArray(h.days))return null;var D=h.days.map(Number),now=new Date(),uk;
+ try{uk=new Date(now.toLocaleString('en-US',{timeZone:'Europe/London'}))}catch(e){uk=now}
+ var d=uk.getDay(),hm=('0'+uk.getHours()).slice(-2)+':'+('0'+uk.getMinutes()).slice(-2),N=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ if(D.indexOf(d)>-1&&hm>=h.from&&hm<h.to)return {open:true,text:'Open now · closes '+wshT(h.to)};
+ if(D.indexOf(d)>-1&&hm<h.from)return {open:false,text:'Closed now · opens at '+wshT(h.from)};
+ for(var i=1;i<=7;i++){var k=(d+i)%7;if(D.indexOf(k)>-1)return {open:false,text:'Closed now · opens '+(i===1?'tomorrow':N[k])+' at '+wshT(h.from)}}return null}
+var WBUSY={quiet:['Quiet: no wait','q'],busy:['Busy: a short wait','b'],very_busy:['Very busy: expect a wait','v']};
+function wshStars(n){n=Math.floor((+n||0)+0.25);var h='';for(var i=1;i<=5;i++)h+=i<=n?'&#9733;':'&#9734;';return '<span class="wsh-st" aria-hidden="true">'+h+'</span>'}
+function wshRating(I){return +I.reviews>0?'<span class="wsh-rt">'+wshStars(I.stars)+' <b>'+(+I.stars).toFixed(1)+'</b> ('+I.reviews+' review'+(+I.reviews===1?'':'s')+')</span>':'<span class="wsh-rt none">No reviews yet</span>'}
 function wshNav(loc,addr){return loc&&loc.lat!=null?'https://www.google.com/maps/dir/?api=1&destination='+loc.lat+','+loc.lng:addr?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(addr):''}
 function wshPlate(r){r=String(r||'').toUpperCase();return r.length>4?r.slice(0,r.length-3)+' '+r.slice(-3):r}
 function wshDay(t){return new Date(new Date(t).getTime()-60000).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}
@@ -11869,6 +11894,7 @@ function wshFind(){var pc=String(($('wsh-pc')||{}).value||'').trim();WSH.pc=pc;W
 function wshBuyHtml(x){var W=(x.rates&&x.rates.w)||[],sizes=WSZ.map(function(z,k){return W.some(function(w,i){return wshPrice(x,i,k)>0})?k:-1}).filter(function(k){return k>-1});
  if(sizes.indexOf(WSH.size)<0)WSH.size=sizes[0];if(!wshPrice(x,WSH.wi,WSH.size)){WSH.wi=0;W.some(function(w,i){if(wshPrice(x,i,WSH.size)){WSH.wi=i;return true}return false})}
  var p=wshPrice(x,WSH.wi,WSH.size);
+ if(+((x.info||{}).reviews)>0&&!WSH.rv[x.id])wshRvPull(x.id);
  var I=x.info||{},nav=wshNav(I.siteLoc,I.siteAddr?I.siteAddr+(x.town&&I.siteAddr.indexOf(x.town)<0?', '+x.town:''):'');
  return '<div class="wsh-buy">'+(I.siteLoc&&I.siteLoc.lat!=null?'<div class="mcmap sm" data-wshmap="'+(+I.siteLoc.lat)+','+(+I.siteLoc.lng)+'" aria-label="Map showing where '+E(x.name)+' is"></div>':'')
   +(nav?'<p style="margin:4px 0 10px"><a class="pg-link" href="'+E(nav)+'" target="_blank" rel="noopener">Directions to '+E(x.name)+'</a></p>':'')+'<label class="f" for="wsh-size">Your vehicle</label><select id="wsh-size">'+sizes.map(function(k){return '<option value="'+k+'"'+(k===WSH.size?' selected':'')+'>'+WSZ[k]+'</option>'}).join('')+'</select>'
@@ -11878,13 +11904,19 @@ function wshBuyHtml(x){var W=(x.rates&&x.rates.w)||[],sizes=WSZ.map(function(z,k
   +'<div class="tc"><input type="checkbox" id="wsh-tc"><label for="wsh-tc">I understand my wash is with '+E(x.name)+'. They are responsible for the wash and any damage they cause. <a href="#terms" data-tsec="tc-carwash">Read the terms</a></label></div>'
   +'<p class="err" id="wsh-berr" role="alert">'+E(WSH.berr||'')+'</p>'
   +'<button type="button" class="pg-btn" data-wshpay="'+E(x.id)+'"'+(p?'':' disabled')+'>Pay &pound;'+p.toFixed(2)+' and get my wash pass</button>'
-  +'<p class="note" style="margin:8px 0 0">No booking fee. The pass works once, at this car wash, until the end of tomorrow. Not used? You get your money back automatically.</p></div>'}
+  +'<p class="note" style="margin:8px 0 0">No booking fee. The pass works once, at this car wash, until the end of tomorrow. Not used? You get your money back automatically.</p>'+wshRvHtml(x.id)+'</div>'}
+/* the latest reviews of one car wash (partner_reviews: written by drivers after a wash, unfair ones hidden by our team) */
+function wshRvPull(id){WSH.rv[id]=[];ready.then(function(){return sb.from('partner_reviews').select('author_name,rating,body,created_at').eq('partner_id',id).eq('hidden',false).order('created_at',{ascending:false}).limit(5)})
+ .then(function(r){WSH.rv[id]=r.error?[]:(r.data||[]);if(WSH.open===id)wshDraw()},function(){})}
+function wshRvHtml(id){var R=WSH.rv[id]||[];if(!R.length)return '';
+ return '<div class="wsh-rvs"><h3>What drivers say</h3>'+R.map(function(r){return '<div class="wsh-rv">'+wshStars(r.rating)+' <b>'+E(r.author_name||'Driver')+'</b> <small>'+E(new Date(r.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))+'</small>'+(r.body?'<p>'+E(r.body)+'</p>':'')+'</div>'}).join('')+'</div>'}
 function wshListHtml(){if(WSH.busy)return '<div class="card"><p class="note" style="margin:0">Finding car washes near '+E(WSH.pc.toUpperCase())+'&hellip;</p></div>';
  if(WSH.near===null)return '';
  if(!WSH.near.length)return '<div class="card"><h2>No car washes near '+E(WSH.pc.toUpperCase())+' yet</h2><p>We are signing up checked hand car washes now. Try a nearby postcode, or come back soon.</p><p class="note">Own a hand car wash? <a href="#car-washes">Join the network</a>.</p></div>';
  return WSH.near.map(function(x){var I=x.info||{},on=WSH.open===x.id,maps=wshNav(I.siteLoc,I.siteAddr?I.siteAddr+(x.town&&I.siteAddr.indexOf(x.town)<0?', '+x.town:''):'');
   return '<div class="card wsh-site'+(on?' on':'')+'"><div class="wsh-top">'+wshLogo(I.logo,x.name)+'<div class="wsh-nm"><h2>'+E(x.name)+'</h2><small>'+E(I.siteAddr||x.town||'')+' &middot; '+x.mi.toFixed(1)+' miles</small>'
-   +(I.hours?'<small>Open '+E(wshHours(I.hours))+'</small>':'')+(I.rcws?'<span class="wsh-badge">Responsible Car Wash Scheme member</span>':'')+(I.founding?'<span class="wsh-badge f">Founding partner</span>':'')+'</div>'
+   +(function(){var o=wshOpenNow(I.hours);return o?'<span class="wsh-open '+(o.open?'y':'n')+'">'+E(o.text)+'</span>'+(o.open&&WBUSY[I.busy]?'<span class="wsh-busy '+WBUSY[I.busy][1]+'">'+WBUSY[I.busy][0]+'</span>':''):''})()+wshRating(I)
+   +(I.hours?'<small>Hours: '+E(wshHours(I.hours))+'</small>':'')+(I.rcws?'<span class="wsh-badge">Responsible Car Wash Scheme member</span>':'')+(I.founding?'<span class="wsh-badge f">Founding partner</span>':'')+'</div>'
    +'<div class="wsh-from"><small>from</small><b>&pound;'+wshFrom(x).toFixed(2)+'</b></div></div>'
    +(on?wshBuyHtml(x):'<div class="wsh-acts"><button type="button" class="pg-btn" data-wshopen="'+E(x.id)+'">Choose this car wash</button>'+(maps?'<a class="pg-link" href="'+E(maps)+'" target="_blank" rel="noopener">Directions</a>':'')+'</div>')+'</div>'}).join('')}
 /* one pass, as the driver shows it at the car wash */
@@ -11895,14 +11927,20 @@ function wpassHtml(p){var live=p.status==='confirmed',maps=wshNav(p.siteLoc,p.si
   +'<div class="wpass-acts">'+(maps?'<a class="btn sm ghost" href="'+E(maps)+'" target="_blank" rel="noopener">Directions</a>':'')+'<button type="button" class="btn sm ghost" data-wpcan="'+E(p.id)+'">Cancel and refund</button></div>';
  else{h+='<p class="wpass-w"><span class="wp-plate">'+E(wshPlate(p.reg))+'</span> <b>'+E(p.wash)+'</b> &middot; '+E(p.size)+' &middot; &pound;'+(+p.price).toFixed(2)+'</p>';
   if(p.status==='done')h+='<p class="wpass-v">&#10003; Marked as washed '+E(new Date(p.done_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))+' at '+wshTime(p.done_at)+'.'+(p.ok===true?' You said you got your wash. Thank you.':p.ok===false?' You told us you did not get your wash. We are looking into it and will be in touch.':'')+'</p>'
-   +(ask?'<div class="wpass-ask"><b>Did you get your wash?</b><div><button type="button" class="btn sm" data-wpok="'+E(p.id)+':1">Yes</button><button type="button" class="btn sm ghost" data-wpok="'+E(p.id)+':0">No</button></div></div>':'');
+   +(ask?'<div class="wpass-ask"><b>Did you get your wash?</b><div><button type="button" class="btn sm" data-wpok="'+E(p.id)+':1">Yes</button><button type="button" class="btn sm ghost" data-wpok="'+E(p.id)+':0">No</button></div></div>':'')
+   +(p.stars?'<p class="wpass-v">You rated this wash '+wshStars(p.stars)+'. Thank you.</p>':wpRateable(p)&&!ask?wpRateHtml(p):'');
   else h+='<p class="wpass-v">'+E(p.cancel_reason||'Cancelled')+(+p.refund_amount>0?'. Refund &pound;'+(+p.refund_amount).toFixed(2)+(p.refund_status==='refunded'?' sent to your card.':' on its way to your card.'):'.')+'</p>'}
  return h+'</div>'}
+function wpRateable(p){return p.status==='done'&&p.ok!==false&&!p.stars&&p.done_at&&Date.now()-Date.parse(p.done_at)<14*864e5}
+function wpRateHtml(p){var S=WSH.mine[p.id]||{},n=S.stars||0,st='';for(var i=1;i<=5;i++)st+='<button type="button" class="wpr-s'+(i<=n?' on':'')+'" data-wprs="'+E(p.id)+':'+i+'" aria-label="'+i+' star'+(i>1?'s':'')+'" aria-pressed="'+(i===n)+'">&#9733;</button>';
+ return '<div class="wpass-rate"><b>How was your wash at '+E(p.partner)+'?</b><div class="wpr-stars" role="group" aria-label="Your rating">'+st+'</div>'
+  +(n?'<textarea data-wprt="'+E(p.id)+'" maxlength="600" rows="2" placeholder="Tell other drivers about it (optional)">'+E(S.text||'')+'</textarea><button type="button" class="btn sm" data-wprgo="'+E(p.id)+'">Post my review</button><p class="note" style="margin:4px 0 0">Shown on the car wash&rsquo;s listing with your first name.</p>':'')+'</div>'}
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-wprt')){var k=t.getAttribute('data-wprt');(WSH.mine[k]=WSH.mine[k]||{}).text=t.value}});
 function wpassFill(root){if(!root)return;var L=[].slice.call(root.querySelectorAll('[data-wqr]')).filter(function(e){return !e.firstChild});if(!L.length)return;
  qrLib().then(function(q){L.forEach(function(e){try{e.innerHTML=qrSvg(q,e.getAttribute('data-wqr'))}catch(x){}})},function(){})}
 function wpassPull(){if(!realUser()||!window.GGuser||window.GGuser.role!=='customer')return;WSH.pAt=Date.now();
  ready.then(function(){return sb.rpc('my_wash_passes_customer')}).then(function(r){if(r.error)return;WSH.passes=r.data||[];wshDraw();wpcDraw(true)})}
-function wshMineHtml(){var L=(WSH.passes||[]).filter(function(p){return p.status==='confirmed'||(p.status==='done'&&p.ok==null&&Date.now()-Date.parse(p.done_at)<48*36e5)});
+function wshMineHtml(){var L=(WSH.passes||[]).filter(function(p){return p.status==='confirmed'||(p.status==='done'&&p.ok==null&&Date.now()-Date.parse(p.done_at)<48*36e5)||wpRateable(p)||!!WSH.mine[p.id]});
  if(!L.length)return '';return '<div class="card" id="wsh-mine"><h2>Your wash passes</h2>'+L.map(wpassHtml).join('')+'<p class="note">All your passes are also in <a href="#account">My account</a>, and we email each one to you.</p></div>'}
 function wshDraw(){var b=$('wsh-body');if(!b||location.hash!=='#wash')return;var ae=document.activeElement,keep=ae&&ae.id&&b.contains(ae)?ae.id:null,pos=keep&&ae.selectionStart!=null?ae.selectionStart:null;
  if(window.GGuser&&window.GGuser.role==='customer'&&realUser()&&(WSH.passes===null||Date.now()-WSH.pAt>60000)&&Date.now()-WSH.pAt>8000)wpassPull();
@@ -11930,6 +11968,10 @@ function wshBuy(x){var reg=String(WSH.reg||'').toUpperCase().replace(/[^A-Z0-9]/
    if(r.error){var m=r.error.message||'';wshErr((window.MCpayErr&&window.MCpayErr(m))||(/not_open/.test(m)?'Wash passes go on sale the day we open to the public. You have not been charged.':/not_offered|bad_wash|partner_unavailable/.test(m)?'That car wash has changed its prices or is not taking passes right now. Choose again.':/too_many/.test(m)?'You already have 6 unused wash passes. Use or cancel one first.':/bad_reg/.test(m)?'Check the number plate and try again.':'Your wash pass was not made. If you were charged, the payment is safe: contact us and we will sort it out.'));return}
    WSH.open=null;WSH.fresh=x.name;WSH.passes=null;WSH.pAt=0;wpassPull();try{window.scrollTo({top:0,behavior:'smooth'})}catch(z){}},function(){wshErr('Your wash pass was not made. Check your connection. If you were charged, the payment is safe: contact us.')})}})}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');if(!t)return;var a=t.dataset;
+ if(a.wprs){var q2=a.wprs.split(':');(WSH.mine[q2[0]]=WSH.mine[q2[0]]||{}).stars=+q2[1];wshDraw();wpcDraw(true);var f2=document.querySelector('[data-wprs="'+a.wprs+'"]');if(f2)f2.focus();return}
+ if(a.wprgo){var R2=WSH.mine[a.wprgo]||{},p2=(WSH.passes||[]).filter(function(y){return y.id===a.wprgo})[0];if(!R2.stars){toast('Tap a star to give your rating.',true);return}t.disabled=true;var u2=window.GGuser||{};
+  ready.then(function(){return sb.from('partner_reviews').insert({booking_id:a.wprgo,rating:R2.stars,body:String(R2.text||'').trim().slice(0,600)||null,recommend:R2.stars>=4,author_name:String(u2.name||'Driver').trim().split(/\s+/)[0].slice(0,40)})}).then(function(r){
+   if(r.error&&r.error.code!=='23505'){t.disabled=false;toast('Your review was not sent. Try again.',true);return}if(p2)p2.stars=R2.stars;delete WSH.mine[a.wprgo];WSH.dir=null;if(p2)delete WSH.rv[p2.partner_id];toast('Thank you. Your review is now on the car wash’s listing.');wshDraw();wpcDraw(true)},function(){t.disabled=false;toast('Your review was not sent. Check your connection.',true)});return}
  if(a.wshopen){WSH.open=a.wshopen;WSH.berr='';wshDraw();var c=document.querySelector('.wsh-site.on');if(c)try{c.scrollIntoView({behavior:'smooth',block:'start'})}catch(z){}return}
  if(a.wshpay){var x=(WSH.near||[]).filter(function(y){return y.id===a.wshpay})[0];if(x)wshBuy(x);return}
  if(a.wpcan){var p=(WSH.passes||[]).filter(function(y){return y.id===a.wpcan})[0];if(!p||!confirm('Cancel this wash pass for '+wshPlate(p.reg)+'? You get a full refund of £'+(+p.price).toFixed(2)+' to your card.'))return;t.disabled=true;

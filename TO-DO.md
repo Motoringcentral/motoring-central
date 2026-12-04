@@ -549,7 +549,7 @@ CAPTIONS ARE OFF for now (the .vtt files are still in video/). Before putting th
 STILL NO VIDEO for mechanics, garages, auto electricians, valeters, body shops and tyre fitters: OWNER TO DECIDE (one
 video for all of them, or one each). Tools are in tools/video (voice model and fonts need downloading again).
 
-## HAND CAR WASHES (owner, 3 Dec 2026; GoWash-style). Stage 1 DONE, stages 2 and 3 TO BUILD before launch
+## HAND CAR WASHES (owner, 3 Dec 2026; GoWash-style). Stages 1, 2 and 3 DONE; open now / how busy and reviews DONE 4 Dec
 - Owner's decisions: hand car washes only (not automatic or jet wash, for now); drivers pay in the app and drive in (no
   time slots); car washes pay 10% + VAT like everyone; NO booking fee for drivers on washes; fleets pay at car washes from
   their business account from day one; recruit car washes now, driver and fleet paying opens at launch.
@@ -591,6 +591,14 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   (address was already required). Dashboard Set-up > "Address and map pin" lets a car wash change its address and pin
   (set_work_area takes siteAddr/siteLoc; tyre fitters with a garage get it too). Drivers see a small map of the chosen
   car wash and Directions (to the pin, or to the address if an older sign-up has no pin), on the pass too.
+- Open now / how busy and reviews (owner, 4 Dec 2026; 20261204g_wash_busy_reviews.sql APPLIED):
+  Kiosk: "How busy are you?" Quiet / Busy / Very busy (set_wash_busy, details.busy {level, at}); drivers see it for 3
+  hours, and only while the car wash is open. Driver list: "Open now, closes 6pm" or "Closed now, opens ..." from the
+  opening hours (UK time), the busy badge, and stars with the review count (partner_directory info.busy/stars/reviews).
+  Reviews: the existing partner_reviews (one per pass, only for a pass marked done, by the driver who bought it; staff
+  hide unfair ones in Admin as for other partners). After a wash the pass asks "How was your wash?" (1 to 5 stars and
+  an optional comment, for 14 days; not after a "No" answer). The chosen car wash shows its latest 5 reviews.
+  Other ideas not built: wash bundles and memberships; quiet-time discounts.
 
 ## FRESH START 3 Dec 2026 (owner's decision): every sign-up from now on is a real business
 - Deleted with the owner's final yes: every test login (the vimen+ partners and Test Customer, the unfinished
