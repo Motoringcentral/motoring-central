@@ -159,6 +159,17 @@ This file has three parts:
   self-billing; confirm on the page; a Stripe Transfer goes from our balance to the partner's Stripe account, the
   line is marked paid with the transfer id and the partner is emailed. A Stripe-paid line cannot be un-paid. A
   partner who is not set up is still paid by bank transfer and "Mark paid".
+  PAYOUT CHOICE (4 Dec 2026, owner: "their choice, Stripe automatically or bank transfer"): every partner except
+  dealers chooses under Money > "Getting paid": "Set up Stripe payouts" or "Bank transfer instead" (account name,
+  sort code, account number). The details are kept in private.partner_bank, which nobody can read directly; the
+  partner sees only the last 4 digits. A partner who chose bank transfer is never paid through Stripe (the Monday
+  run and "Pay with Stripe" leave them out) and can switch back any time. Owner: Admin > Money > Weekly payouts >
+  "Show bank details" (asks for the password again), pay from the bank with the reference shown, then "Mark paid".
+  Every change is emailed to the partner and to the owners (a changed account says "REPLACES the account ending").
+  At most 5 changes a day. Migration 20261204l_payout_choice.sql APPLIED 4 Dec 2026 (do not re-apply). Tested in
+  the database with a temporary car wash (rolled back): bad sort code refused, details saved, partner cannot read
+  the table, Stripe payouts off, both emails queued, owner refused until the password re-check then sees the
+  details, switch back to Stripe works. Page tested with stand-ins (all card states, no errors).
   30 Nov, tried for real in the sandbox. Stripe makes new platforms use its newer accounts system (Accounts v2), so
   "partner-payouts" was rewritten for it (v4 deployed): account made with POST /v2/core/accounts (Express page, we
   pay fees and carry losses, "recipient" with stripe_transfers), links with POST /v2/core/account_links; status is

@@ -24,7 +24,7 @@ const p1=`<section class="page c2">${css}<div class="cover">
  <p class="kick">A proposal for hand car washes</p>
  <h1>More cars through your bays.<br><em>Paid before they arrive.</em></h1>
  <p class="lead">Drivers and business fleets near you choose your car wash, pick a wash and pay in the app at your own prices. They drive in, show a code, and you wash the car. The money comes to you every week.</p></div>
- <div class="stats"><div class="stat"><b>Your prices</b><span>for every wash and every size of vehicle. Drivers pay exactly that, with no booking fee added</span></div><div class="stat"><b>Paid up front</b><span>every wash is paid before the car arrives. No card machine and no cash to count for it</span></div><div class="stat"><b>Paid weekly</b><span>straight to your bank, with a statement of every wash</span></div></div>
+ <div class="stats"><div class="stat"><b>Your prices</b><span>for every wash and every size of vehicle. Drivers pay exactly that, with no booking fee added</span></div><div class="stat"><b>Paid up front</b><span>every wash is paid before the car arrives. No card machine and no cash to count for it</span></div><div class="stat"><b>Paid weekly</b><span>to your bank, automatically through Stripe or by bank transfer: your choice</span></div></div>
  <div style="display:grid;grid-template-columns:1fr 54mm;gap:7mm;align-items:start">
  <div><p class="kick">Who we are</p><h2>One place for everything a car needs</h2>
  <p>The Motoring Central is a new UK website where drivers and businesses find and book checked local motor trades in one place: MOT stations, mechanics, tyre fitters, valeters, bodywork, recovery, electric car charging, and now hand car washes.</p>
@@ -107,7 +107,7 @@ const p5=`<section class="page t3">${K.head(tag)}
  ${row('Paid up front','Every pass is paid before the car arrives')}
  ${row('Your prices','You set them. Drivers pay no booking fee on top')}
  ${row('A simple screen','Type the code or the plate, wash, tap Done')}
- ${row('Weekly payouts','Straight to your bank, with a statement')}
+ ${row('Weekly payouts','To your bank, with a statement. Stripe or bank transfer: you choose')}
  ${row('Your logo and reviews','Drivers see who you are and what others thought')}
  ${row('No tie-in','No contract, no monthly fee. Leave when you like')}</table></div>
  <div><p class="kick">Joining takes about 5 minutes</p>
@@ -115,7 +115,7 @@ const p5=`<section class="page t3">${K.head(tag)}
  ${step('Add your logo,','if you have one. You can do it later.')}
  ${step('Upload your documents:','trade insurance, public liability insurance and a photo ID.')}
  ${step('We check them,','usually within 2 working days, and email you when you are approved.')}
- ${step('Set up payouts to your bank','when bookings open. Then cars start to arrive.')}</div>
+ ${step('Choose how you are paid','automatically through Stripe or by bank transfer. Then cars start to arrive.')}</div>
  <p class="kick" style="margin-top:5mm">What you need</p><ul class="tick"><li>Your car wash name, address and opening hours</li><li>Your prices for each wash and vehicle size</li><li>Your trade insurance and public liability insurance</li><li>A photo ID: passport, UK driving licence or national ID card</li><li>Your logo, if you have one</li></ul></div></div>
  <div class="two" style="margin-top:3mm"><div class="qa"><p class="kick">Common questions</p>
  <b>Do I need new equipment?</b><p>No. A phone or tablet at the kiosk is enough.</p>
