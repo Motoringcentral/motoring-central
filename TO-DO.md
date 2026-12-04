@@ -25,8 +25,15 @@ This file has three parts:
 - Repairs pricing and the repair subscription: the owner is thinking it over. Nothing is to be built until he says.
 - Auction section: trade-only or public, auction length, buyer fee. Not for at least a year (the site needs traffic first); nothing built.
 - Old demo copy on GitHub: ask GitHub Support to remove it, or leave it until the repository is made private.
+- Claude features (4 Dec 2026, TMC-UPD-20261204-A): confirm the daily limits (search 5 a day for visitors, 20 for
+  signed-in customers, 8 messages each; 3 description drafts per advert), the wording for repair faults ("Mechanics
+  and garages are coming soon" with "Tell me when this is available"), and the monthly spend limit in the Claude
+  Console (start low). Limits can be changed in Admin > Automated assistant > Limits.
 
 ## B. For the owner to do
+- Claude features: create a Claude Console account, add a small credit, set a low monthly spend limit, create an
+  API key and save it in Supabase > Edge Functions > Secrets as ANTHROPIC_API_KEY (never in chat). Then tell Claude,
+  who switches each feature on in Admin and tests it. See CLAUDE FEATURES below.
 - Update the phone number (020 4542 3325) on Facebook and Google Business Profile.
 - bOnline: set opening hours, an out-of-hours message, and how calls are answered (the automated assistant). Then
   tell Claude what it does on a call, so the privacy wording can be written (job 4, on hold until then).
@@ -62,6 +69,10 @@ This file has three parts:
   fee, VAT on business top ups, the dealer invoice VAT wording.
 
 ## D. For Claude to build or do (no one else needed)
+- Insurance expiry reminders (not built): partners.ins_trade_expires and ins_pl_expires are now filled by the
+  document reader. Later: email the partner (and Admin) 30 and 7 days before either date, and flag expired ones.
+- Keep app_settings "services" (live / soon lists used by the search assistant) in step with MCLAUNCH.LIVE in
+  index.html whenever a service opens. When mechanics and garages open, email repair_waitlist.
 - Jobs board: BUILT 30 Nov (see section E, items d and j). SHOWN ON THE LIVE SITE from 30 Nov (owner: "show it now"):
   the menu links, the partner quick actions and the page guard no longer hide it; an empty board says so. Still to try for real on the preview: a partner posting and paying, and an application email arriving.
 - Fresh business plan PDF once the blanks are filled (job 6).
@@ -537,6 +548,30 @@ This file has three parts:
 - FCA: car finance stays switched off until full permission is granted.
 
 # PART 2: THE CURRENT HANDOVER
+
+## CLAUDE FEATURES (4 Dec 2026, REF TMC-UPD-20261204-A). Built and published, switched OFF until the key is added
+Three features use the Claude API. Each has an on/off switch in Admin > Automated assistant (owners only). If a
+switch is off, the key is missing or Claude fails, the site works exactly as before; nothing blocks a booking,
+advert or application. Customer and document text is treated as information only; nothing can change data,
+prices, bookings or approvals.
+- Shared: supabase/functions/_shared/ai.ts (key, model names, error handling, usage logging). Models: search and
+  reader claude-sonnet-5-5, writer claude-haiku-5-5 (override without a deploy in app_settings ai.models).
+  Migrations 20261204h_ai_assistant and 20261204i_advert_ai_drafts ALREADY APPLIED. ai_usage keeps counts and
+  tokens only, never what was typed. Privacy policy names Anthropic and what is sent.
+- 1. Insurance document reader (ai-read-insurance): reads trade insurance (slot 1) and public liability (slot 2)
+  straight after upload, never photo ID. Summary on the application in Admin: Looks fine / Check this with reasons,
+  type, name match, insurer, policy number, dates, cover. "Read again" for staff. Never approves. Saves expiry
+  dates on the partner record.
+- 2. Description writer (ai-advert-description): "Write it for me" on dealer and private adverts (private sellers
+  after paying and the registration look-up). 3 drafts per advert, "Try again", Undo. Only facts given; write-off
+  always stated; no finance, warranty or "bargain" words; VAT only as chosen. Falls back to the simple writer.
+- 3. Smart search (ai-search): "Ask our assistant about ..." in the search box (or Enter with 3+ words). Up to 3
+  questions, a short plain cause, one button built by the site. Dangerous faults: stop driving, RAC recovery.
+  Repairs: coming soon + "Tell me when this is available" (repair_waitlist). Car/van searches become filters.
+- Tested 4 Dec in a browser with stand-in answers (all paths, switch off, failures): no errors. Live tests from the
+  brief still to do once the key is added: good / expired / wrong-name / not-insurance documents; dealer, private
+  and written-off descriptions; MOT, brakes, dangerous fault, locked out, car and van searches, selling, off-topic
+  and "ignore your rules" questions; each with the switch off and the key removed.
 
 ## FIXED 1 Dec 2026: videos did not play on the owner's iPhone (iOS 18.7)
 Cause: the players were built with <source> and <track> (captions) inside the <video>. Built the plain way (the file in

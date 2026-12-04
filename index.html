@@ -3030,11 +3030,12 @@ html.mc-demo-on #mc-mine{display:none!important}
 <details><summary>4. Who we share it with</summary><div class="tb">
 <p><b>The partner you book.</b> We give the garage, MOT test station, mechanic, auto electrician, locksmith, body shop, wheel specialist, tyre fitter, valeter, recovery or EV charging company or driving instructor you choose your name, contact details, vehicle details, job details and the address for the work.</p>
 <p><b>The dealer you contact.</b> When you send an enquiry about a car or van, we pass your name, contact details and message to that dealer.</p>
-<p><b>Suppliers who help us run the service</b>, under contract and only for that purpose: Stripe (card payments), Vehicle Data Global (vehicle details), Vercel (website hosting), Supabase (our database and file storage, held in London), Resend (the emails we send you), Google Workspace (our mailboxes) and bOnline (our phone line).</p><p>To count visits we use Vercel Web Analytics, from our hosting supplier Vercel. It records which pages are viewed, the type of device and browser, the country, and the website or link you came from. It uses no cookies, saves nothing on your device and does not identify you. Our own counting is described in our <a href="#cookies">cookie notice</a>. We do not send text messages at the moment.</p>
+<p><b>Suppliers who help us run the service</b>, under contract and only for that purpose: Stripe (card payments), Vehicle Data Global (vehicle details), Vercel (website hosting), Supabase (our database and file storage, held in London), Resend (the emails we send you), Google Workspace (our mailboxes), bOnline (our phone line) and Anthropic (the automated assistant described below).</p><p>To count visits we use Vercel Web Analytics, from our hosting supplier Vercel. It records which pages are viewed, the type of device and browser, the country, and the website or link you came from. It uses no cookies, saves nothing on your device and does not identify you. Our own counting is described in our <a href="#cookies">cookie notice</a>. We do not send text messages at the moment.</p>
 <p><b>Reviews.</b> A review you write about a partner, dealer or instructor is shown on the site with your first name.</p><p><b>Maps and postcodes.</b> When you ask for recovery or mobile EV charging, we look up the postcode or location you give with postcodes.io and show it on a map from OpenStreetMap. We also use postcodes.io to turn the postcode you type into a place, so we can show you the MOT stations, valeters, hand car washes, repairers, auto electricians and driving instructors who cover you. Those services see the postcode or the area of the map being shown, and your device's internet address, but not your name or booking. Your location is only read from your device if you tap Use my location and allow it.</p>
 <p><b>The RAC and Awin.</b> If you follow a link on our breakdown cover page, you go to the RAC&rsquo;s website through Awin, the affiliate network the RAC uses, so the RAC can see that you came from us and pay us a commission if you buy. We do not send them your name, email or any account details. You buy direct from the RAC, and the RAC&rsquo;s and Awin&rsquo;s own privacy policies apply to what they collect.</p>
 <p><b>Where your account is kept.</b> Your account details, bookings and messages are stored in a secure database run for us by Supabase, on servers in London. Your password is stored in a scrambled form that we cannot read. Partners' and dealers' insurance certificates and photo ID are kept in private storage there, and can only be opened by that partner and by our staff who check applications.</p>
 <p><b>Postcode look-up.</b> When you type a postcode to see how far away a car or van is, or to find partners near you, that postcode is sent to Postcodes.io, a look-up service run by Ideal Postcodes, to find where it is. Nothing else about you is sent with it.</p>
+<p><b>Automated assistant (Anthropic).</b> Some features use Claude, an automated assistant from Anthropic: the assistant in our search box, the advert description writer, and the checks our team runs on partners&rsquo; insurance certificates. What is sent: the words you type or say in the search box (and the make, model, year, fuel and MOT date of the first vehicle saved in My garage, if you are logged in); the vehicle details and the answers a seller gives for an advert description; and the trade insurance and public liability certificates partners upload (never their photo ID). Anthropic processes this only to give us the answer, under contract, and does not use it to train its models. We keep a count of how many times each feature is used, but not the words. The search assistant gives guidance, not a diagnosis, and none of these features can make a booking, change a price or approve anyone: people at Motoring Central make those decisions.</p>
 <p><b>Voice search.</b> If you tap the microphone in the search box, your own browser (for example Google Chrome or Apple Safari) turns your speech into text using its speech service. We do not record or keep the sound of your voice.</p>
 <p><b>Authorities and advisers</b>, where the law requires it or to protect our legal rights.</p>
 <p>Partners and dealers are independent businesses. They are responsible for how they use your information once they have it, and must use it only to carry out your booking or reply to your enquiry.</p></div></details>
@@ -4937,7 +4938,7 @@ function rateText(u){var r=u.rates||{};if(u.role==='mechanic')return m(r.hour)+'
 function sz(n){return n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB'}
 var CK=['Documents are clear and look genuine','Insured name matches the applicant','Both certificates are in date','Cover level meets our minimum','Photo ID matches the applicant and is in date'];
 function logit(t){adm.log.unshift({t:Date.now(),by:window.GGuser.name,x:t})}
-function docRows(u){var s='';if(u.sbid&&!(u.docs||[]).length)return '<p class="err" style="margin:0">No documents uploaded yet. Do not approve until the insurance certificates and photo ID are here. The applicant is asked for them when they log in.</p>';(u.docs||[]).forEach(function(d,i){s+='<div class="job"><div><b>'+esc(d.name)+(d.idtype?' ('+esc(d.idtype)+')':'')+'</b><small>'+esc(d.file)+(d.size?' ('+sz(d.size)+')':' (sample)')+'</small><small>Expires '+fmtD(d.exp)+'</small></div><div class="jp">'+flag(d.exp)+'</div><div class="jb"><button class="btn sm ghost" type="button" data-view="'+esc(u.email)+':'+i+'">View document</button></div></div>'});return s}
+function docRows(u){var s='';if(u.sbid&&!(u.docs||[]).length)return '<p class="err" style="margin:0">No documents uploaded yet. Do not approve until the insurance certificates and photo ID are here. The applicant is asked for them when they log in.</p>';(u.docs||[]).forEach(function(d,i){s+='<div class="job"><div><b>'+esc(d.name)+(d.idtype?' ('+esc(d.idtype)+')':'')+'</b><small>'+esc(d.file)+(d.size?' ('+sz(d.size)+')':' (sample)')+'</small><small>Expires '+fmtD(d.exp)+'</small></div><div class="jp">'+flag(d.exp)+'</div><div class="jb"><button class="btn sm ghost" type="button" data-view="'+esc(u.email)+':'+i+'">View document</button></div></div>'+(d.path&&(d.slot===1||d.slot===2)?'<div data-aick="'+esc(d.path)+'" data-aiu="'+esc(u.sbid||'')+'" data-ais="'+d.slot+'">'+(window.MCai?window.MCai.ckHtml(d.path,u.sbid,d.slot):'')+'</div>':'')});return s}
 /* MOT test centres are paid the official maximum less a flat £5 booking fee (incl. VAT) for every class */
 function motAgreedBox(u){if(u.role!=='mechanic'||u.sub!=='garage'||!(u.motOnly||+u.motBays>0||(u.rates&&(u.rates.motc||u.rates.mot))))return '';
 setTimeout(function(){if(window.MCvtsFill)window.MCvtsFill()},0);
@@ -8600,6 +8601,7 @@ function doProblem(x,q){home(function(){var t=tile(x[2]);if(!t)return;var o=x[3]
  if(o.sid)setTimeout(function(){var b=document.querySelector('#svc [data-sid="'+o.sid+'"]');if(b){b.click();var u=$('unlock');(u.hidden?b:u).scrollIntoView({behavior:'smooth',block:'center'})}},380)})}
 function openFaq(d){location.hash='faq';setTimeout(function(){var q=$('faq-q');if(q&&q.value){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}))}d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});var s=d.querySelector('summary');if(s)s.focus({preventScroll:true})},160)}
 function openVac(j){location.hash='jobs';setTimeout(function(){var q=$('jb-q');if(!q)return;['jb-loc','jb-cat','jb-hrs'].forEach(function(i){if($(i))$(i).value=''});q.value=j.t;q.dispatchEvent(new Event('input',{bubbles:true}));var c=$('jb-count');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},160)}
+window.MCsearchApi={home:home,tile:tile};
 function useReg(reg,S){home(function(){var r=$('reg');if(r)r.value=reg;var I=$('qneed');if(I){I.value='';S.home.note='Registration '+reg+' noted. Now tell us what it needs: type it, or pick one below.';S.home.draw(true);I.scrollIntoView({behavior:'smooth',block:'center'});I.focus({preventScroll:true})}})}
 
 /* ---------- drawing results ---------- */
@@ -8610,13 +8612,14 @@ function make(host,opts){
  box.innerHTML='<div class="qbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="'+id+'" placeholder="Type what you need…" aria-label="Search: type what you need" autocomplete="off" enterkeyhint="search"><button type="button" class="qx" aria-label="Clear" hidden>&times;</button></div>'+
   '<div class="qchips">'+(window.MCLAUNCH&&window.MCLAUNCH.LIVE?'<button type="button" data-qc="mot">MOT</button><button type="button" data-qc="valet">Valet</button><button type="button" data-qc="broken down">Broken down</button><button type="button" data-qc="ev charging">EV out of charge</button><button type="button" data-qc="move my car">Move a car</button><button type="button" data-qc="driving lessons">Driving lessons</button>':'<button type="button" data-qc="service">Car service</button><button type="button" data-qc="mot">MOT</button><button type="button" data-qc="warning light">Warning light</button><button type="button" data-qc="wont start">Won’t start</button><button type="button" data-qc="tyre">Tyres</button><button type="button" data-qc="broken down">Broken down</button><button type="button" data-qc="locked out">Locked out</button>')+(opts.more?'<button type="button" data-qc="buy a car">Buy a car</button><button type="button" data-qc="my booking">My booking</button>':'')+'</div><div class="qres" aria-live="polite"></div>'+(opts.after||'');
  if(opts.before)host.insertBefore(box,opts.before);else host.appendChild(box);
- var I=box.querySelector('input'),R=box.querySelector('.qres'),X=box.querySelector('.qx'),ITEMS=[],me={I:I,R:R,note:''};
+ var I=box.querySelector('input'),R=box.querySelector('.qres'),X=box.querySelector('.qx'),ITEMS=[],me={I:I,R:R,note:'',picked:opts.picked};box._mc=me;
  function row(i,title,sub,tag,cls,extra){ITEMS[i]=extra;return '<button type="button" class="qrow'+(cls==='decide'?' decide':'')+'" data-qi="'+i+'"><span><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><em class="'+(cls||'')+'">'+esc(tag)+'</em></button>'}
  /* launch line-up: services that are not open yet are left out of the results, with one "coming soon" note */
  function LA(){var L=window.MCLAUNCH;return L&&L.LIVE&&L.on?L:null}
  function lon(m){var L=LA();return !L||L.on(m)}
  var SOON=window.MC_SIGNUP?'<p class="qnote plain">Online booking opens soon. We are signing up checked local motor businesses now. <a href="#network">Are you a motor business? Join the network</a>.</p>':'<p class="qnote plain">Mechanics and garage repairs and servicing are coming soon. Right now you can book an MOT, tyres, a full valet, recovery, EV charging, bodywork and alloy wheels, or an auto electrician or locksmith, or buy a car or van.</p>';
  function draw(force){var raw=I.value.trim(),q=words(raw),h='',i=0,cut=0;ITEMS=[];X.hidden=!raw;
+  if(window.MCai&&window.MCai.search.active(me,raw)){window.MCai.search.draw(me);return}
   var reg=regOf(raw);
   if(!q.length&&!reg){if(force!==true&&document.activeElement!==I&&!raw){R.innerHTML='';return}
    if(me.note)h+='<p class="qnote">'+esc(me.note)+'</p>';
@@ -8626,6 +8629,7 @@ function make(host,opts){
    h+=row(i++,'Or let a garage or mechanic decide','Describe it in your own words. They check your car and tell you what it needs and the price.','Ask','',{t:'d'})}
    h+='<p class="qtip">You can also type or say a car to buy (“Ford Fiesta”, “automatic under £10,000”), a question (“can I cancel?”) or “my booking”.</p>';
    R.innerHTML=h;return}
+  if(window.MCai&&window.MCai.search.row(q))h+=row(i++,'Ask our assistant about “'+raw.slice(0,60)+'”',window.MCai.note,'Assistant','decide',{t:'ai'});
   if(reg){h+=row(i++,'Is '+reg+' your registration?','Tap here, then tell us what the car needs. We use it to find the right parts and price.','Use','reg',{t:'r',reg:reg})}
   var X2=index(),hits=[],trade=tradey(raw);
   function add(k,pts,m,x){if(pts>0&&m>0)hits.push({k:k,s:pts,m:Math.min(m,q.length),x:x})}
@@ -8664,9 +8668,9 @@ function make(host,opts){
   if(!hits.length&&!reg&&!shop)h+=row(i++,'Ask our team','Not about a repair? Message or call us and we will help.','Contact','',{t:'l',x:['','','#contact']});
   R.innerHTML=h}
  me.draw=draw;
- I.addEventListener('input',function(){me.note='';draw()});I.addEventListener('focus',draw);
+ I.addEventListener('input',function(){me.note='';me.ai=null;draw()});I.addEventListener('focus',draw);
  box.querySelector('.qchips').addEventListener('click',function(e){var c=e.target.closest('[data-qc]');if(!c)return;I.value=c.getAttribute('data-qc');draw();R.scrollIntoView({behavior:'smooth',block:'nearest'})});
- I.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var f=R.querySelector('.qrow');if(f)f.click()}});
+ I.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(window.MCai&&!me.ai&&window.MCai.search.want(I.value)){window.MCai.search.start(me,I.value.trim());return}var f=R.querySelector('.qrow');if(f)f.click()}});
  X.addEventListener('click',function(){I.value='';draw();I.focus()});
  /* microphone: say what you need. Only shown where the browser can listen */
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -8677,13 +8681,14 @@ function make(host,opts){
   function off(){on=false;M.classList.remove('on');M.setAttribute('aria-label','Say what you need');I.placeholder='Type what you need…'}
   M.addEventListener('click',function(){if(on){try{rec.stop()}catch(e){}off();return}
    try{rec=new SR();rec.lang='en-GB';rec.interimResults=true;rec.maxAlternatives=1;heard=false;
-    rec.onresult=function(e){var t='';for(var k=0;k<e.results.length;k++)t+=e.results[k][0].transcript;t=t.trim().replace(/[.?!]+$/,'');if(!t)return;heard=true;I.value=t;me.note='';draw(true)};
+    rec.onresult=function(e){var t='';for(var k=0;k<e.results.length;k++)t+=e.results[k][0].transcript;t=t.trim().replace(/[.?!]+$/,'');if(!t)return;heard=true;I.value=t;me.note='';me.ai=null;draw(true)};
     rec.onerror=function(e){off();var c=e&&e.error;if(c==='aborted')return;
      say(c==='not-allowed'||c==='service-not-allowed'?'The microphone is switched off for this site. Allow it in your browser settings, or type what you need instead.':c==='no-speech'?'We did not hear anything. Tap the microphone and try again, or type instead.':'The microphone did not work this time. Please type what you need instead.')};
     rec.onend=function(){var was=on;off();if(heard)R.scrollIntoView({behavior:'smooth',block:'nearest'});else if(was&&!R.querySelector('.qmsg'))say('We did not hear anything. Tap the microphone and try again, or type instead.')};
     I.value='';me.note='';draw(true);rec.start();on=true;M.classList.add('on');M.setAttribute('aria-label','Listening. Tap to stop');I.placeholder='Listening…';say('Listening… say it in your own words, like “my brakes are squeaking”.')
    }catch(err){off();say('The microphone did not work this time. Please type what you need instead.')}})}
  R.addEventListener('click',function(e){var b=e.target.closest('[data-qi]');if(!b)return;var it=ITEMS[+b.getAttribute('data-qi')],raw=I.value.trim();if(!it)return;
+  if(it.t==='ai'){if(window.MCai)window.MCai.search.start(me,raw);return}
   if(opts.picked)opts.picked();
   if(it.t==='p'){if(window.MCguide&&window.MCguide.has(it.x[0]))window.MCguide.open(it.x[0],raw);else doProblem(it.x,raw)}
   else if(it.t==='g'){if(window.MCguide)window.MCguide.open('menu',raw)}
@@ -9399,7 +9404,7 @@ function putDoc(uid,slot,file,meta){var path=uid+'/'+slot+'-'+Date.now()+ext(fil
  function up(){return sb.storage.from(BUCKET).upload(path,file,{contentType:file.type||'application/octet-stream'}).then(function(r){if(r.error)throw r.error})}
  var row={name:meta.name,id_type:meta.idtype||null,file_name:String(meta.file||file.name||'').slice(0,200),path:path,mime:file.type||'',size:file.size||0,expires:meta.exp||null};
  return up().catch(function(){return up()}).then(function(){row.uploaded_at=new Date().toISOString();return sb.from('partner_documents').update(row).eq('partner_id',uid).eq('slot',slot).select('id')}).then(function(r){
-  if(r.error)throw r.error;if(r.data&&r.data.length)return;delete row.uploaded_at;row.slot=slot;return sb.from('partner_documents').insert(row).then(function(x){if(x.error)throw x.error})}).then(function(){meta.path=path;meta.slot=slot})}
+  if(r.error)throw r.error;if(r.data&&r.data.length)return;delete row.uploaded_at;row.slot=slot;return sb.from('partner_documents').insert(row).then(function(x){if(x.error)throw x.error})}).then(function(){meta.path=path;meta.slot=slot;if((slot===1||slot===2)&&window.MCai)try{window.MCai.readDoc(slot)}catch(e){}})}
 function partnerSignUp(d,pw,files){d.email=tidyMail(d.email);var det=slim(d)||{};try{if(JSON.stringify(det).length>6000)det={}}catch(e){det={}}
  var rates=slim(d.rates)||{};
  return ready.then(function(){return sb.auth.signUp({email:d.email,password:pw,options:{emailRedirectTo:location.origin+'/',data:{kind:'partner',role:d.role,src:window.MCsrc?window.MCsrc():'',sub:d.sub||null,name:d.name||'',phone:d.phone||'',town:d.town||'',website:d.website||null,plan:d.plan!=null&&d.plan!==''?String(d.plan):'payg',rates:rates,details:det}}})}).then(function(r){
@@ -9493,7 +9498,7 @@ window.addEventListener('storage',function(e){if(!e.key||!/^sb-.*-auth-token$/.t
 try{var sw0=sessionStorage.getItem('mc_swap');if(sw0){sessionStorage.removeItem('mc_swap');setTimeout(function(){toast(sw0==='in'?'Another tab logged in as someone else, so this page has been refreshed.':'You were logged out in another tab, so this page has been refreshed.')},1500)}}catch(e){}
 /* if the site logs someone out by itself (for example the staff time-out), end the database session too */
 setInterval(function(){if(cur&&!window.GGuser){cur=null;if(sb)sb.auth.signOut().catch(function(){})}},4000);
-window.MCdb={on:true,history:history,live:function(){var u=window.GGuser;return !!(sb&&u&&u.sbid)},signUp:signUp,signIn:signIn,partnerSignUp:partnerSignUp,partnerStart:partnerStart,partnerApply:partnerApply,partnerSignIn:partnerSignIn,staffSignIn:staffSignIn,docUrl:docUrl,dealer:function(fn){return ready.then(function(){return sb.rpc(fn)})},rpc:function(fn,a){return ready.then(function(){return sb.rpc(fn,a||{})})},dealerPlan:function(i){return ready.then(function(){return sb.rpc('dealer_change_plan',{p_plan:+i})})},foundingLeft:function(){return ready.then(function(){return sb.rpc('founding_places_left')})},contact:function(o){return ready.then(function(){return sb.rpc('send_contact',{p_name:o.name,p_email:o.email,p_phone:o.phone||'',p_topic:o.topic||'',p_reference:o.reference||'',p_message:o.message,p_complaint:!!o.complaint,p_about:o.about||''})})}};
+window.MCdb={on:true,sb:function(){return ready.then(function(){if(!sb)throw new Error('no db');return sb})},history:history,live:function(){var u=window.GGuser;return !!(sb&&u&&u.sbid)},signUp:signUp,signIn:signIn,partnerSignUp:partnerSignUp,partnerStart:partnerStart,partnerApply:partnerApply,partnerSignIn:partnerSignIn,staffSignIn:staffSignIn,docUrl:docUrl,dealer:function(fn){return ready.then(function(){return sb.rpc(fn)})},rpc:function(fn,a){return ready.then(function(){return sb.rpc(fn,a||{})})},dealerPlan:function(i){return ready.then(function(){return sb.rpc('dealer_change_plan',{p_plan:+i})})},foundingLeft:function(){return ready.then(function(){return sb.rpc('founding_places_left')})},contact:function(o){return ready.then(function(){return sb.rpc('send_contact',{p_name:o.name,p_email:o.email,p_phone:o.phone||'',p_topic:o.topic||'',p_reference:o.reference||'',p_message:o.message,p_complaint:!!o.complaint,p_about:o.about||''})})}};
 (function(){var e=document.getElementById('dl-found-n');if(!e)return;window.MCdb.foundingLeft().then(function(r){if(r&&!r.error&&r.data!=null)e.innerHTML=r.data>0?'<b>'+r.data+' of 30 founding places left.</b>':'All 30 founding places have now gone.'},function(){})})();
 /* stay logged in when the page is opened again, and finish the "confirm your email" link */
 ready.then(function(){return sb.auth.getSession()}).then(function(r){
@@ -12335,12 +12340,14 @@ function write(p,o){var van=isVan(p),mk=val(p,'make'),md=val(p,'model'),vr=val(p
  var V=window.MCvrm&&window.MCvrm.lookup&&reg.length>=5?window.MCvrm.lookup(reg):null;
  if(V&&V.mot&&window.MCvrm.isLive&&window.MCvrm.isLive()){var d=new Date(V.mot);if(!isNaN(d)&&d>new Date())S.push('MOT until '+d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+'.')}
  if(o.hist==='full')S.push('It comes with a full service history.');else if(o.hist==='part')S.push('It comes with part service history.');else if(o.hist==='none')S.push('There is no service history.');
+ if(o.owners)S.push(o.owners===1?'One owner from new.':o.owners>=5?'It has had five or more owners.':'It has had '+['','one','two','three','four'][o.owners]+' owners.');
  if(o.keys)S.push('Two keys included.');
  if(o.feat.length)S.push((van?'Extras include ':'Features include ')+list(o.feat.map(function(f){return /^(Apple|Android|Bluetooth)/.test(f)?f:lower(f)}))+'.');
  if(o.cond==='ex')S.push(pick(['It is in excellent condition inside and out.','Inside and out, it is in excellent condition.'],seed));
  else if(o.cond==='good')S.push('It is in good condition for its age.');
  else if(o.cond==='marks')S.push('It is in good condition, with a few marks you would expect for its age. Happy to show you them when you view it.');
  else if(o.cond==='work')S.push('It needs some work, which is reflected in the price. Please ask for details before you view it.');
+ if(o.faults&&!/^(none|no|n\/a|nothing)\.?$/i.test(o.faults)){var fx=o.faults.replace(/\s+/g,' ').trim().replace(/([^.!?])$/,'$1.');S.push('Known faults: '+fx.charAt(0).toLowerCase()+fx.slice(1))}
  if(o.extra){var x=o.extra.replace(/\s+/g,' ').trim().replace(/([^.!?])$/,'$1.');S.push(x.charAt(0).toUpperCase()+x.slice(1))}
  S.push(priv?pick(['Viewing welcome. Send me a message through the site to arrange a time.','Happy to answer any questions. Send me a message to arrange a viewing.'],seed):'Viewing by appointment. Get in touch to arrange a viewing or ask any questions.');
  return {text:S.join(' ').replace(/\s+/g,' ').replace(/ ,/g,',').trim()}}
@@ -12348,8 +12355,11 @@ function panel(p){var van=isVan(p),F=van?VAN:CAR;
  return '<div class="dg" id="'+p+'-dg"><b>Write my description</b><p class="note" style="margin:2px 0 8px">Tap what applies. We only use what you choose here and the details above.</p>'+
  '<label class="f" for="'+p+'-dg-cond">Condition</label><select id="'+p+'-dg-cond">'+COND.map(function(c,i){return '<option value="'+c[0]+'"'+(i===1?' selected':'')+'>'+c[1]+'</option>'}).join('')+'</select>'+
  '<label class="f" for="'+p+'-dg-hist">Service history</label><select id="'+p+'-dg-hist">'+HIST.map(function(c){return '<option value="'+c[0]+'"'+(c[0]==='unknown'?' selected':'')+'>'+c[1]+'</option>'}).join('')+'</select>'+
+ '<label class="f" for="'+p+'-dg-own">Number of owners</label><select id="'+p+'-dg-own"><option value="">Not sure</option>'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'">'+n+(n===5?' or more':'')+'</option>'}).join('')+'</select>'+
  '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="'+p+'-dg-keys" style="width:20px;height:20px"> Two keys</label>'+
  '<fieldset class="dg-f"><legend>'+(van?'Extras':'Features')+'</legend><div class="dg-chips">'+F.map(function(f){return '<button type="button" class="fchip" data-dgf="'+esc(f)+'" aria-pressed="false">'+esc(f)+'</button>'}).join('')+'</div></fieldset>'+
+ '<label class="f" for="'+p+'-dg-faults">Any faults you know about</label><input type="text" id="'+p+'-dg-faults" maxlength="300" placeholder="For example: small dent on the rear door, or none">'+
+ '<label class="f" for="'+p+'-dg-why">Reason for sale (optional)</label><input type="text" id="'+p+'-dg-why" maxlength="150">'+
  '<label class="f" for="'+p+'-dg-extra">Anything else? (optional)</label><input type="text" id="'+p+'-dg-extra" maxlength="200" placeholder="'+(van?'For example: new tyres, cambelt done at 60,000':'For example: new tyres, one lady owner')+'">'+
  '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn sm" data-dggo="'+p+'">Write it</button><button type="button" class="btn sm ghost" data-dgx="'+p+'">Close</button></div><p class="err" id="'+p+'-dg-err" role="alert"></p></div>'}
 function add(){['ps','cd','vd'].forEach(function(p){var t=$(p+'-desc');if(!t||$(p+'-dgbtn'))return;
@@ -12359,11 +12369,14 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
  var c=t.closest('[data-dgf]');if(c){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');return}
  var x=t.closest('[data-dgx]');if(x){var q=$(x.getAttribute('data-dgx')+'-dg');if(q)q.remove();return}
  var g=t.closest('[data-dggo]');if(!g)return;var p=g.getAttribute('data-dggo'),P=$(p+'-dg');
- var o={cond:$(p+'-dg-cond').value,hist:$(p+'-dg-hist').value,keys:$(p+'-dg-keys').checked,extra:$(p+'-dg-extra').value.trim(),feat:[].map.call(P.querySelectorAll('[data-dgf][aria-pressed="true"]'),function(x){return x.getAttribute('data-dgf')})};
- var r=write(p,o),err=$(p+'-dg-err');if(r.err){err.textContent=r.err;return}err.textContent='';
+ var o={cond:$(p+'-dg-cond').value,hist:$(p+'-dg-hist').value,keys:$(p+'-dg-keys').checked,extra:$(p+'-dg-extra').value.trim(),owners:+$(p+'-dg-own').value||0,faults:$(p+'-dg-faults').value.trim(),reason:$(p+'-dg-why').value.trim(),feat:[].map.call(P.querySelectorAll('[data-dgf][aria-pressed="true"]'),function(x){return x.getAttribute('data-dgf')})};
+ var err=$(p+'-dg-err');if(!val(p,'make')||!val(p,'model')){err.textContent='Add the make and model first (tap Find next to the registration).';return}
+ if(window.MCai&&window.MCai.write(p,o,P,function(msg){simple(p,o,P,msg)}))return;
+ simple(p,o,P,'')});
+function simple(p,o,P,msg){var r=write(p,o),err=$(p+'-dg-err');if(r.err){err.textContent=r.err;return}err.textContent='';
  var ta=$(p+'-desc'),before=ta.value;ta.value=r.text.slice(0,2000);ta.dispatchEvent(new Event('input',{bubbles:true}));P.remove();
  var n=$(p+'-dgdone');if(!n){n=document.createElement('p');n.id=p+'-dgdone';n.className='note';n.style.margin='4px 0 0';ta.parentNode.insertBefore(n,ta.nextSibling)}
- n.innerHTML='Written for you. Read it through and change anything that is not right.'+(before.trim()?' <button type="button" class="linkbtn" data-dgundo="'+p+'">Undo</button>':'');n._before=before;ta.focus()});
+ n.innerHTML=(msg?esc(msg)+' ':'')+'Written for you. Read it through and change anything that is not right.'+(before.trim()?' <button type="button" class="linkbtn" data-dgundo="'+p+'">Undo</button>':'');n._before=before;ta.focus()}
 document.addEventListener('click',function(e){var u=e.target.closest&&e.target.closest('[data-dgundo]');if(!u)return;var p=u.getAttribute('data-dgundo'),n=$(p+'-dgdone');$(p+'-desc').value=n._before||'';n.textContent='Your own description is back.'});
 setInterval(add,700);if(document.readyState!=='loading')add();else document.addEventListener('DOMContentLoaded',add);
 window.MCdesc={write:write};
@@ -12671,6 +12684,170 @@ addEventListener('hashchange',function(){shut(false)});
 setInterval(function(){if(location.hash!=='#admin'||window.innerWidth>760)return;[].forEach.call(d.querySelectorAll('#admin-body .adm-nav .acats button.on,#admin-body .adm-nav .atabs button[aria-pressed="true"]'),function(b){var r=b.parentNode;if(r._mcOn===b)return;r._mcOn=b;r.scrollLeft=Math.max(0,b.offsetLeft-r.offsetLeft-12)})},400);
 })();
 </script>
+<script>
+/* ---------- Claude-powered features (TMC-UPD-20261204-A, 4 Dec 2026) ----------
+   1. Smart search and fault finder (edge function ai-search), 2. advert description writer (ai-advert-description),
+   3. insurance document reader on the Admin page (ai-read-insurance). The Claude key is only in Supabase secrets.
+   Each has a switch on the Admin page (app_settings "ai"). Switched off, or if Claude fails or is slow, the site works
+   exactly as before: the usual search results, the simple description writer, and the documents checked by eye. */
+(function(){
+function $(i){return document.getElementById(i)}
+function E(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+var CFG=null,LOADING=null,LOADED=0;
+function sbp(){return window.MCdb&&window.MCdb.sb?window.MCdb.sb():Promise.reject(new Error('no db'))}
+function load(force){if(LOADING&&!force&&Date.now()-LOADED<120000)return LOADING;
+ LOADING=sbp().then(function(sb){return sb.from('app_settings').select('value').eq('key','ai').maybeSingle()}).then(function(r){CFG=(r&&r.data&&r.data.value)||{};LOADED=Date.now();return CFG},function(){CFG=CFG||{};return CFG});return LOADING}
+function on(f){return !!(CFG&&CFG[f]===true)&&!window.MC_DEMO_ONLY}
+function call(name,body,ms){var t;return Promise.race([
+  sbp().then(function(sb){return sb.functions.invoke(name,{body:body,region:'eu-west-2'})}).then(function(r){if(r&&r.data)return r.data;
+   if(r&&r.error&&r.error.context&&typeof r.error.context.json==='function')return r.error.context.json().catch(function(){return {ok:false,error:'failed'}});return {ok:false,error:'failed'}},function(){return {ok:false,error:'failed'}}),
+  new Promise(function(res){t=setTimeout(function(){res({ok:false,error:'timeout'})},ms||40000)})]).then(function(x){clearTimeout(t);return x})}
+load();setInterval(function(){if(!document.hidden)load(true)},300000);
+var NOTE='This search uses an automated assistant. It gives guidance, not a diagnosis.';
+
+/* ===== 1. search assistant ===== */
+var LBL={mot:'Book an MOT',valet:'Book a valet',recovery:'Get recovery',evcharge:'Book mobile EV charging',body:'Bodywork and alloy wheels',autoelec:'Find an auto electrician',locksmith:'Find a locksmith',tyres:'Tyre fitting',carwash:'Hand car washes',lessons:'Driving lessons',cars:'Show these cars',vans:'Show these vans',sell:'Sell a car or van',jobs:'See motor trade jobs',breakdown:'RAC breakdown cover',partner_join:'Join as a partner',repair_waitlist:'Tell me when this is available',contact:'Contact our team',faq:'Questions and answers'};
+function visitor(){var v='';try{v=localStorage.getItem('mc-aiv')||''}catch(e){}if(!/^[a-z0-9-]{8,64}$/.test(v)){v='v'+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('mc-aiv',v)}catch(e){}}return v}
+function myVehicle(){var u=window.GGuser;if(!u||u.role!=='customer'||!u.email)return null;try{var G=JSON.parse(localStorage.getItem('mc-garage')||'{}')||{},g=G[String(u.email).toLowerCase()],v=g&&g.v&&g.v[0];
+ if(!v)return null;return {make:v.make||'',model:v.model||'',year:String(v.year||''),fuel:v.fuel||'',mot:/^\d{4}-\d{2}-\d{2}$/.test(String(v.mot||''))?v.mot:''}}catch(e){return null}}
+function words(raw){return String(raw||'').trim().split(/\s+/).filter(Boolean).length}
+function panel(me){var A=me.ai,h='<div class="aip" role="region" aria-label="Search assistant"><p class="aih"><b>Assistant</b> <small>'+E(NOTE)+'</small></p>';
+ A.msgs.forEach(function(m,i){if(m.r==='u')h+='<p class="aiu">'+E(m.t)+'</p>';else{
+  if(m.d&&m.d.safety)h+='<p class="qsafe"><b>Stop driving as soon as it is safe.</b> On a motorway or fast road, get behind the barrier and call 999 if you are in danger.</p>';
+  h+='<div class="aia"><p>'+E(m.reply)+'</p>'+(m.question?'<p><b>'+E(m.question)+'</b></p>':'');
+  var d=m.d&&m.d.destination;if(d&&d!=='none'&&LBL[d]&&i===A.msgs.length-1)h+='<button type="button" class="btn sm aigo" data-aigo="'+E(d)+'">'+E(LBL[d])+'</button>';
+  h+='</div>'}});
+ if(A.wait)h+='<div class="aiw" id="aiwl"></div>';
+ if(A.busy)h+='<p class="aia aibusy" role="status">Thinking…</p>';
+ else if(A.err)h+='<p class="qnote plain">'+E(A.err)+'</p>';
+ else if(A.left>0)h+='<div class="aiin"><input type="text" maxlength="300" placeholder="Type your answer or another question" aria-label="Your answer" data-aiinp><button type="button" class="btn sm" data-aisend>Send</button></div>';
+ h+='<p style="margin:8px 0 0"><button type="button" class="linkbtn" data-aiback>Show the usual search results instead</button></p></div>';return h}
+function draw(me){if(!me.ai)return;me.R.innerHTML=panel(me);var A=me.ai;if(A.wait)waitForm(me);var inp=me.R.querySelector('[data-aiinp]');if(inp&&A.focus){A.focus=0;inp.focus()}}
+function send(me){var A=me.ai;A.busy=1;A.err='';draw(me);
+ load().then(function(){if(!on('search'))return {ok:false,error:'off'};
+  return call('ai-search',{visitor:visitor(),conv:A.conv,vehicle:myVehicle(),messages:A.msgs.map(function(m){return {r:m.r,t:m.r==='u'?m.t:[m.reply,m.question].filter(Boolean).join(' ')}})},30000)}).then(function(r){
+  if(me.ai!==A)return;A.busy=0;
+  if(!r||!r.ok){var e=r&&r.error;
+   if(A.msgs.length>1||e==='daily_limit'||e==='conversation_full'){A.err=e==='daily_limit'?'You have used today’s assistant searches. Use the usual search results instead.':e==='conversation_full'?'That is the end of this conversation. Start a new search, or use the usual search results.':'The assistant is not available just now. Use the usual search results instead.';draw(me);return}
+   me.ai=null;me.note=e==='off'?'':'The assistant is not available just now, so here are the usual results.';me.draw(true);return}
+  A.conv=r.conv||A.conv;A.left=r.left||0;A.msgs.push({r:'a',reply:r.reply||'',question:r.question||'',d:{destination:r.destination,safety:!!r.safety,filters:r.filters}});A.focus=!!r.question;draw(me)})}
+function start(me,raw){if(!raw)return;me.ai={msgs:[{r:'u',t:raw.slice(0,300)}],conv:null,raw:raw,left:1};send(me)}
+function filt(k,f){var api=k==='cars'?window.GGcars:window.GGvans,L=api&&api.list?api.list():[];function pickv(field,v){if(!v)return '';var lv=String(v).toLowerCase(),hit='';L.forEach(function(c){if(!hit&&c[field]&&String(c[field]).toLowerCase()===lv)hit=c[field]});return hit||v}
+ var o={make:pickv('make',f.make),model:pickv('model',f.model),gear:pickv('gear',f.gear),pmax:f.pmax||0,ymin:f.ymin||0,miles:f.miles||0,seats:f.seats||0};
+ if(f.fuel)o.fuel=[pickv('fuel',f.fuel)];if(f.body)o.body=[pickv('body',f.body)];if(f.col)o.col=[pickv('col',f.col)];if(f.pc){o.pc=f.pc;o.dist=25}return o}
+function go(me,d){var A=me.ai,last=A&&A.msgs[A.msgs.length-1],f=last&&last.d&&last.d.filters,api=window.MCsearchApi||{};
+ if(d==='repair_waitlist'){A.wait=1;draw(me);return}
+ if(me.picked)me.picked();
+ function svc(m){if(api.home&&api.tile)api.home(function(){var t=api.tile(m);if(t)t.click();else location.hash='drivers'});else location.hash='drivers'}
+ if(/^(mot|valet|recovery|evcharge|body|autoelec|tyres)$/.test(d))svc(d);
+ else if(d==='locksmith')svc('lock');
+ else if(d==='cars'||d==='vans'){location.hash=d;setTimeout(function(){if(window.MCflt&&f)window.MCflt.set(d,filt(d,f));var c=$(d+'-count');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},160)}
+ else if(d==='sell'){var s=document.querySelector('[data-sellcar]');if(s)s.click();else location.hash='cars'}
+ else location.hash={carwash:'wash',lessons:'lessons',jobs:'jobs',breakdown:'breakdown',partner_join:'network',contact:'contact',faq:'faq'}[d]||'drivers'}
+function waitForm(me){var el=me.R.querySelector('#aiwl');if(!el)return;var u=window.GGuser||{},first=(me.ai.msgs[0]||{}).t||'';
+ if(me.ai.waitDone){el.innerHTML='<p class="aia"><b>Thank you.</b> We will email you when mechanics and garages can be booked near you.</p>';return}
+ el.innerHTML='<p class="note" style="margin:6px 0">We will email you once, when mechanics and garages can be booked near you.</p>'+
+  '<label class="f" for="aiw-n">Your name</label><input type="text" id="aiw-n" maxlength="80" autocomplete="name" value="'+E(u.role==='customer'?(u.name||''):'')+'">'+
+  '<label class="f" for="aiw-e">Email</label><input type="email" id="aiw-e" maxlength="200" autocomplete="email" value="'+E(u.role==='customer'?(u.email||''):'')+'">'+
+  '<label class="f" for="aiw-p">Postcode</label><input type="text" id="aiw-p" maxlength="8" autocomplete="postal-code" style="text-transform:uppercase">'+
+  '<label class="f" for="aiw-f">The fault</label><input type="text" id="aiw-f" maxlength="300" value="'+E(first)+'">'+
+  '<p class="err" id="aiw-err" role="alert"></p><button type="button" class="btn sm" data-aiwgo>Tell me when it is available</button>'}
+function waitSend(me){var n=$('aiw-n').value.trim(),e=$('aiw-e').value.trim(),p=$('aiw-p').value.trim(),f=$('aiw-f').value.trim(),er=$('aiw-err');
+ if(!n){er.textContent='Enter your name.';return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){er.textContent='Enter your email address.';return}
+ if(!/^[A-Z]{1,2}\d[A-Z\d]?\s*(\d[A-Z]{2})?$/i.test(p)){er.textContent='Enter your postcode, like ME15 6AA.';return}
+ er.textContent='';var b=me.R.querySelector('[data-aiwgo]');b.disabled=true;
+ window.MCdb.rpc('join_repair_waitlist',{p_name:n,p_email:e,p_postcode:p,p_fault:f}).then(function(r){b.disabled=false;
+  if(r.error){var m=String(r.error.message||'');er.textContent=/bad_postcode/.test(m)?'Check the postcode.':/bad_email/.test(m)?'Check the email address.':/too_many/.test(m)?'You are already on the list. We will be in touch.':'That was not saved. Please try again.';return}
+  me.ai.waitDone=1;waitForm(me)},function(){b.disabled=false;er.textContent='That was not saved. Check your connection and try again.'})}
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var box=t.closest('.qwrap');if(!box||!box._mc)return;var me=box._mc;if(!me.ai)return;
+ if(t.closest('[data-aiback]')){me.ai=null;me.draw(true);return}
+ var g=t.closest('[data-aigo]');if(g){go(me,g.getAttribute('data-aigo'));return}
+ if(t.closest('[data-aiwgo]')){waitSend(me);return}
+ if(t.closest('[data-aisend]')){var i=me.R.querySelector('[data-aiinp]'),v=i&&i.value.trim();if(!v||me.ai.busy)return;me.ai.msgs.push({r:'u',t:v.slice(0,300)});me.ai.wait=0;send(me)}});
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target.matches||!e.target.matches('[data-aiinp]'))return;e.preventDefault();var b=e.target.parentNode.querySelector('[data-aisend]');if(b)b.click()});
+var SEARCH={row:function(q){return on('search')&&q.length>=2},note:NOTE,start:start,want:function(raw){return on('search')&&words(raw)>=3},active:function(me,raw){return !!(me.ai&&me.ai.raw===raw)},draw:draw};
+
+/* ===== 2. advert description writer ===== */
+function regOf(p){var e=$(p+'-reg');return e?String(e.value||'').toUpperCase().replace(/[^A-Z0-9]/g,''):''}
+function v(p,k){var e=$(p+'-'+k);return e?String(e.value||'').trim():''}
+function write(p,o,P,fallback){if(!on('writer')||!(window.MCdb&&window.MCdb.live&&window.MCdb.live())||regOf(p).length<2)return false;
+ var err=P.querySelector('[id$="-dg-err"]')||$(p+'-dg-err')||{},btn=P.querySelector('[data-dggo]');btn.disabled=true;btn.textContent='Writing…';err.textContent='';
+ var vat=p==='ps'?'':(v(p,'vat')==='1'?'plus':''),wo=v(p,'wo');
+ var body={reg:regOf(p),private:p==='ps',vehicle:{make:v(p,'make'),model:v(p,'model'),variant:v(p,'variant'),engine:v(p,'eng'),fuel:v(p,'fuel'),gear:v(p,'gear'),colour:v(p,'col'),year:v(p,'year'),body:v(p,'body'),seats:v(p,'seats')},
+  miles:+v(p,'miles')||0,hist:o.hist,owners:o.owners,cond:o.cond,feat:o.feat,keys:o.keys,faults:o.faults,reason:o.reason,extra:o.extra,vat:vat,trade:false,writeoff:/^[SNCD]$/.test(wo)?wo:''};
+ var V=window.MCvrm&&window.MCvrm.lookup?window.MCvrm.lookup(body.reg):null;if(V&&V.mot)body.mot=String(V.mot).slice(0,10);
+ call('ai-advert-description',body,35000).then(function(r){btn.disabled=false;btn.textContent='Write it';
+  if(!r||!r.ok){if(r&&r.error==='no_drafts_left')fallback('You have used your '+((CFG&&CFG.limits&&CFG.limits.writer_drafts)||3)+' drafts for this vehicle, so here is a simpler version.');else fallback('');return}
+  var ta=$(p+'-desc'),before=ta.value;ta.value=String(r.text||'').slice(0,2000);ta.dispatchEvent(new Event('input',{bubbles:true}));P.remove();
+  var n=$(p+'-dgdone');if(!n){n=document.createElement('p');n.id=p+'-dgdone';n.className='note';n.style.margin='4px 0 0';ta.parentNode.insertBefore(n,ta.nextSibling)}
+  n.innerHTML='Written by our assistant from your details. Read it through and change anything that is not right before you publish.'+(r.left>0?' <button type="button" class="linkbtn" data-aiagain="'+p+'">Try again ('+r.left+' left)</button>':' You have used all your drafts for this vehicle.')+(before.trim()?' <button type="button" class="linkbtn" data-dgundo="'+p+'">Undo</button>':'');
+  n._before=before;n._o=o;ta.focus()});return true}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-aiagain]');if(!a)return;var p=a.getAttribute('data-aiagain'),n=$(p+'-dgdone'),o=n&&n._o;if(!o)return;
+ a.disabled=true;a.textContent='Writing…';var P=document.createElement('div');P.innerHTML='<button data-dggo></button><p id="'+p+'-dg-err"></p>';
+ var ok=write(p,o,P,function(msg){a.disabled=false;a.textContent='Try again';if(msg)toastx(msg)});if(!ok){a.disabled=false;a.textContent='Try again'}});
+function toastx(m){var t=$('mctoast');if(!t)return;t.textContent=m;t.className='mctoast';t.hidden=false;setTimeout(function(){t.hidden=true},6000)}
+
+/* ===== 3. insurance document reader (Admin) ===== */
+var CK={},CKAT=0,CKBUSY=0,READING={};
+function isStaff(){var u=window.GGuser;return !!(u&&u.sbid&&u.role==='admin')}
+function owner(){var u=window.GGuser;return !!(u&&u.level==='owner')}
+function pullChecks(){if(!isStaff()||CKBUSY)return;CKBUSY=1;CKAT=Date.now();sbp().then(function(sb){return sb.from('document_checks').select('path,partner_id,slot,verdict,reasons,result,created_at').order('created_at',{ascending:false}).limit(1000)}).then(function(r){CKBUSY=0;if(!r||r.error)return;
+ var m={};(r.data||[]).forEach(function(x){if(!m[x.path])m[x.path]=x});CK=m;fill()},function(){CKBUSY=0})}
+function dd(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):(s||'could not read')}
+var DT={trade_insurance:'Trade insurance',public_liability:'Public liability insurance',combined_trade_and_public_liability:'Trade and public liability (one certificate)',other_insurance:'A different kind of insurance',not_insurance:'Not an insurance document',unreadable:'Could not read it'};
+function ckHtml(path,sbid,slot){if(!path||!(slot===1||slot===2))return '';var c=CK[path],id=E(sbid)+':'+slot,btn=function(t){return READING[id]?'<span class="note">Reading… this takes up to a minute.</span>':'<button type="button" class="btn sm ghost" data-airead="'+id+'">'+t+'</button>'};
+ if(!c)return on('reader')?'<div class="aick0"><span class="note">Not read automatically yet.</span> '+btn('Read it now')+'</div>':'';
+ var R=c.result||{},rs=c.reasons||[],h='<div class="aick '+E(c.verdict)+'"><b>'+(c.verdict==='fine'?'&#10003; Looks fine':c.verdict==='check'?'&#9888; Check this':'&#9888; Could not read automatically')+'</b>';
+ if(rs.length)h+='<ul>'+rs.map(function(x){return '<li>'+E(x)+'</li>'}).join('')+'</ul>';
+ if(R.doc_type){h+='<dl><dt>Document found</dt><dd>'+E(DT[R.doc_type]||R.doc_type)+'</dd><dt>Name on the policy</dt><dd>'+E(R.policy_holder||'could not read')+(R.name_match==='yes'?' (matches the application)':R.name_match==='no'?' (<b>does not match</b>)':' (check it)')+'</dd><dt>Insurer</dt><dd>'+E(R.insurer||'could not read')+'</dd><dt>Policy number</dt><dd>'+E(R.policy_number||'could not read')+'</dd><dt>Start date</dt><dd>'+E(dd(R.start_date))+'</dd><dt>Expiry date</dt><dd>'+E(dd(R.expiry_date))+'</dd>'+(slot===2?'<dt>Cover amount</dt><dd>'+E(R.pl_cover||'could not read')+'</dd>':'')+'</dl>';if(R.notes)h+='<p class="note" style="margin:4px 0 0">'+E(R.notes)+'</p>'}
+ return h+'<p class="note" style="margin:6px 0 0">Read automatically '+E(new Date(c.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'. It never approves or rejects: that is your decision. '+(on('reader')?btn('Read again'):'')+'</p></div>'}
+function fill(){[].forEach.call(document.querySelectorAll('[data-aick]'),function(el){var h=ckHtml(el.getAttribute('data-aick'),el.getAttribute('data-aiu'),+el.getAttribute('data-ais'));if(el._h!==h){el._h=h;el.innerHTML=h}})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-airead]');if(!b||!isStaff())return;var q=b.getAttribute('data-airead').split(':'),id=q[0]+':'+q[1];READING[id]=1;fill();
+ call('ai-read-insurance',{partner_id:q[0],slot:+q[1],again:true},100000).then(function(r){delete READING[id];if(!r||!r.ok)toastx(r&&r.error==='off'?'The document reader is switched off.':r&&(r.error==='no_key'||r.error==='bad_key')?'The document reader is not connected to Claude yet (the key is missing or wrong).':'The document could not be read just now. Try again later.');CKBUSY=0;pullChecks()})});
+function readDoc(slot){load().then(function(){if(on('reader'))call('ai-read-insurance',{slot:slot},100000)})}
+
+/* ===== Admin: switches, limits and usage ===== */
+var US=null,USAT=0,WL=null;
+function pullUsage(){USAT=Date.now();sbp().then(function(sb){return Promise.all([sb.rpc('ai_usage_summary'),sb.from('repair_waitlist').select('id',{count:'exact',head:true})])}).then(function(r){US=(r[0]&&r[0].data)||{};WL=r[1]&&r[1].count;var c=$('mc-ai');if(c&&!c.contains(document.activeElement))c.outerHTML=adminHtml()},function(){})}
+var PRICE={'claude-sonnet-5-5':[2,10],'claude-haiku-5-5':[0.1,0.5]};
+function cost(u){var s=0;Object.keys((u&&u.models)||{}).forEach(function(m){var p=PRICE[m]||[2,10],x=u.models[m];s+=(x['in']*p[0]+x.out*p[1])/1e6});return s}
+var FN={search:['Smart search and fault finder','The assistant in the search box. Off: the usual search results.'],writer:['Advert description writer','“Write my description” on adverts. Off: the simple writer as before.'],reader:['Insurance document reader','A summary beside each insurance certificate on applications. Off: check them by eye as before.']};
+function adminHtml(){var C=CFG||{},L=C.limits||{},ow=owner(),h='<div class="card" id="mc-ai"><h2>Automated assistant (Claude)</h2><p class="note" style="margin:0 0 8px">Each feature can be switched off at any time. If one is off, or Claude is not working, the site carries on as it did before. Nothing here can approve, book or change prices.</p>';
+ Object.keys(FN).forEach(function(f){var u=US&&US[f]||{},t=u.today||{},m=u.month||{};
+  h+='<div class="aisw">'+(ow?'<label><input type="checkbox" data-aion="'+f+'"'+(C[f]===true?' checked':'')+'> <b>'+FN[f][0]+'</b></label>':'<b>'+FN[f][0]+':</b> '+(C[f]===true?'on':'off'))+'<div class="note">'+FN[f][1]+'</div>'+
+   (US?'<div class="note">Today: '+(t.n||0)+' use'+(t.n===1?'':'s')+(t.fail?', '+t.fail+' failed':'')+'. Last 30 days: '+(m.n||0)+' uses, about $'+cost(u).toFixed(2)+(m.fail?', '+m.fail+' failed':'')+'.</div>':'')+'</div>'});
+ h+='<details style="margin-top:8px"><summary>Limits</summary>'+(ow?'':'<p class="note">Only an owner can change these.</p>')+
+  [['search_anon_day','Search conversations a day for visitors not signed in',5],['search_user_day','Search conversations a day for signed-in customers',20],['search_msgs','Messages in one search conversation',8],['writer_drafts','Description drafts per advert',3]].map(function(x){return '<label class="f" for="ail-'+x[0]+'">'+x[1]+'</label><input type="number" min="0" max="500" id="ail-'+x[0]+'" data-ailim="'+x[0]+'" value="'+E(L[x[0]]!=null?L[x[0]]:x[2])+'"'+(ow?'':' disabled')+'>'}).join('')+
+  (ow?'<p style="margin-top:8px"><button type="button" class="btn sm" data-ailsave>Save limits</button></p>':'')+'</details>';
+ if(WL!=null)h+='<p class="note" style="margin:8px 0 0">'+WL+' customer'+(WL===1?'':'s')+' asked to be told when mechanics and garages are available.</p>';
+ return h+'<p class="note" style="margin:6px 0 0">Costs are estimates from the Claude price list. The real bill and the monthly spend limit are in the Claude Console.</p></div>'}
+function saveCfg(nv,ok,bad){sbp().then(function(sb){return sb.from('app_settings').update({value:nv}).eq('key','ai').select('key')}).then(function(r){if(r.error||!r.data||!r.data.length){bad();return}CFG=nv;ok()},bad)}
+document.addEventListener('change',function(e){var t=e.target;if(!t.matches||!t.matches('[data-aion]')||!owner())return;var f=t.getAttribute('data-aion'),onv=t.checked;t.disabled=true;
+ load(true).then(function(c){var nv=JSON.parse(JSON.stringify(c||{}));nv[f]=onv;saveCfg(nv,function(){t.disabled=false;toastx(FN[f][0]+(onv?' is on.':' is off. The site works as it did before.'));fill()},function(){t.disabled=false;t.checked=!onv;toastx('That was not saved. Only an owner can change it.')})})});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ailsave]');if(!b||!owner())return;b.disabled=true;
+ load(true).then(function(c){var nv=JSON.parse(JSON.stringify(c||{})),L=nv.limits||{},bad=0;[].forEach.call(document.querySelectorAll('[data-ailim]'),function(i){var n=parseInt(i.value,10);if(!(n>=0&&n<=500))bad=1;else L[i.getAttribute('data-ailim')]=n});
+  if(bad){b.disabled=false;toastx('Enter a number from 0 to 500 in each box.');return}nv.limits=L;saveCfg(nv,function(){b.disabled=false;toastx('Limits saved.')},function(){b.disabled=false;toastx('That was not saved. Only an owner can change it.')})})});
+setInterval(function(){if(!isStaff()||location.hash!=='#admin'||document.hidden)return;var b=$('admin-body');if(!b)return;
+ if(Date.now()-CKAT>30000)pullChecks();else fill();
+ if(!$('mc-ai')){if(Date.now()-USAT>60000)pullUsage();var d=document.createElement('div');d.innerHTML=adminHtml();var q=$('mc-adq');if(q&&q.parentNode===b)b.insertBefore(d.firstChild,q.nextSibling);else b.insertBefore(d.firstChild,b.firstChild)}
+ else if(Date.now()-USAT>120000)pullUsage()},1500);
+
+window.MCai={on:on,load:load,search:SEARCH,write:write,ckHtml:ckHtml,readDoc:readDoc,note:NOTE};
+})();
+</script>
+<style>
+.aip{padding:4px 2px}.aip .aih{margin:0 0 8px;display:flex;flex-direction:column;gap:2px}.aip .aih small{color:var(--muted,#587080);font-size:.8rem}
+.aip .aiu{margin:6px 0 6px auto;max-width:85%;width:fit-content;background:#E7F5FD;color:#0B1C35;border-radius:12px 12px 2px 12px;padding:8px 12px}
+.aip .aia{background:var(--soft,#F3F6F9);color:var(--ink,#0B1C35);border-radius:12px 12px 12px 2px;padding:8px 12px;margin:6px 0;max-width:95%}.aip .aia p{margin:0 0 6px}.aip .aia p:last-of-type{margin-bottom:0}
+.aip .aigo{margin-top:8px}.aip .aibusy{opacity:.8}.aip .aiin{display:flex;gap:8px;margin-top:8px}.aip .aiin input{flex:1;min-width:0;box-sizing:border-box;border:2px solid var(--line,#d5dde5);border-radius:10px;padding:10px 12px;font:inherit}
+.aip .aiw input{width:100%;box-sizing:border-box}
+.aick,.aick0{margin:6px 0 10px;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.35);font-size:.9rem}
+.aick.fine{border-color:#2e7d32;background:rgba(46,125,50,.08)}.aick.check{border-color:#b26a00;background:rgba(255,179,0,.10)}.aick.error{border-color:#9aa8b0}
+.aick ul{margin:4px 0 4px 18px;padding:0}.aick dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:6px 0 0}.aick dt{font-weight:700}.aick dd{margin:0;word-break:break-word}
+@media (max-width:520px){.aick dl{grid-template-columns:1fr}.aick dd{margin-bottom:4px}}
+#mc-ai .aisw{border-top:1px solid rgba(127,127,127,.25);padding:8px 0}#mc-ai .aisw label{display:flex;gap:8px;align-items:center}#mc-ai .aisw input{width:20px;height:20px}
+</style>
+
 </body>
 
 
