@@ -11906,7 +11906,6 @@ function wpVidBar(x){var v=x.videos||[],h='',busy=(WP.vbusy||{}),f=WP.vfail;
  return h?'<div class="wp-vids">'+h+(v.length?'':'<small>Optional. Protects you against unfair reviews and claims.</small>')+'</div>':''}
 function wpVidType(){var M=window.MediaRecorder;if(!M)return null;if(!M.isTypeSupported)return '';var L=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];for(var i=0;i<L.length;i++){try{if(M.isTypeSupported(L[i]))return L[i]}catch(e){}}return ''}
 function wpVid(id,stage){var u=window.GGuser,x=(WP.rows||[]).filter(function(y){return y.id===id})[0];if(!x)return;
- if(u&&u.demo){toast('In the demo, videos are not saved. On your own account the clip is kept with the pass.');return}
  var mt=wpVidType();if(mt===null||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){wpVidFile(x,stage);return}
  var dlg=document.createElement('dialog');dlg.className='wp-scan wpv';
  dlg.innerHTML='<p style="margin:0 0 4px"><b>Video '+(stage==='before'?'before':'after')+' the wash &middot; '+E(wshPlate(x.reg))+'</b></p><p class="note" style="margin:0 0 8px">'+(stage==='before'?'Walk slowly round the car and show any marks or damage it already has.':'Walk slowly round the clean car, and show the number plate.')+' Up to '+WPV_MAX+' seconds. No sound is recorded.</p><video playsinline muted autoplay></video><p class="wpv-t">Ready</p><div class="dtools"><button type="button" class="btn sm" data-v="go">Start filming</button><button type="button" class="btn sm" data-v="stop" hidden>Stop and save</button><button type="button" class="btn sm ghost" data-v="x">Cancel</button></div>';
@@ -11931,7 +11930,7 @@ function wpVidUp(x,stage,blob,secs){var ty=String(blob.type||'').split(';')[0],e
  var path=u.sbid+'/'+x.id+'/'+stage+'-'+Date.now()+'.'+ext;WP.vbusy=WP.vbusy||{};WP.vbusy[k]=1;WP.vfail=null;wpDraw(true);
  ready.then(function(){return sb.storage.from('wash-videos').upload(path,blob,{contentType:ty,upsert:false})}).then(function(r){if(r.error)throw r.error;
   return sb.rpc('wash_video_saved',{p_id:x.id,p_stage:stage,p_path:path,p_secs:secs,p_via:(WP.qr||{})[x.id]?'qr':'typed'})}).then(function(r){if(r.error)throw r.error;
-  delete WP.vbusy[k];x.videos=(x.videos||[]).filter(function(s){return s!==stage}).concat([stage]);wpDraw(true);toast('Video saved with the pass for '+x.reg+'.')})
+  delete WP.vbusy[k];x.videos=(x.videos||[]).filter(function(s){return s!==stage}).concat([stage]);wpDraw(true);toast(u&&u.demo?'Video kept with the pass for '+x.reg+'. In this demo it stays on your device only.':'Video saved with the pass for '+x.reg+'.')})
  .catch(function(){delete WP.vbusy[k];WP.vfail={id:x.id,stage:stage,x:x,blob:blob,secs:secs};wpDraw(true);toast('The video was not saved. Check your connection, then tap Try again.',true)})}
 /* watch the clips of one pass (the car wash itself, or our team): links that work for 10 minutes */
 window.MCwashVideos=function(id){ready.then(function(){return sb.rpc('wash_videos_for',{p_booking:id})}).then(function(r){var L=r.error?[]:(r.data||[]);if(!L.length){toast('No video for this pass.',true);return null}

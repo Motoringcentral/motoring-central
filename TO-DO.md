@@ -710,6 +710,9 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   tidy function answers 200 with the key and 401 without. Page tested in Chrome with a stand-in camera: films, counts
   to 20, stops, and keeps the clip with "Try again" when the upload fails. NOT YET TESTED: a real upload from a phone
   (iPhone Safari films MP4, Android Chrome films MP4 or WebM): test with the test car wash account on the preview.
+  Demo (4 Dec): the car wash demo films for real but keeps the clip in the visitor's browser only (the demo's storage);
+  the kit (private.demo_kit, part carwash) answers wash_video_saved / wash_videos_for and has a guide step "Film a proof
+  video" (Skip for visitors without a camera).
   Storage: about 5 MB per wash with both clips; 1,000 washes a month kept 90 days is about 15 GB (well inside the
   Supabase Pro plan's 100 GB).
 - Car wash location (owner, 4 Dec 2026; 20261204f_site_address.sql APPLIED): the map pin is now REQUIRED at sign-up
