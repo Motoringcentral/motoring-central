@@ -566,6 +566,8 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   The kiosk screen "Today's wash passes" is BUILT in the dashboard (index.html, var WP: rpc my_wash_passes and
   redeem_wash_pass {p_id} -> {done_at}, error 'used'). Real car washes see an explanation until stage 2: switch wpLive() to the
   server once those two functions exist. The try-it demo (part 'carwash' in private.demo_kit) answers them with sample cars.
+  TERMS (section 6, updated 4 Dec 2026) promise drivers: cancel an unused pass in My account for a full refund; unused passes
+  refunded automatically at the end of the day after purchase; refund if a pass was marked done but no wash. Build these in stage 2.
   Show the car wash's own logo (partners.logo / logoUrl, already uploaded at sign-up or in Set-up, Logo and website) at the top of the
   driver's wash pass and of the kiosk screen: the pitch PDF (pitch/carwash.js) shows them that way as previews.
 - STAGE 3 (to build): business accounts pay at car washes: which vans, which wash types, a limit per van per week,
@@ -2480,3 +2482,12 @@ Option to consider: a soft launch taking quote requests only, before full bookin
 - 17 Nov 2026: mobile mechanics and garages tick the services they offer (about 130 jobs).
 - 17 Nov 2026: vehicle service sheet (update pack TMC-UPD-20261117-A).
 - MOT station video link to send to test stations: motoringcentral.co.uk/#mot-station (opens the join form with MOT test station chosen and plays the video).
+
+## TERMS AND CONDITIONS (updated 4 Dec 2026)
+- New sections: 6 Hand car washes and wash passes, 12 Breakdown cover from the RAC, 13 Business accounts; car wash and
+  "before we open" parts in the partner terms; quotes and messages in section 1. Sections renumbered 1 to 19.
+- All [bracketed] placeholders removed, using the values the site actually uses. Decisions made in the wording, for the owner to
+  confirm: under-18 learners need a parent or guardian to book; EV charge shortfall is refunded; business account balances are
+  refunded to the business bank account on closing (within about 14 days).
+- Before bookings open: have a solicitor check the terms, and ask whether holding prepaid business balances needs e-money
+  authorisation or a safeguarding arrangement (FCA).
