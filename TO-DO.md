@@ -739,6 +739,19 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   job-records): every file there now belongs to a deleted test account, so each bucket can be emptied in the Storage page.
 - From now on: test with a NEW login only if needed, and delete it straight after, or it takes a founding place.
 
+## DONE 5 Dec 2026: new sharing picture for the website (TMC-UPD-20261205-A)
+- The picture shown when a link to the site is shared is now img/og-network.jpg (the UK network and all services, 1200 x 630,
+  saved exactly as supplied). Full address: https://motoringcentral.co.uk/img/og-network.jpg
+- The site had NO sharing picture set before, so Facebook and WhatsApp picked a photo from the page themselves (the mobile
+  mechanic van). The title and description were added by a script, which sharing sites do not run, so they never saw them.
+- Sharing tags are now written into the top of all 8 pages: index.html (home, Join the network and every other # page),
+  business.html, reset.html, inspection.html, pdi.html, service-sheet.html, video-check.html, admin/index.html.
+- index.html: the sharing title is now written in the page too, same wording as before.
+- NOT changed, waiting for the owner: the description (it starts "Book a mobile mechanic, garage, MOT..."). Sharing sites still
+  do not see it. A replacement has been suggested to the owner.
+- The mobile mechanic photo inside the site is untouched.
+- Facebook and WhatsApp remember old previews. To refresh Facebook: developers.facebook.com/tools/debug, paste the address, "Scrape again".
+
 ## DONE 4 Dec 2026: marketing pack checked from end to end and re-sent as ONE folder
 The owner found pictures in the leaflets with their headings cut off or covered. Everything in the pack was then
 checked and the pack was rebuilt. THE RULE FOR EVERY PICTURE, EVERYWHERE: nothing may be cut by an edge or covered

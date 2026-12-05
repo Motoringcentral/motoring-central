@@ -17,6 +17,15 @@ if(window.MCappMode())document.addEventListener('DOMContentLoaded',function(){va
  window.va('beforeSend',function(e){try{var u=new URL(location.href),q=[];['src','utm_source','utm_medium','utm_campaign'].forEach(function(k){var v=u.searchParams.get(k);if(v&&/^[A-Za-z0-9._-]{1,60}$/.test(v))q.push(k+'='+v)});e.url=u.origin+'/business'+(q.length?'?'+q.join('&'):'')}catch(x){}return e});
  var s=document.createElement('script');s.defer=true;s.src='/_vercel/insights/script.js';document.head.appendChild(s)})();</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- TMC-UPD-20261205-A: the picture shown when a link to the site is shared (Facebook, WhatsApp and others). These tags must be written here in the page: sharing sites do not run scripts. -->
+<meta property="og:image" content="https://motoringcentral.co.uk/img/og-network.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Motoring Central: one network, every motoring trade">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://motoringcentral.co.uk/img/og-network.jpg">
+<meta name="twitter:image:alt" content="The Motoring Central: one network, every motoring trade">
 <title>Business accounts – The Motoring Central</title>
 <meta name="description" content="One account for every van: book valets, alloy wheel repairs and MOTs for your fleet, pay from a prepaid balance or a company card, and get one monthly statement.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
