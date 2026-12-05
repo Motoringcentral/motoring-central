@@ -743,8 +743,9 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
 - Google search description on the home page (owner's wording, written for drivers): "MOTs, valeting, car washes, tyres, bodywork, recovery, EV charging, driving lessons, and cars and vans for sale. Everything your car needs from checked local UK businesses, in one place."
   It is written in the top of index.html (and in the script's fallback).
 - Every page now has an og:url tag with its own full address (Facebook's checker flagged it as missing).
-- NOT done: replacing img/og-network.jpg. The file sent was a plain map with no words, 1376 x 768, not the finished
-  1200 x 630 picture. Waiting for the owner to send the right file or say how to use the map.
+- img/og-network.jpg replaced (owner approved the draft, 5 Dec): built from the owner's sharper map with the same wording,
+  1200 x 630. It is drawn by tools/og/og.js from tools/og/map.jpg, so the wording can be changed later. Same file name and
+  address, so no tag changes. Facebook keeps the old picture until "Scrape again" is pressed in its checker.
 
 ## DONE 5 Dec 2026: new sharing picture for the website (TMC-UPD-20261205-A)
 - The picture shown when a link to the site is shared is now img/og-network.jpg (the UK network and all services, 1200 x 630,
