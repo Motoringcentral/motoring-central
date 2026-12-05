@@ -739,6 +739,13 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
   job-records): every file there now belongs to a deleted test account, so each bucket can be emptied in the Storage page.
 - From now on: test with a NEW login only if needed, and delete it straight after, or it takes a founding place.
 
+## DONE 5 Dec 2026: Google search description and og:url (TMC-UPD-20261205-B)
+- Google search description on the home page (owner's wording, written for drivers): "MOTs, valeting, car washes, tyres, bodywork, recovery, EV charging, driving lessons, and cars and vans for sale. Everything your car needs from checked local UK businesses, in one place."
+  It is written in the top of index.html (and in the script's fallback).
+- Every page now has an og:url tag with its own full address (Facebook's checker flagged it as missing).
+- NOT done: replacing img/og-network.jpg. The file sent was a plain map with no words, 1376 x 768, not the finished
+  1200 x 630 picture. Waiting for the owner to send the right file or say how to use the map.
+
 ## DONE 5 Dec 2026: new sharing picture for the website (TMC-UPD-20261205-A)
 - The picture shown when a link to the site is shared is now img/og-network.jpg (the UK network and all services, 1200 x 630,
   saved exactly as supplied). Full address: https://motoringcentral.co.uk/img/og-network.jpg

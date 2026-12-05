@@ -51,6 +51,8 @@ if(window.MCappMode())document.addEventListener('DOMContentLoaded',function(){va
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- TMC-UPD-20261205-A: the picture shown when a link to the site is shared (Facebook, WhatsApp and others). These tags must be written here in the page: sharing sites do not run scripts. -->
+<meta property="og:url" content="https://motoringcentral.co.uk/">
+<meta name="description" content="MOTs, valeting, car washes, tyres, bodywork, recovery, EV charging, driving lessons, and cars and vans for sale. Everything your car needs from checked local UK businesses, in one place.">
 <meta property="og:image" content="https://motoringcentral.co.uk/img/og-network.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -7340,7 +7342,7 @@ var T={wash:'Hand car wash: pay on your phone, drive in',drivers:'Everything you
 function title(){var h=location.hash.replace(/^#/,'').split(/[?\/]/)[0]||'drivers';document.title=(T[h]||'The Motoring Central')+' | The Motoring Central'}
 window.addEventListener('hashchange',title);title();
 function meta(k,v,prop){var m=document.createElement('meta');m.setAttribute(prop?'property':'name',k);m.content=v;document.head.appendChild(m)}
-var D='Book a mobile mechanic, garage, MOT, tyres, valet, bodywork, recovery or EV charging, or buy a used car or van. Fixed prices from vetted independent UK motor traders.';
+var D='MOTs, valeting, car washes, tyres, bodywork, recovery, EV charging, driving lessons, and cars and vans for sale. Everything your car needs from checked local UK businesses, in one place.';
 try{if(!document.querySelector('meta[name="description"]'))meta('description',D);meta('theme-color','#0B1C35');
  var ic=document.createElement('link');ic.rel='icon';ic.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0B1C35"/><circle cx="32" cy="32" r="21" fill="none" stroke="#38BDF8" stroke-width="5"/><path d="M21 42V23l11 12 11-12v19" fill="none" stroke="#FFD43B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>');document.head.appendChild(ic)}catch(e){}
 /* ---- skip link ---- */
