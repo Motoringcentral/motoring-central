@@ -60,6 +60,7 @@ if(window.MCappMode())document.addEventListener('DOMContentLoaded',function(){va
 <meta name="twitter:image" content="https://motoringcentral.co.uk/img/og-network.jpg">
 <meta name="twitter:image:alt" content="The Motoring Central: one network, every motoring trade">
 <meta property="og:title" content="The Motoring Central: everything your car needs, in one place">
+<meta property="og:description" content="One network for every motoring trade: MOTs, car washes, valeting, tyres, bodywork, recovery, EV charging, driving lessons, and cars and vans for sale. Checked local businesses are signing up now.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Motoring Central">
 <title>Motoring Central – everything your car needs, in one place</title>
@@ -7340,7 +7341,7 @@ function title(){var h=location.hash.replace(/^#/,'').split(/[?\/]/)[0]||'driver
 window.addEventListener('hashchange',title);title();
 function meta(k,v,prop){var m=document.createElement('meta');m.setAttribute(prop?'property':'name',k);m.content=v;document.head.appendChild(m)}
 var D='Book a mobile mechanic, garage, MOT, tyres, valet, bodywork, recovery or EV charging, or buy a used car or van. Fixed prices from vetted independent UK motor traders.';
-try{if(!document.querySelector('meta[name="description"]'))meta('description',D);meta('og:description',D,1);meta('theme-color','#0B1C35');
+try{if(!document.querySelector('meta[name="description"]'))meta('description',D);meta('theme-color','#0B1C35');
  var ic=document.createElement('link');ic.rel='icon';ic.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0B1C35"/><circle cx="32" cy="32" r="21" fill="none" stroke="#38BDF8" stroke-width="5"/><path d="M21 42V23l11 12 11-12v19" fill="none" stroke="#FFD43B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>');document.head.appendChild(ic)}catch(e){}
 /* ---- skip link ---- */
 $('skip').addEventListener('click',function(e){e.preventDefault();var v=[].filter.call(document.querySelectorAll('div[id^="v-"]'),function(x){return !x.hidden})[0],m=v&&(v.querySelector('main')||v);if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}});

@@ -747,8 +747,8 @@ video for all of them, or one each). Tools are in tools/video (voice model and f
 - Sharing tags are now written into the top of all 8 pages: index.html (home, Join the network and every other # page),
   business.html, reset.html, inspection.html, pdi.html, service-sheet.html, video-check.html, admin/index.html.
 - index.html: the sharing title is now written in the page too, same wording as before.
-- NOT changed, waiting for the owner: the description (it starts "Book a mobile mechanic, garage, MOT..."). Sharing sites still
-  do not see it. A replacement has been suggested to the owner.
+- Sharing description (owner said yes, 5 Dec): "One network for every motoring trade: MOTs, car washes, valeting, tyres, bodywork, recovery, EV charging, driving lessons, and cars and vans for sale. Checked local businesses are signing up now."
+  It is written in the page, so sharing sites see it. The description Google shows in search results is separate and unchanged.
 - The mobile mechanic photo inside the site is untouched.
 - Facebook and WhatsApp remember old previews. To refresh Facebook: developers.facebook.com/tools/debug, paste the address, "Scrape again".
 
